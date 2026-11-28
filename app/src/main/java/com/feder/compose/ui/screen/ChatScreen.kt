@@ -1166,6 +1166,8 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var showChannelForwardSheet by remember { mutableStateOf(false) }
     var forwardTargets by remember { mutableStateOf<Set<String>>(emptySet()) }
     var channelForwardExpanded by remember { mutableStateOf(false) }
+    var channelForwardPost by remember { mutableStateOf<MsgItem?>(null) }
+    var channelForwardComment by remember { mutableStateOf("") }
     var showDeleteSub by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(true) }
     var preloading by remember { mutableStateOf(false) }
@@ -2339,7 +2341,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             allChats = allChats, myUsername = myUsername,
                             linkPreviewRepo = linkPreviewRepo,
                             onYouTubeClick = { vid -> youtubeVideoId = vid },
-                            onForward = { showChannelForwardSheet = true },
+                            onForward = { channelForwardPost = msg; showChannelForwardSheet = true },
                             onPositioned = { pos -> msg.posX = pos.x; msg.posY = pos.y },  // НЕ трогаем selectedMessageOffset!
                             onClick = {
                                     if (selectionMode) {
@@ -3234,8 +3236,8 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
         if (showChannelForwardSheet) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable { showChannelForwardSheet = false; forwardTargets = emptySet(); channelForwardExpanded = false }) {
                 Column(
-                    Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(bottom = 96.dp)
-                        .then(if (channelForwardExpanded) Modifier.fillMaxHeight(0.92f) else Modifier.fillMaxHeight(0.62f))
+                    Modifier.fillMaxWidth().align(Alignment.BottomCenter).navigationBarsPadding()
+                        .then(if (channelForwardExpanded) Modifier.fillMaxHeight() else Modifier.fillMaxHeight(0.75f))
                         .background(Color(0xFF1C1B1B), RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                         .clickable(enabled = false) {}
                 ) {
@@ -3300,21 +3302,74 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             }
                         }
                     }
-                    // Send button
+                    // Строка отправки: комментарий + самолётик (как в Telegram)
                     if (forwardTargets.isNotEmpty()) {
-                        Box(
-                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xFF339DFF)).clickable {
-                                // TODO: send forwarded message to forwardTargets
-                                showChannelForwardSheet = false
-                                forwardTargets = emptySet()
-                                channelForwardExpanded = false
-                            }.padding(vertical = 14.dp),
-                            contentAlignment = Alignment.Center
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                            shape = RoundedCornerShape(24.dp),
+                            color = Color(0xFF2A2A2A)
                         ) {
-                            Text("${forwardTargets.size} ${if (forwardTargets.size == 1) "message" else "messages"} forward", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(Modifier.weight(1f)) {
+                                    if (channelForwardComment.isEmpty()) {
+                                        Text("Comment...", color = Color.Gray, fontSize = 15.sp)
+                                    }
+                                    androidx.compose.foundation.text.BasicTextField(
+                                        value = channelForwardComment,
+                                        onValueChange = { channelForwardComment = it },
+                                        singleLine = true,
+                                        textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 15.sp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                                Spacer(Modifier.width(8.dp))
+                                Box(
+                                    modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF339DFF)).clickable {
+                                        val post = channelForwardPost
+                                        val targets = forwardTargets.toList()
+                                        if (post != null && targets.isNotEmpty()) {
+                                            scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                                targets.forEach { to ->
+                                                    try {
+                                                        val body = org.json.JSONObject().apply {
+                                                            put("from", myUsername)
+                                                            put("to", to)
+                                                            put("text", channelForwardComment.ifEmpty { post.text ?: "" })
+                                                            put("forwarded", true)
+                                                            put("forwardedFrom", post.from ?: "")
+                                                            put("forwardedName", post.from ?: "")
+                                                            put("forwardedText", post.text ?: "")
+                                                        }
+                                                        val conn = java.net.URL("http://2.26.71.102:8004/api/chat/send").openConnection() as java.net.HttpURLConnection
+                                                        conn.requestMethod = "POST"
+                                                        conn.setRequestProperty("Content-Type", "application/json")
+                                                        if (token.isNotEmpty()) conn.setRequestProperty("Authorization", "Bearer $token")
+                                                        conn.doOutput = true
+                                                        conn.outputStream.use { it.write(body.toString().toByteArray()) }
+                                                        conn.responseCode
+                                                        conn.disconnect()
+                                                    } catch (e: Exception) {
+                                                        android.util.Log.e("ChatScreen", "channel forward fail: ${e.message}")
+                                                    }
+                                                }
+                                            }
+                                            showChannelForwardSheet = false
+                                            forwardTargets = emptySet()
+                                            channelForwardExpanded = false
+                                            channelForwardComment = ""
+                                            channelForwardPost = null
+                                        }
+                                    },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Filled.Send, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                }
+                            }
                         }
                     }
-                    Spacer(Modifier.height(16.dp))
                 }
             }
         }
