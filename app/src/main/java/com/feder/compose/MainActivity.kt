@@ -490,7 +490,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     // GroupInfoScreen потом рендерит мгновенно из памяти (как Contacts).
                     viewModelScope.launch(Dispatchers.IO) {
                         loadedChats.filter { it.isGroup }.forEach { chat ->
-                            val gname = chat.username.removePrefix("group:")
+                            val gname = chat.username.removePrefix("channel:").removePrefix("group:")
                             try {
                                 val url = "http://2.26.71.102:8004/api/group/info?name=" +
                                     java.net.URLEncoder.encode(gname, "UTF-8")
@@ -609,7 +609,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                         chats.firstOrNull { it.username == username }?.isGroup == true
 
                     if (isGroupChat) {
-                        val groupName = if (username.startsWith("group:")) username.removePrefix("group:") else username
+                        val groupName = if (username.startsWith("channel:") || username.startsWith("group:")) username.removePrefix("channel:").removePrefix("group:") else username
                         val body = "{\"name\":\"$groupName\",\"user\":\"${currentUsername.ifEmpty { "demo" }}\"}"
                         val request = Request.Builder()
                             .url("$server/api/group/leave")
@@ -851,7 +851,7 @@ fun FederApp() {
             when {
                 viewModel.showAddMembers != null -> {
                     AddMembersScreen(
-                        groupName = viewModel.showAddMembers!!.removePrefix("group:"),
+                        groupName = viewModel.showAddMembers!!.removePrefix("channel:").removePrefix("group:"),
                         existingMembers = emptyList(),
                         contacts = viewModel.chats.filter {
                             it.username != "demo" && it.username != "123" && it.username != "saved_messages"
@@ -868,7 +868,7 @@ fun FederApp() {
                 }
                 viewModel.showGroupEdit != null -> {
                     GroupEditScreen(
-                        groupName = viewModel.showGroupEdit!!.removePrefix("group:"),
+                        groupName = viewModel.showGroupEdit!!.removePrefix("channel:").removePrefix("group:"),
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         token = viewModel.token,
                         onBack = { viewModel.showGroupEdit = null },
@@ -877,7 +877,7 @@ fun FederApp() {
                 }
                 viewModel.showGroupInfo != null -> {
                     GroupInfoScreen(
-                        groupName = viewModel.showGroupInfo!!.removePrefix("group:"),
+                        groupName = viewModel.showGroupInfo!!.removePrefix("channel:").removePrefix("group:"),
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         token = viewModel.token,
                         reloadKey = viewModel.groupReloadCounter,
@@ -909,7 +909,7 @@ fun FederApp() {
                     )
                 }
                 viewModel.showGroupMembers != null -> {
-                    val gName = viewModel.showGroupMembers!!.removePrefix("group:")
+                    val gName = viewModel.showGroupMembers!!.removePrefix("channel:").removePrefix("group:")
                     GroupMembersScreen(
                         groupName = gName,
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
