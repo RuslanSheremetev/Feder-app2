@@ -62,6 +62,7 @@ fun GroupInfoScreen(
     onMemberClick: (String) -> Unit = {},
     onMemberLongClick: (String) -> Unit = {},
     onOpenMembers: () -> Unit = {},
+    onEdit: () -> Unit = {},
     reloadKey: Int = 0,
     onMessage: () -> Unit = {},
     isMuted: Boolean = false,
@@ -336,7 +337,7 @@ fun GroupInfoScreen(
                         .background(
                             androidx.compose.ui.graphics.Color(0xFF131313)
                         )
-                        .clickable { showRenameDialog = true },
+                        .clickable { onEdit() },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
