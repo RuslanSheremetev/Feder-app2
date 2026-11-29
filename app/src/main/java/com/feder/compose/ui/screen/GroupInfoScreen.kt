@@ -76,7 +76,14 @@ fun GroupInfoScreen(
     val cachedMembers = groupMembersCache?.get(groupName)
     var groupInfo by remember(groupName) { mutableStateOf<GroupInfo?>(null) }
     var members by remember(groupName) { mutableStateOf<List<String>>(cachedMembers ?: emptyList()) }
-    var isOwner by remember { mutableStateOf(false) }
+    // === OWNER_INSTANT_FROM_CACHE_V1 ===
+    // Карандаш должен появляться мгновенно, не дожидаясь загрузки members.
+    // Берём created_by из groupInfoCache (заполнен префетчем в MainActivity).
+    val cachedCreatedByForOwner = groupInfoCache?.get(groupName)?.optString("created_by", "") ?: ""
+    var isOwner by remember(groupName, myUsername) {
+        mutableStateOf(cachedCreatedByForOwner.isNotEmpty() && cachedCreatedByForOwner == myUsername)
+    }
+    // === /OWNER_INSTANT_FROM_CACHE_V1 ===
     var memberToRemove by remember { mutableStateOf<String?>(null) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf(groupName) }
