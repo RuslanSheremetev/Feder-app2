@@ -1014,6 +1014,7 @@ fun FederApp() {
                     lastSeen = selectedChatItem?.lastSeen ?: 0,
                     isOnline = selectedChatItem?.online ?: false,
                     isGroup = selectedChatItem?.isGroup ?: false,
+                    groupType = selectedChatItem?.groupType ?: "",
                     createdBy = selectedChatItem?.createdBy ?: "",
                     allChats = viewModel.chats,
                     wsManager = viewModel.wsManager,
