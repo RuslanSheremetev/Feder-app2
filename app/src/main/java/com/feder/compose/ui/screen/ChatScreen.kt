@@ -3266,26 +3266,31 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             Text("Search contacts", color = Color.Gray, fontSize = 16.sp)
                         }
                     }
-                    // List with checkboxes
-                    androidx.compose.foundation.lazy.LazyColumn(
-                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp)
+                    // Сетка аватарок (как в Telegram): 4 в ряд, обводка при выборе
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(4),
+                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         items(allChats.filter { it.username != myUsername && it.username != "123" && it.username != chatUsername }.distinctBy { it.username }, key = { it.username }) { c ->
                             val sel = c.username in forwardTargets
                             val avCol = runCatching { android.graphics.Color.parseColor(c.avatarColor) }.getOrDefault(0xFF339DFF.toInt())
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp).clickable {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable {
                                     forwardTargets = if (sel) forwardTargets - c.username else forwardTargets + c.username
                                 },
-                                verticalAlignment = Alignment.CenterVertically
+                                horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                // Checkbox
-                                Box(Modifier.size(24.dp).clip(CircleShape).background(if (sel) Color(0xFF339DFF) else Color.Transparent).border(2.dp, if (sel) Color(0xFF339DFF) else Color.Gray, CircleShape), contentAlignment = Alignment.Center) {
-                                    if (sel) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
-                                }
-                                Spacer(Modifier.width(12.dp))
-                                // Avatar
-                                Box(Modifier.size(44.dp).clip(CircleShape).background(Color(avCol)), contentAlignment = Alignment.Center) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(58.dp)
+                                        .border(if (sel) 3.dp else 0.dp, Color(0xFF339DFF), CircleShape)
+                                        .padding(if (sel) 2.dp else 0.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(avCol)),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     if (!c.avatarUrl.isNullOrEmpty()) {
                                         coil.compose.AsyncImage(
                                             model = if (c.avatarUrl.startsWith("http")) c.avatarUrl else "http://2.26.71.102:8010" + c.avatarUrl,
@@ -3294,11 +3299,18 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                             contentScale = ContentScale.Crop
                                         )
                                     } else {
-                                        Text(c.name.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                        Text(c.name.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                                     }
                                 }
-                                Spacer(Modifier.width(12.dp))
-                                Text(c.name, color = Color.White, fontSize = 15.sp)
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    c.name,
+                                    color = Color.White,
+                                    fontSize = 11.sp,
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
                             }
                         }
                     }
