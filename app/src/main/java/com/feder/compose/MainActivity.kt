@@ -81,6 +81,7 @@ import com.feder.compose.data.FederDatabase
 import com.feder.compose.repository.ChatRepository
 import com.feder.compose.ui.screen.NewGroupScreen
 import com.feder.compose.ui.screen.GroupInfoScreen
+import com.feder.compose.ui.screen.GroupEditScreen
 import com.feder.compose.ui.screen.GroupMembersScreen
 import com.feder.compose.ui.screen.AddMembersScreen
 import kotlinx.coroutines.launch
