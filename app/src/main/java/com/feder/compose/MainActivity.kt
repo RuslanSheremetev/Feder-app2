@@ -132,7 +132,8 @@ data class ChatItem(
     @SerializedName("lastImageCount") val lastImageCount: Int = 0,
     val timestamp: String? = null,
     @SerializedName("time") val timeVal: Long = 0,
-    @SerializedName("is_group") val isGroup: Boolean = false
+    @SerializedName("is_group") val isGroup: Boolean = false,
+    @SerializedName("group_type") val groupType: String = ""
 )
 
 fun formatTimestamp(timestamp: String?): String {
