@@ -1022,7 +1022,8 @@ private fun MenuRow(text: String, icon: ImageVector, onClick: () -> Unit) {
 fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token: String, avatarUrl: String? = null, lastSeen: Long = 0, isOnline: Boolean = false, isGroup: Boolean = false, groupType: String = "", createdBy: String = "", allChats: List<ChatItem> = emptyList(), wsManager: ProWebSocket? = null, repository: com.feder.compose.repository.ChatRepository? = null, linkPreviewRepo: com.feder.compose.repository.LinkPreviewRepository? = null, onBack: () -> Unit, onProfileClick: () -> Unit = {}, onSavedProfileClick: () -> Unit = {},
     onGroupInfoClick: () -> Unit = {}, onMessageSent: ((String, String) -> Unit)? = null, reactionUpdates: kotlinx.coroutines.flow.SharedFlow<Pair<Long, String>>? = null, onMuteChanged: (String, Boolean) -> Unit = { _, _ -> }, onShareContact: ((String, String, String, String) -> Unit)? = null) {
     // === CHANNEL_ADMIN_FIX ===
-    val isChannel = groupType == "channel" || chatUsername.startsWith("channel:") || chatName.startsWith("channel:")
+    val isChannel = groupType == "channel" || chatUsername.startsWith("channel:")
+    val isGroupChat = isGroup || groupType == "group" || chatUsername.startsWith("group:")
     // Пока считаем всех админами (потом уточним через created_by)
     val isChannelAdmin = (createdBy == myUsername || createdBy.isEmpty())
     // === END CHANNEL_ADMIN_FIX ===
@@ -1372,7 +1373,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
                     rlog("ChatScreen", "API request /api/messages/$chatUsername")
                     val msgResp = httpClient.newCall(Request.Builder()
-                        .url(if (isGroup) "http://2.26.71.102:8004/api/group/messages?name=${chatUsername.removePrefix("channel:").removePrefix("group:")}" else "http://2.26.71.102:8004/api/messages/$chatUsername")
+                        .url(if (isGroupChat) "http://2.26.71.102:8004/api/group/messages?name=${chatUsername.removePrefix("channel:").removePrefix("group:")}" else "http://2.26.71.102:8004/api/messages/$chatUsername")
                         .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}").build()).execute()
                     val body = msgResp.body?.string() ?: "[]"
                     rlog("ChatScreen", "API response code=${msgResp.code} body_len=${body.length}")
@@ -2336,7 +2337,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             isMine,
                             token = token,
                             position = position,
-                            isGroup = isGroup, isChannel = isChannel,
+                            isGroup = isGroupChat, isChannel = isChannel,
                             selectionMode = selectionMode, selectedMessages = selectedMessages,
                             allChats = allChats, myUsername = myUsername,
                             linkPreviewRepo = linkPreviewRepo,
