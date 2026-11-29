@@ -188,18 +188,18 @@ fun GroupInfoScreen(
 
     LaunchedEffect(groupName, reloadKey) {
         // === GROUPINFO_NO_FETCH_IF_CACHED_V1 ===
-        // Как Contacts: если данные уже в кэше (префетч в loadChats), НЕ делаем HTTP.
-        if (!groupMembersCache?.get(groupName).isNullOrEmpty()) {
-            loading = false
-            groupInfoCache?.get(groupName)?.let { cached ->
-                val createdBy = cached.optString("created_by", "")
-                isOwner = createdBy == myUsername
-                val gname = cached.optString("name", groupName)
-                val avatarUrl = cached.optString("avatar_url", "").ifEmpty { null }
-                groupInfo = GroupInfo(gname, createdBy, members, avatarUrl)
-            }
-            return@LaunchedEffect
-        }
+        // ОТКЛЮЧЕНО: кэш содержал старые данные (0 members), всегда грузим с сервера
+        // if (!groupMembersCache?.get(groupName).isNullOrEmpty()) {
+        //     loading = false
+        //     groupInfoCache?.get(groupName)?.let { cached ->
+        //         val createdBy = cached.optString("created_by", "")
+        //         isOwner = createdBy == myUsername
+        //         val gname = cached.optString("name", groupName)
+        //         val avatarUrl = cached.optString("avatar_url", "").ifEmpty { null }
+        //         groupInfo = GroupInfo(gname, createdBy, members, avatarUrl)
+        //     }
+        //     return@LaunchedEffect
+        // }
         // === /GROUPINFO_NO_FETCH_IF_CACHED_V1 ===
         try {
             val encoded = java.net.URLEncoder.encode(groupName, "UTF-8")
