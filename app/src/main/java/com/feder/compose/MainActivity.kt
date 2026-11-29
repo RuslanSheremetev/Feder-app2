@@ -236,6 +236,7 @@ class ChatViewModel : ViewModel() {
     var channelStep by mutableStateOf(1)
     var channelData by mutableStateOf<Pair<String, Boolean>?>(null)
     var showGroupInfo by mutableStateOf<String?>(null)
+    var showGroupEdit by mutableStateOf<String?>(null)
     var showAddMembers by mutableStateOf<String?>(null)
   var showGroupMembers by mutableStateOf<String?>(null)
     var groupReloadCounter by mutableIntStateOf(0)
@@ -865,6 +866,15 @@ fun FederApp() {
                         }
                     )
                 }
+                viewModel.showGroupEdit != null -> {
+                    GroupEditScreen(
+                        groupName = viewModel.showGroupEdit!!.removePrefix("group:"),
+                        myUsername = viewModel.currentUsername.ifEmpty { "demo" },
+                        token = viewModel.token,
+                        onBack = { viewModel.showGroupEdit = null },
+                        onSaved = { viewModel.showGroupEdit = null; viewModel.groupReloadCounter++ }
+                    )
+                }
                 viewModel.showGroupInfo != null -> {
                     GroupInfoScreen(
                         groupName = viewModel.showGroupInfo!!.removePrefix("group:"),
@@ -889,6 +899,7 @@ fun FederApp() {
                         onMuteToggle = { /* TODO mute toggle */ },
                         onVideoCall = { /* TODO video call */ },
                         onMemberLongClick = { /* handled inline in GroupInfoScreen */ },
+                        onEdit = { viewModel.showGroupEdit = viewModel.showGroupInfo; viewModel.showGroupInfo = null },
                         onOpenMembers = {
                             viewModel.showGroupMembers = viewModel.showGroupInfo
                             viewModel.showGroupInfo = null

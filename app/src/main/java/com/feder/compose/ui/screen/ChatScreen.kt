@@ -1372,7 +1372,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
                     rlog("ChatScreen", "API request /api/messages/$chatUsername")
                     val msgResp = httpClient.newCall(Request.Builder()
-                        .url(if (isGroup) "http://2.26.71.102:8004/api/group/messages?name=${chatUsername.removePrefix("group:")}" else "http://2.26.71.102:8004/api/messages/$chatUsername")
+                        .url(if (isGroup) "http://2.26.71.102:8004/api/group/messages?name=${chatUsername.removePrefix("channel:").removePrefix("group:")}" else "http://2.26.71.102:8004/api/messages/$chatUsername")
                         .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}").build()).execute()
                     val body = msgResp.body?.string() ?: "[]"
                     rlog("ChatScreen", "API response code=${msgResp.code} body_len=${body.length}")
@@ -1532,7 +1532,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 
                 // К какому чату относится?
                 val isForThisChat = when {
-                    chatUsername.startsWith("group:") -> toUser == chatUsername.removePrefix("group:")
+                    chatUsername.startsWith("group:") -> toUser == chatUsername.removePrefix("channel:").removePrefix("group:")
                     else -> fromUser == chatUsername
                 }
 
@@ -2159,7 +2159,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                                 try {
                                                     val json = org.json.JSONObject().apply {
                                                         put("user_from", myUsername)
-                                                        put("to_user", chatUsername.removePrefix("group:"))
+                                                        put("to_user", chatUsername.removePrefix("channel:").removePrefix("group:"))
                                                         put("muted", !isMuted)
                                                     }
                                                     val req = okhttp3.Request.Builder()
@@ -3019,7 +3019,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                             try {
                                                 val req = org.json.JSONObject()
                                                 req.put("from", myUsername)
-                                                req.put("to", chatUsername.removePrefix("group:"))
+                                                req.put("to", chatUsername.removePrefix("channel:").removePrefix("group:"))
                                                 req.put("text", "")
                                                 req.put("message_type", "contact")
                                                 req.put("contact_name", name)
@@ -3395,7 +3395,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         try {
                             val client = okhttp3.OkHttpClient()
                             android.util.Log.d("STICKER", "Sending: ${sticker.id}"); val json = org.json.JSONObject().apply {
-                                put("to_user", chatUsername.removePrefix("group:"))
+                                put("to_user", chatUsername.removePrefix("channel:").removePrefix("group:"))
                                 put("from_user", myUsername)
                                 put("sticker_id", sticker.id)
                                 put("sticker_text", sticker.text ?: "")
