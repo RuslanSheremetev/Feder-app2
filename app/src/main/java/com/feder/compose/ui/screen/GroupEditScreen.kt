@@ -135,7 +135,7 @@ fun GroupEditScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Edit", color = Color.White, fontWeight = FontWeight.SemiBold) },
+                title = { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Text("Edit", color = Color.White, fontWeight = FontWeight.SemiBold) } },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
@@ -237,60 +237,66 @@ fun GroupEditScreen(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        // Аватар
-                        Box(
-                            modifier = Modifier.size(80.dp).clip(CircleShape).background(Color(0xFF339DFF)),
-                            contentAlignment = Alignment.Center
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (!avatarUrl.isNullOrEmpty()) {
-                                val fullUrl = if (avatarUrl!!.startsWith("http")) avatarUrl!!
-                                              else "http://2.26.71.102:8010$avatarUrl"
-                                AsyncImage(
-                                    model = ImageRequest.Builder(ctx).data(fullUrl).crossfade(false).build(),
-                                    contentDescription = null,
-                                    modifier = Modifier.fillMaxSize().clip(CircleShape),
-                                    contentScale = ContentScale.Crop
+                            // Аватар слева
+                            Box(
+                                modifier = Modifier.size(80.dp).clip(CircleShape).background(Color(0xFF339DFF)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (!avatarUrl.isNullOrEmpty()) {
+                                    val fullUrl = if (avatarUrl!!.startsWith("http")) avatarUrl!!
+                                                  else "http://2.26.71.102:8010$avatarUrl"
+                                    AsyncImage(
+                                        model = ImageRequest.Builder(ctx).data(fullUrl).crossfade(false).build(),
+                                        contentDescription = null,
+                                        modifier = Modifier.fillMaxSize().clip(CircleShape),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Text(
+                                        editName.take(1).uppercase(),
+                                        color = Color.White,
+                                        fontSize = 32.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.width(16.dp))
+                            // Name + Description справа
+                            Column(modifier = Modifier.weight(1f)) {
+                                // Имя
+                                OutlinedTextField(
+                                    value = editName,
+                                    onValueChange = { editName = it },
+                                    label = { Text("Name", color = Color.Gray) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = Color(0xFF339DFF),
+                                        unfocusedBorderColor = Color(0xFF333333),
+                                        focusedTextColor = Color.White,
+                                        unfocusedTextColor = Color.White
+                                    )
                                 )
-                            } else {
-                                Text(
-                                    editName.take(1).uppercase(),
-                                    color = Color.White,
-                                    fontSize = 32.sp,
-                                    fontWeight = FontWeight.Bold
+                                Spacer(Modifier.height(8.dp))
+                                // Description
+                                OutlinedTextField(
+                                    value = description,
+                                    onValueChange = { description = it },
+                                    label = { Text("Description (optional)", color = Color.Gray) },
+                                    modifier = Modifier.fillMaxWidth().height(100.dp),
+                                    maxLines = 4,
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = Color(0xFF339DFF),
+                                        unfocusedBorderColor = Color(0xFF333333),
+                                        focusedTextColor = Color.White,
+                                        unfocusedTextColor = Color.White
+                                    )
                                 )
                             }
                         }
-                        Spacer(Modifier.height(12.dp))
-                        
-                        // Имя
-                        OutlinedTextField(
-                            value = editName,
-                            onValueChange = { editName = it },
-                            label = { Text("Name", color = Color.Gray) },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Color(0xFF339DFF),
-                                unfocusedBorderColor = Color(0xFF333333),
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White
-                            )
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        
-                        // Description
-                        OutlinedTextField(
-                            value = description,
-                            onValueChange = { description = it },
-                            label = { Text("Description (optional)", color = Color.Gray) },
-                            modifier = Modifier.fillMaxWidth().height(100.dp),
-                            maxLines = 4,
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Color(0xFF339DFF),
-                                unfocusedBorderColor = Color(0xFF333333),
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White
-                            )
-                        )
                     }
                 }
             }
@@ -318,8 +324,6 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
-                        HorizontalDivider(color = Color(0xFF333333))
-                        
                         // Chat History
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable {
@@ -336,8 +340,6 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
-                        HorizontalDivider(color = Color(0xFF333333))
-                        
                         // Topics
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -379,8 +381,6 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
-                        HorizontalDivider(color = Color(0xFF333333))
-                        
                         // Welcome Message
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable {
@@ -397,8 +397,6 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
-                        HorizontalDivider(color = Color(0xFF333333))
-                        
                         // Permissions (счётчик)
                         val enabledCount = permissions.values.count { it }
                         Row(
