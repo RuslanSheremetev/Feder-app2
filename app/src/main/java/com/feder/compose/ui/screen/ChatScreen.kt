@@ -402,7 +402,7 @@ onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReact
     }
 
     // ═══ Канал? Рисуем пост и ВЫХОДИМ ═══
-    if (isChannel || (msg.to?.startsWith("channel:") == true) || msg.to == "test_channel") {
+    if (isChannel) {
         ChannelPostBubble(msg, time, myUsername, token = token, onClick, onLongClick, onPhotoClick = { fullScreenPhoto = msg.imageUrls?.firstOrNull(); fullScreenCaption = msg.text }, onForward = onForward, selectionMode, selectedMessages.contains(msg.id.toString()))
         return
     }
