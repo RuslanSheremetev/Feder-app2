@@ -742,8 +742,8 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                     )
                                         .size(360, 480)
                                         .crossfade(false)
-                                        .diskCacheKey(url)
-                                        .memoryCacheKey(url)
+                                        .diskCacheKey(url + "_msg_" + msg.id)
+                                        .memoryCacheKey(url + "_msg_" + msg.id)
                                         .diskCachePolicy(coil.request.CachePolicy.ENABLED)
                                         .memoryCachePolicy(coil.request.CachePolicy.ENABLED)
                                         .build(),
