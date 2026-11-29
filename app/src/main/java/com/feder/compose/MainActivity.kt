@@ -414,7 +414,8 @@ logWs("ProfileMedia: URLS=${urls.size}")
                             lastSeen = entity.lastSeen ?: 0L,
                             lastMessage = entity.lastMessage,
                             timestamp = entity.lastTime?.toString() ?: "",
-                            isGroup = entity.isGroup
+                            isGroup = entity.isGroup,
+                            groupType = if (entity.username.startsWith("channel:")) "channel" else ""
                         )
                     }.sortedByDescending { it.timestamp }
                     // Saved Messages — всегда первым
@@ -448,7 +449,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
         viewModelScope.launch {
             repository?.let { repo ->
                 val cachedChats = repo.getChats()
-                if (cachedChats.isNotEmpty()) {
+                if (chats.isEmpty() && cachedChats.isNotEmpty()) {
                     chats = cachedChats.map { entity ->
                         ChatItem(
                             username = entity.username,
@@ -461,7 +462,8 @@ logWs("ProfileMedia: URLS=${urls.size}")
                             lastSeen = entity.lastSeen ?: 0L,
                             lastMessage = entity.lastMessage,
                             timestamp = entity.lastTime?.toString() ?: "",
-                            isGroup = entity.isGroup
+                            isGroup = entity.isGroup,
+                            groupType = if (entity.username.startsWith("channel:")) "channel" else ""
                         )
                     }
                     isLoading = false
@@ -485,7 +487,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     val data = obj?.getAsJsonArray("data") ?: com.google.gson.JsonArray()
                     val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
                     val loadedChats = gson.fromJson<List<ChatItem>>(data, typeToken)
-                    chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers) }
+                    chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers, groupType = if (it.groupType.isEmpty() && it.username.startsWith("channel:")) "channel" else it.groupType) }
                     isLoading = false
                     // === PREFETCH_GROUP_MEMBERS_V1 ===
                     // Один раз грузим участников всех групп в кэш.
