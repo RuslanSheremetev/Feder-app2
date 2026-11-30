@@ -23,6 +23,7 @@ class ProWebSocket {
     private var port: Int = 8002
     private var useTLS: Boolean = false
     private var reconnectThread: Thread? = null
+    private val connectGuard = java.util.concurrent.atomic.AtomicBoolean(false)
     private var heartbeatThread: Thread? = null
     private var reconnectAttempts = 0
     private val MAX_RECONNECT_DELAY = 30000L // 30 сек максимум
@@ -52,6 +53,8 @@ class ProWebSocket {
     }
     
     fun connect(username: String, token: String, host: String = "2.26.71.102", port: Int = 8002, tls: Boolean = false) {
+        if (!connectGuard.compareAndSet(false, true)) return
+        if (isConnected.get() && this.host == host && this.port == port) return
         this.username = username
         this.token = token
         this.host = host
@@ -61,6 +64,7 @@ class ProWebSocket {
         thread(priority = Thread.MAX_PRIORITY) {
             while (true) {
                 if (doConnect()) {
+                    connectGuard.set(false)
                     startReader()
                     startWriter()
                     startHeartbeat()
@@ -74,6 +78,7 @@ class ProWebSocket {
     }
     
     private fun doConnect(): Boolean {
+        try { socket?.close() } catch (_: Exception) {}
         try {
             socket = if (useTLS) {
                 SSLSocketFactory.getDefault().createSocket()
@@ -218,6 +223,7 @@ class ProWebSocket {
         reconnectThread = thread {
             Thread.sleep(1000)
             try { socket?.close() } catch (_: Exception) {}
+            connectGuard.set(false)
             isConnected.set(false)
             connect(username, token, host, port, useTLS)
         }
