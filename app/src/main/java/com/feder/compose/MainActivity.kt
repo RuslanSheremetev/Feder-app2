@@ -570,6 +570,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 }
             } catch (e: Exception) {
                 android.util.Log.e("ChatsWS", "Parse error: ${e.message}")
+                logWs("CHATS_PARSE_ERROR: ${e.javaClass.simpleName}: ${e.message}")
             }
         }
         
