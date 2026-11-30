@@ -1852,7 +1852,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         val sendBody = sendJson.toRequestBody("application/json".toMediaType())
                         val resp = httpClient.newCall(
                             Request.Builder()
-                                .url("http://2.26.71.102:8004/api/chat/send")
+                                .url(if (isGroupChat || isChannel) "http://2.26.71.102:8004/api/group/send" else "http://2.26.71.102:8004/api/chat/send")
                                 .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}")
                                 .post(sendBody).build()
                         ).execute()
@@ -2953,15 +2953,15 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 }
                 // Gallery grid (только если НЕ выбраны контакты)
                 if (!showContactPicker && !showFilePicker) {
-                    Column(modifier = Modifier.fillMaxWidth().then(if (attachExpanded) Modifier.heightIn(max = 500.dp) else Modifier.weight(1f)).clip(RoundedCornerShape(16.dp)).background(Color.Transparent).padding(8.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth().then(if (attachExpanded) Modifier.heightIn(max = 500.dp) else Modifier.weight(1f)).background(Color.Transparent)) {
                     LazyVerticalGrid(columns = GridCells.Fixed(3), modifier = Modifier.fillMaxWidth().weight(1f).pointerInput(Unit) {
                         detectVerticalDragGestures { _, dragAmount ->
                             if (dragAmount < -50) attachExpanded = true
                             if (dragAmount > 50 && attachExpanded) attachExpanded = false
                         }
-                    }, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    }, horizontalArrangement = Arrangement.spacedBy(0.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                     items(photos.size, key = { i -> photos[i].hashCode() }) { i ->
-                        Box(modifier = Modifier.aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable {
+                        Box(modifier = Modifier.aspectRatio(1f).clickable {
                             val uri = photos[i]
                             selectedPhotos = if (uri in selectedPhotos) selectedPhotos - uri else selectedPhotos + uri
                             android.util.Log.d("ChatScreen", "Selected: ${selectedPhotos.size} photos")
@@ -3078,7 +3078,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                                     req.toString()
                                                 )
                                                 val request = okhttp3.Request.Builder()
-                                                    .url("http://2.26.71.102:8004/api/chat/send")
+                                                    .url(if (isGroupChat || isChannel) "http://2.26.71.102:8004/api/group/send" else "http://2.26.71.102:8004/api/chat/send")
                                                     .post(body)
                                                     .build()
                                                 val resp = client.newCall(request).execute()
@@ -3261,7 +3261,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
                 }
 
-                Spacer(Modifier.height(80.dp))
+                if (selectedPhotos.isNotEmpty()) Spacer(Modifier.height(80.dp))
 
 
             }
@@ -3483,6 +3483,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
             if (isRecording) {
                 // ═══ ПАНЕЛЬ ЗАПИСИ ═══
                 Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = 8.dp)) {
+            if (!showAttachSheet || selectedPhotos.isNotEmpty()) {
                     Surface(shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                         Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             // Красная точка (пульсирует)
@@ -3507,6 +3508,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             }
                         }
                     }
+            }
                 }
             } else {
             Box(modifier = Modifier.fillMaxWidth().then(if (expandInput) Modifier.fillMaxHeight() else Modifier).align(if (expandInput) Alignment.TopCenter else Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = if (expandInput) 16.dp else 8.dp)) {
