@@ -449,11 +449,13 @@ logWs("ProfileMedia: URLS=${urls.size}")
     private var chatsWsManager: ProWebSocket? = null
     
     private fun loadChats() {
+        android.util.Log.d("LOADCHATS", "=== loadChats() called, token=${token.take(10)}, chats.size=${chats.size} ===")
         // Загружаем из Room
         viewModelScope.launch {
             repository?.let { repo ->
                 val cachedChats = repo.getChats()
-                if (chats.isEmpty() && cachedChats.isNotEmpty()) {
+                android.util.Log.d("LOADCHATS", "Room cachedChats.size=${cachedChats.size}")
+                if (cachedChats.isNotEmpty()) {
                     chats = cachedChats.map { entity ->
                         ChatItem(
                             username = entity.username,
@@ -568,11 +570,43 @@ logWs("ProfileMedia: URLS=${urls.size}")
         
         if (token.isNotEmpty()) {
             try {
+                android.util.Log.d("LOADCHATS", "Connecting to WS 8008...")
                 chatsWs.connect(currentUsername.ifEmpty { "demo" }, token, "2.26.71.102", 8008)
             } catch (e: Exception) {
                 android.util.Log.e("ChatsWS", "Cannot connect to 8008: ${e.message}")
                 isLoading = false
             }
+            // HTTP fallback: если через 5 сек чаты всё ещё пустые, грузим через REST
+            viewModelScope.launch {
+                kotlinx.coroutines.delay(5000)
+                if (chats.isEmpty()) {
+                    android.util.Log.d("LOADCHATS", "WS timeout, trying HTTP fallback...")
+                    try {
+                        withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            val req = okhttp3.Request.Builder()
+                                .url("$server/api/chats?user=${currentUsername.ifEmpty { "demo" }}")
+                                .addHeader("Authorization", "Bearer $token").build()
+                            val resp = client.newCall(req).execute()
+                            val body = resp.body?.string() ?: "[]"
+                            android.util.Log.d("LOADCHATS", "HTTP fallback response len=${body.length}")
+                            val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
+                            val httpChats = gson.fromJson<List<ChatItem>>(body, typeToken) ?: emptyList()
+                            if (httpChats.isNotEmpty()) {
+                                withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                    chats = httpChats.map { it.copy(isMuted = it.username in mutedUsers) }
+                                    isLoading = false
+                                    android.util.Log.d("LOADCHATS", "HTTP fallback loaded ${httpChats.size} chats")
+                                }
+                            }
+                        }
+                    } catch (e: Exception) {
+                        android.util.Log.e("LOADCHATS", "HTTP fallback failed: ${e.message}")
+                    }
+                }
+            }
+        } else {
+            android.util.Log.e("LOADCHATS", "Token is EMPTY, cannot connect to 8008")
+            isLoading = false
         }
     }
     fun refresh() { isLoading = true; error = null; if (token.isEmpty()) loginAndLoad() else loadChats() }
