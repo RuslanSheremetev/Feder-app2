@@ -220,11 +220,13 @@ class ProWebSocket {
     
     private fun scheduleReconnect() {
         if (reconnectThread?.isAlive == true) return
+        val dead = socket
         reconnectThread = thread {
             Thread.sleep(1000)
-            try { socket?.close() } catch (_: Exception) {}
-            connectGuard.set(false)
+            if (socket !== dead) return@thread
+            try { dead?.close() } catch (_: Exception) {}
             isConnected.set(false)
+            connectGuard.set(false)
             connect(username, token, host, port, useTLS)
         }
     }
