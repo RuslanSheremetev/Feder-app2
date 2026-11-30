@@ -401,7 +401,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
             // 1. Загружаем из Room (работает оффлайн)
             repository?.let { repo ->
                 val cachedChats = repo.getChats()
-                if (cachedChats.isNotEmpty()) {
+                if (cachedChats.isNotEmpty() && !wsListApplied) {
                     val mapped = cachedChats.map { entity ->
                         ChatItem(
                             username = entity.username,
@@ -447,6 +447,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
         }
     }
     private var chatsWsManager: ProWebSocket? = null
+    private var wsListApplied = false
     
     private fun loadChats() {
         android.util.Log.d("LOADCHATS", "=== loadChats() called, token=${token.take(10)}, chats.size=${chats.size} ===")
@@ -455,7 +456,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
             repository?.let { repo ->
                 val cachedChats = repo.getChats()
                 android.util.Log.d("LOADCHATS", "Room cachedChats.size=${cachedChats.size}")
-                if (cachedChats.isNotEmpty()) {
+                if (cachedChats.isNotEmpty() && !wsListApplied) {
                     chats = cachedChats.map { entity ->
                         ChatItem(
                             username = entity.username,
@@ -499,6 +500,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     val data = obj?.getAsJsonArray("data") ?: com.google.gson.JsonArray()
                     val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
                     val loadedChats = gson.fromJson<List<ChatItem>>(data, typeToken).map { it.copy(groupType = it.groupType ?: "", isGroup = it.isGroup == true) }
+                    wsListApplied = true
                     chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers, groupType = if (it.groupType.isEmpty() && it.username.startsWith("channel:")) "channel" else it.groupType) }
                     isLoading = false
                     // === PREFETCH_GROUP_MEMBERS_V1 ===
