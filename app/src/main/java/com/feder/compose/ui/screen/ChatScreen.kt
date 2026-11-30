@@ -2346,6 +2346,34 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             linkPreviewRepo = linkPreviewRepo,
                             onYouTubeClick = { vid -> youtubeVideoId = vid },
                             onForward = { channelForwardPost = msg; showChannelForwardSheet = true },
+                            onReactionToggle = { msgId, emoji ->
+                                // 1. Мгновенно обновляем локальный список
+                                messages = messages.map { m ->
+                                    if (m.id == msgId) {
+                                        val existing = m.reactions.find { it.emoji == emoji && it.me }
+                                        if (existing != null) {
+                                            m.copy(reactions = m.reactions.filter { it != existing })
+                                        } else {
+                                            m.copy(reactions = m.reactions + Reaction(emoji = emoji, count = 1, users = listOf(myUsername), me = true))
+                                        }
+                                    } else m
+                                }
+                                // 2. Отправляем на сервер
+                                CoroutineScope(Dispatchers.IO).launch {
+                                    try {
+                                        val reqJson = gson.toJson(mapOf("message_id" to msgId, "emoji" to emoji))
+                                        val reqBody = reqJson.toRequestBody("application/json".toMediaType())
+                                        httpClient.newCall(
+                                            Request.Builder()
+                                                .url("http://2.26.71.102:8016/api/reactions/toggle")
+                                                .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}")
+                                                .post(reqBody).build()
+                                        ).execute().close()
+                                    } catch (e: Exception) {
+                                        android.util.Log.e("ChatScreen", "Reaction send error", e)
+                                    }
+                                }
+                            },
                             onPositioned = { pos -> msg.posX = pos.x; msg.posY = pos.y },  // НЕ трогаем selectedMessageOffset!
                             onClick = {
                                     if (selectionMode) {
