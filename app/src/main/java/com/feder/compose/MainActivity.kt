@@ -450,6 +450,34 @@ logWs("ProfileMedia: URLS=${urls.size}")
     
     private fun loadChats() {
         android.util.Log.d("LOADCHATS", "=== loadChats() called, token=${token.take(10)}, chats.size=${chats.size} ===")
+        
+        // НЕМЕДЛЕННАЯ HTTP загрузка (параллельно с WebSocket)
+        viewModelScope.launch {
+            try {
+                withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    android.util.Log.d("LOADCHATS", "Starting immediate HTTP load...")
+                    val req = okhttp3.Request.Builder()
+                        .url("$server/api/chats?user=${currentUsername.ifEmpty { "demo" }}")
+                        .addHeader("Authorization", "Bearer $token").build()
+                    val resp = client.newCall(req).execute()
+                    val body = resp.body?.string() ?: "[]"
+                    android.util.Log.d("LOADCHATS", "HTTP response len=${body.length}")
+                    val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
+                    val httpChats = gson.fromJson<List<ChatItem>>(body, typeToken) ?: emptyList()
+                    android.util.Log.d("LOADCHATS", "HTTP loaded ${httpChats.size} chats")
+                    if (httpChats.isNotEmpty()) {
+                        withContext(kotlinx.coroutines.Dispatchers.Main) {
+                            chats = httpChats.map { it.copy(isMuted = it.username in mutedUsers) }
+                            isLoading = false
+                            android.util.Log.d("LOADCHATS", "Chats updated from HTTP")
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("LOADCHATS", "HTTP load failed: ${e.message}")
+            }
+        }
+        
         // Загружаем из Room
         viewModelScope.launch {
             repository?.let { repo ->
@@ -578,7 +606,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
             }
             // HTTP fallback: если через 5 сек чаты всё ещё пустые, грузим через REST
             viewModelScope.launch {
-                kotlinx.coroutines.delay(5000)
+                kotlinx.coroutines.delay(1000)
                 if (chats.isEmpty()) {
                     android.util.Log.d("LOADCHATS", "WS timeout, trying HTTP fallback...")
                     try {
