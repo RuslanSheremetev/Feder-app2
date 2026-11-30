@@ -1023,9 +1023,12 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     onGroupInfoClick: () -> Unit = {}, onMessageSent: ((String, String) -> Unit)? = null, reactionUpdates: kotlinx.coroutines.flow.SharedFlow<Pair<Long, String>>? = null, onMuteChanged: (String, Boolean) -> Unit = { _, _ -> }, onShareContact: ((String, String, String, String) -> Unit)? = null) {
     // === CHANNEL_ADMIN_FIX ===
     // FIX: fallback для старого Room-кэша без префикса
-    val actualChatUsername = if (!chatUsername.startsWith("channel:") && !chatUsername.startsWith("group:") && isGroup) {
-        // Ищем в allChats элемент с таким именем но с префиксом
-        val withPrefix = allChats.find { it.username.startsWith("channel:") && it.username.removePrefix("channel:") == chatUsername }
+    val actualChatUsername = if (!chatUsername.startsWith("channel:") && !chatUsername.startsWith("group:")) {
+        // Ищем в allChats элемент с префиксом (channel: или group:)
+        val withPrefix = allChats.find { 
+            (it.username.startsWith("channel:") || it.username.startsWith("group:")) && 
+            it.username.removePrefix("channel:").removePrefix("group:") == chatUsername 
+        }
         withPrefix?.username ?: chatUsername
     } else chatUsername
     
@@ -1324,13 +1327,13 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     }
     LaunchedEffect(chatUsername) {
         rlog("ChatScreen", "OPEN chat=$chatUsername me=$myUsername")
-        repository?.markRead(chatUsername)
+        repository?.markRead(actualChatUsername)
 
         withContext(Dispatchers.IO) {
             var loadedFromRoom = false
 
             repository?.let { repo ->
-                val cachedMessages = repo.getMessages(myUsername, chatUsername)
+                val cachedMessages = repo.getMessages(myUsername, actualChatUsername)
                 rlog("ChatScreen", "ROOM read: ${cachedMessages.size} msgs")
                 if (cachedMessages.isNotEmpty()) {
                     loadedFromRoom = true
@@ -1379,7 +1382,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     } catch (e: Exception) {
                         rlog("ChatScreen", "RELOGIN fail: ${e.message}")
                     }
-                    rlog("ChatScreen", "API request /api/messages/$chatUsername")
+                    rlog("ChatScreen", "API request /api/messages/$actualChatUsername")
                     val msgResp = httpClient.newCall(Request.Builder()
                         .url(if (isGroupChat) "http://2.26.71.102:8004/api/group/messages?name=${actualChatUsername.removePrefix("channel:").removePrefix("group:")}" else "http://2.26.71.102:8004/api/messages/$actualChatUsername")
                         .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}").build()).execute()
@@ -1467,7 +1470,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
 
                     httpClient.newCall(Request.Builder()
-                        .url("http://2.26.71.102:8004/api/mark_read/$chatUsername")
+                        .url("http://2.26.71.102:8004/api/mark_read/$actualChatUsername")
                         .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}")
                         .post(RequestBody.create("application/json".toMediaType(), "")).build()
                     ).enqueue(object : okhttp3.Callback {
@@ -1541,8 +1544,8 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 
                 // К какому чату относится?
                 val isForThisChat = when {
-                    chatUsername.startsWith("group:") -> toUser == chatUsername.removePrefix("channel:").removePrefix("group:")
-                    else -> fromUser == chatUsername
+                    actualChatUsername.startsWith("group:") -> toUser == actualChatUsername.removePrefix("channel:").removePrefix("group:")
+                    else -> fromUser == actualChatUsername
                 }
 
                 if (isForThisChat && fromUser != myUsername) {
@@ -1761,7 +1764,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 val tempId = System.currentTimeMillis() + uri.hashCode().toLong()
                 val localUriStr = uri.toString()
                 messages = messages + MsgItem(
-                    myUsername, chatUsername, caption,     // ← текст!
+                    myUsername, actualChatUsername, caption,     // ← текст!
                     SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()),
                     "pending", System.currentTimeMillis() / 1000,
                     id = tempId, imageUrls = listOf(localUriStr)
@@ -1799,7 +1802,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     mime.contains("audio/") -> "mp3"
                                     else -> "bin"
                                 }
-                                PhotoUploader.uploadPhoto(input, "file.$ext", token, chatUsername)
+                                PhotoUploader.uploadPhoto(input, "file.$ext", token, actualChatUsername)
                             } else null
                         } catch (e: Exception) { null }
                         tempId to uploadedUrl
@@ -1838,7 +1841,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 if (serverUrls.isNotEmpty()) {
                     try {
                         val sendJson = gson.toJson(mapOf(
-                            "to" to chatUsername, "text" to caption,
+                            "to" to actualChatUsername, "text" to caption,
                             "image_urls" to serverUrls
                         ))
                         val sendBody = sendJson.toRequestBody("application/json".toMediaType())
@@ -1859,7 +1862,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(
                                 id = serverId,
                                 fromUser = myUsername,
-                                toUser = chatUsername,
+                                toUser = actualChatUsername,
                                 text = caption,        // ← подпись
                                 timeVal = System.currentTimeMillis() / 1000,
                                 imageUrls = serverUrls.joinToString(","),
@@ -1937,7 +1940,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(
                         id = txtId,
                         fromUser = myUsername,
-                        toUser = chatUsername,
+                        toUser = actualChatUsername,
                         text = txt,
                         timeVal = System.currentTimeMillis() / 1000,
                         imageUrls = null,
@@ -1982,7 +1985,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(
                     id = txtId,
                     fromUser = myUsername,
-                    toUser = chatUsername,
+                    toUser = actualChatUsername,
                     text = text,
                     timeVal = System.currentTimeMillis() / 1000,
                     imageUrls = null,
@@ -3639,7 +3642,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                                                 repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(
                                                                     id = localId,
                                                                     fromUser = myUsername,
-                                                                    toUser = chatUsername,
+                                                                    toUser = actualChatUsername,
                                                                     text = "",
                                                                     timeVal = now,
                                                                     imageUrls = url,
