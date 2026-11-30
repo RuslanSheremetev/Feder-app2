@@ -133,7 +133,8 @@ data class ChatItem(
     val timestamp: String? = null,
     @SerializedName("time") val timeVal: Long = 0,
     @SerializedName("is_group") val isGroup: Boolean = false,
-    @SerializedName("group_type") val groupType: String = ""
+    @SerializedName("group_type") val groupType: String = "",
+    @SerializedName("type") val chatType: String = ""
 )
 
 fun formatTimestamp(timestamp: String?): String {
@@ -426,6 +427,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     val saved = mapped.filter { it.username == "saved_messages" }
                     val rest = mapped.filter { it.username != "saved_messages" }
                     chats = saved + rest
+                    logWs("ROOM_APPLIED: " + chats.joinToString(",") { it.username })
                     isLoading = false
                 }
             }
@@ -501,7 +503,8 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
                     val loadedChats = gson.fromJson<List<ChatItem>>(data, typeToken).map { it.copy(groupType = it.groupType ?: "", isGroup = it.isGroup == true) }
                     wsListApplied = true
-                    chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers, groupType = if (it.groupType.isEmpty() && it.username.startsWith("channel:")) "channel" else it.groupType) }
+                    chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers, groupType = if (it.chatType == "channel" || it.groupType == "channel" || it.username.startsWith("channel:")) "channel" else if (it.chatType == "group" || it.isGroup || it.username.startsWith("group:")) "group" else it.groupType) }
+                    logWs("CHATS_APPLIED: " + chats.joinToString(",") { it.username + "=" + it.groupType })
                     isLoading = false
                     // === PREFETCH_GROUP_MEMBERS_V1 ===
                     // Один раз грузим участников всех групп в кэш.
