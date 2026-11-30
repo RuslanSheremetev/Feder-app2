@@ -415,8 +415,12 @@ logWs("ProfileMedia: URLS=${urls.size}")
                             lastMessage = entity.lastMessage,
                             timestamp = entity.lastTime?.toString() ?: "",
                             isGroup = entity.isGroup,
-                            groupType = if (entity.username.startsWith("channel:")) "channel" else ""
+                            groupType = if (entity.username.startsWith("channel:")) "channel" else if (entity.username.startsWith("group:")) "group" else if (entity.isGroup) "group" else ""
                         )
+                    }.map { chat ->
+                        if (chat.isGroup && !chat.username.startsWith("channel:") && !chat.username.startsWith("group:")) {
+                            chat.copy(username = "group:${chat.username}")
+                        } else chat
                     }.sortedByDescending { it.timestamp }
                     // Saved Messages — всегда первым
                     val saved = mapped.filter { it.username == "saved_messages" }
@@ -463,8 +467,14 @@ logWs("ProfileMedia: URLS=${urls.size}")
                             lastMessage = entity.lastMessage,
                             timestamp = entity.lastTime?.toString() ?: "",
                             isGroup = entity.isGroup,
-                            groupType = if (entity.username.startsWith("channel:")) "channel" else ""
+                            groupType = if (entity.username.startsWith("channel:")) "channel" else if (entity.username.startsWith("group:")) "group" else if (entity.isGroup) "group" else ""
                         )
+                    }
+                    // FIX: добавляем префикс если isGroup но username без префикса
+                    chats = chats.map { chat ->
+                        if (chat.isGroup && !chat.username.startsWith("channel:") && !chat.username.startsWith("group:")) {
+                            chat.copy(username = "group:${chat.username}")
+                        } else chat
                     }
                     isLoading = false
                 }
