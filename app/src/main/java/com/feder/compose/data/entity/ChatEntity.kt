@@ -15,5 +15,6 @@ data class ChatEntity(
     val isMuted: Boolean = false,
     val online: Boolean = false,
     val lastSeen: Long? = null,
-    val isGroup: Boolean = false
+    val isGroup: Boolean = false,
+    val groupType: String = ""
 )

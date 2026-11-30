@@ -10,7 +10,7 @@ import com.feder.compose.data.entity.LinkPreviewEntity
 
 @Database(
     entities = [MessageEntity::class, ChatEntity::class, LinkPreviewEntity::class],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 abstract class FederDatabase : RoomDatabase() {

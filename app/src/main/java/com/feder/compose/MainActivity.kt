@@ -415,7 +415,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                             lastMessage = entity.lastMessage,
                             timestamp = entity.lastTime?.toString() ?: "",
                             isGroup = entity.isGroup,
-                            groupType = if (entity.username.startsWith("channel:")) "channel" else if (entity.username.startsWith("group:")) "group" else if (entity.isGroup) "group" else ""
+                            groupType = entity.groupType.ifEmpty { if (entity.username.startsWith("channel:")) "channel" else if (entity.username.startsWith("group:")) "group" else if (entity.isGroup) "group" else "" }
                         )
                     }.map { chat ->
                         if (chat.isGroup && !chat.username.startsWith("channel:") && !chat.username.startsWith("group:")) {
@@ -538,7 +538,8 @@ logWs("ProfileMedia: URLS=${urls.size}")
                                     isMuted = chat.isMuted,
                                     online = chat.online,
                                     lastSeen = chat.lastSeen,
-                                    isGroup = chat.isGroup
+                                    isGroup = chat.isGroup,
+                                    groupType = chat.groupType
                                 )
                             }
                             repo.saveChats(chatEntities)
