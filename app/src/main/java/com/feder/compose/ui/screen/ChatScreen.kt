@@ -1022,8 +1022,15 @@ private fun MenuRow(text: String, icon: ImageVector, onClick: () -> Unit) {
 fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token: String, avatarUrl: String? = null, lastSeen: Long = 0, isOnline: Boolean = false, isGroup: Boolean = false, groupType: String = "", createdBy: String = "", allChats: List<ChatItem> = emptyList(), wsManager: ProWebSocket? = null, repository: com.feder.compose.repository.ChatRepository? = null, linkPreviewRepo: com.feder.compose.repository.LinkPreviewRepository? = null, onBack: () -> Unit, onProfileClick: () -> Unit = {}, onSavedProfileClick: () -> Unit = {},
     onGroupInfoClick: () -> Unit = {}, onMessageSent: ((String, String) -> Unit)? = null, reactionUpdates: kotlinx.coroutines.flow.SharedFlow<Pair<Long, String>>? = null, onMuteChanged: (String, Boolean) -> Unit = { _, _ -> }, onShareContact: ((String, String, String, String) -> Unit)? = null) {
     // === CHANNEL_ADMIN_FIX ===
-    val isChannel = groupType == "channel" || chatUsername.startsWith("channel:")
-    val isGroupChat = isGroup || groupType == "group" || groupType == "channel" || chatUsername.startsWith("group:") || chatUsername.startsWith("channel:")
+    // FIX: fallback для старого Room-кэша без префикса
+    val actualChatUsername = if (!chatUsername.startsWith("channel:") && !chatUsername.startsWith("group:") && isGroup) {
+        // Ищем в allChats элемент с таким именем но с префиксом
+        val withPrefix = allChats.find { it.username.startsWith("channel:") && it.username.removePrefix("channel:") == chatUsername }
+        withPrefix?.username ?: chatUsername
+    } else chatUsername
+    
+    val isChannel = groupType == "channel" || actualChatUsername.startsWith("channel:")
+    val isGroupChat = isGroup || groupType == "group" || groupType == "channel" || actualChatUsername.startsWith("group:") || actualChatUsername.startsWith("channel:")
     android.util.Log.d("CHANNEL_DEBUG", "chatUsername=$chatUsername groupType=$groupType isChannel=$isChannel isGroupChat=$isGroupChat isGroup=$isGroup")
     // Пока считаем всех админами (потом уточним через created_by)
     val isChannelAdmin = (createdBy == myUsername || createdBy.isEmpty())
