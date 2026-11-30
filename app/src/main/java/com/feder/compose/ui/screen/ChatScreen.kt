@@ -1662,6 +1662,19 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 
 // === REACTIONS API ===
     fun toggleReactionApi(messageId: Long, emoji: String) {
+        // Мгновенно обновляем UI
+        messages = messages.map { m ->
+            if (m.id == messageId) {
+                val existing = m.reactions.find { it.emoji == emoji && it.me }
+                if (existing != null) {
+                    m.copy(reactions = m.reactions.filter { it != existing })
+                } else {
+                    m.copy(reactions = m.reactions + Reaction(emoji = emoji, count = 1, users = listOf(myUsername), me = true))
+                }
+            } else m
+        }
+        // Отправка на сервер (как было)
+        
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 // Перелогин (чтобы получить свежий токен для реакции)
