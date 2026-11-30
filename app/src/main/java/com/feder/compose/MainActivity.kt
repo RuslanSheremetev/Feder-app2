@@ -546,7 +546,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                                     online = chat.online,
                                     lastSeen = chat.lastSeen,
                                     isGroup = chat.isGroup,
-                                    groupType = chat.groupType
+                                    groupType = chat.groupType ?: ""
                                 )
                             }
                             repo.saveChats(chatEntities)
