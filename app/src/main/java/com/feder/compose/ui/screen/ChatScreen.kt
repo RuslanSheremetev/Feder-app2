@@ -1023,15 +1023,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     onGroupInfoClick: () -> Unit = {}, onMessageSent: ((String, String) -> Unit)? = null, reactionUpdates: kotlinx.coroutines.flow.SharedFlow<Pair<Long, String>>? = null, onMuteChanged: (String, Boolean) -> Unit = { _, _ -> }, onShareContact: ((String, String, String, String) -> Unit)? = null) {
     // === CHANNEL_ADMIN_FIX ===
     // FIX: fallback для старого Room-кэша без префикса
-    val actualChatUsername = if (!chatUsername.startsWith("channel:") && !chatUsername.startsWith("group:")) {
-        // Ищем в allChats элемент с префиксом (channel: или group:)
-        val withPrefix = allChats.find { 
-            (it.username.startsWith("channel:") || it.username.startsWith("group:")) && 
-            it.username.removePrefix("channel:").removePrefix("group:") == chatUsername 
-        }
-        withPrefix?.username ?: chatUsername
-    } else chatUsername
-    
+    val actualChatUsername = chatUsername.removePrefix("channel:").removePrefix("group:")
     val isChannel = groupType == "channel" || actualChatUsername.startsWith("channel:")
     val isGroupChat = isGroup || groupType == "group" || groupType == "channel" || actualChatUsername.startsWith("group:") || actualChatUsername.startsWith("channel:")
     android.util.Log.d("CHANNEL_DEBUG", "chatUsername=$chatUsername groupType=$groupType isChannel=$isChannel isGroupChat=$isGroupChat isGroup=$isGroup")
