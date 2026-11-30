@@ -1024,6 +1024,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     // === CHANNEL_ADMIN_FIX ===
     val isChannel = groupType == "channel" || chatUsername.startsWith("channel:")
     val isGroupChat = isGroup || groupType == "group" || groupType == "channel" || chatUsername.startsWith("group:") || chatUsername.startsWith("channel:")
+    android.util.Log.d("CHANNEL_DEBUG", "chatUsername=$chatUsername groupType=$groupType isChannel=$isChannel isGroupChat=$isGroupChat isGroup=$isGroup")
     // Пока считаем всех админами (потом уточним через created_by)
     val isChannelAdmin = (createdBy == myUsername || createdBy.isEmpty())
     // === END CHANNEL_ADMIN_FIX ===
