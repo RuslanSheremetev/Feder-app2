@@ -126,7 +126,7 @@ private val rlogClient by lazy { com.feder.compose.FederHttpClient() }
 fun rlog(tag: String, message: String) {
     // ❌ ОТКЛЮЧЕНО: HTTP POST + новый Thread на каждый вызов тормозили UI
     // Для отладки — раскомментировать:
-    // android.util.Log.d(tag, message)
+    android.util.Log.d(tag, message)
     // Thread { try { rlogClient.sendLog("[$tag] $message") } catch (_: Exception) {} }.start()
 }
 
@@ -1023,7 +1023,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     onGroupInfoClick: () -> Unit = {}, onMessageSent: ((String, String) -> Unit)? = null, reactionUpdates: kotlinx.coroutines.flow.SharedFlow<Pair<Long, String>>? = null, onMuteChanged: (String, Boolean) -> Unit = { _, _ -> }, onShareContact: ((String, String, String, String) -> Unit)? = null) {
     // === CHANNEL_ADMIN_FIX ===
     val isChannel = groupType == "channel" || chatUsername.startsWith("channel:")
-    val isGroupChat = isGroup || groupType == "group" || chatUsername.startsWith("group:")
+    val isGroupChat = isGroup || groupType == "group" || groupType == "channel" || chatUsername.startsWith("group:") || chatUsername.startsWith("channel:")
     // Пока считаем всех админами (потом уточним через created_by)
     val isChannelAdmin = (createdBy == myUsername || createdBy.isEmpty())
     // === END CHANNEL_ADMIN_FIX ===
