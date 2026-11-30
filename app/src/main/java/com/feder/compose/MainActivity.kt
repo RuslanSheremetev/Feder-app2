@@ -498,7 +498,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 if (type == "chats_list") {
                     val data = obj?.getAsJsonArray("data") ?: com.google.gson.JsonArray()
                     val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
-                    val loadedChats = gson.fromJson<List<ChatItem>>(data, typeToken)
+                    val loadedChats = gson.fromJson<List<ChatItem>>(data, typeToken).map { it.copy(groupType = it.groupType ?: "", isGroup = it.isGroup == true) }
                     chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers, groupType = if (it.groupType.isEmpty() && it.username.startsWith("channel:")) "channel" else it.groupType) }
                     isLoading = false
                     // === PREFETCH_GROUP_MEMBERS_V1 ===
