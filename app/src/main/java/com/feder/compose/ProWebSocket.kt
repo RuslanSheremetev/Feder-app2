@@ -26,7 +26,7 @@ class ProWebSocket {
     private var heartbeatThread: Thread? = null
     private var reconnectAttempts = 0
     private val MAX_RECONNECT_DELAY = 30000L // 30 сек максимум
-    private val MAX_PAYLOAD_SIZE = 1024 * 1024 // 1MB лимит
+    private val MAX_PAYLOAD_SIZE = 1048576 * 1024 // 1MB лимит
     private var lastPongTime = System.currentTimeMillis()
     
     var onMessage: ((String) -> Unit)? = null
