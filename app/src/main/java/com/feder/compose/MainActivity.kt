@@ -120,7 +120,7 @@ data class ChatItem(
     val username: String,
     val name: String,
     @SerializedName("unread_count") val unread: Int = 0,
-    val createdBy: String = "",
+    val createdBy: String? = null,
     @SerializedName("avatar_color") val avatarColor: String = "#339dff",
     @SerializedName("avatar_url") val avatarUrl: String? = null,
     val online: Boolean = false,
@@ -133,8 +133,8 @@ data class ChatItem(
     val timestamp: String? = null,
     @SerializedName("time") val timeVal: Long = 0,
     @SerializedName("is_group") val isGroup: Boolean = false,
-    @SerializedName("group_type") val groupType: String = "",
-    @SerializedName("type") val chatType: String = ""
+    @SerializedName("group_type") val groupType: String? = null,
+    @SerializedName("type") val chatType: String? = null
 )
 
 fun formatTimestamp(timestamp: String?): String {
@@ -501,7 +501,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 if (type == "chats_list") {
                     val data = obj?.getAsJsonArray("data") ?: com.google.gson.JsonArray()
                     val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
-                    val loadedChats = gson.fromJson<List<ChatItem>>(data, typeToken).map { it.copy(groupType = it.groupType ?: "", isGroup = it.isGroup == true) }
+                    val loadedChats = gson.fromJson<List<ChatItem>>(data, typeToken).map { it.copy(createdBy = it.createdBy ?: "", groupType = it.groupType ?: "", chatType = it.chatType ?: "", isGroup = it.isGroup == true) }
                     wsListApplied = true
                     chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers, groupType = if (it.chatType == "channel" || it.groupType == "channel" || it.username.startsWith("channel:")) "channel" else if (it.chatType == "group" || it.isGroup || it.username.startsWith("group:")) "group" else it.groupType) }
                     logWs("CHATS_APPLIED: " + chats.joinToString(",") { it.username + "=" + it.groupType })
