@@ -1444,13 +1444,13 @@ fun FederApp() {
                                 ) {
 
                             Row(
-                                modifier = Modifier.fillMaxWidth().background(Background).clickable { val actualUsername = viewModel.chats.find { (it.username.startsWith("channel:") || it.username.startsWith("group:")) && it.username.removePrefix("channel:").removePrefix("group:") == chat.username }?.username ?: chat.username; viewModel.selectedChat = actualUsername; viewModel.markChatRead(actualUsername) }.padding(horizontal = 16.dp, vertical = 12.dp),
+                                modifier = Modifier.fillMaxWidth().background(Background).clickable { viewModel.selectedChat = chat.username; viewModel.markChatRead(chat.username) }.padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 // Аватар + онлайн-точка
                                 Box(Modifier.size(56.dp).clickable {
                                 // Аватарка → диалог (включая Saved Messages)
-                                val actualUsername = viewModel.chats.find { (it.username.startsWith("channel:") || it.username.startsWith("group:")) && it.username.removePrefix("channel:").removePrefix("group:") == chat.username }?.username ?: chat.username; viewModel.selectedChat = actualUsername; viewModel.markChatRead(actualUsername)
+                                viewModel.selectedChat = chat.username; viewModel.markChatRead(chat.username)
                             }) {
                                     if (chat.username == "saved_messages" || chat.name == "Saved Messages") {
                                         // Saved Messages: синий круг с белой закладкой
