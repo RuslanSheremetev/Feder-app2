@@ -3465,7 +3465,18 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
             if (isRecording) {
                 // ═══ ПАНЕЛЬ ЗАПИСИ ═══
                 Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = 8.dp)) {
-            if (true) { // pill always visible, telegram-style
+                if (showAttachSheet && selectedPhotos.isEmpty() && !showContactPicker && !showFilePicker) {
+                    Surface(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), color = SurfaceContainerHigh, shape = RoundedCornerShape(50), border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { showAttachSheet = false }, modifier = Modifier.size(40.dp)) { Icon(painter = painterResource(R.drawable.ic_attach_clip), contentDescription = "menu", tint = Color.White, modifier = Modifier.size(24.dp)) }
+                            IconButton(onClick = { showContactPicker = false; showFilePicker = false }, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Image, "Галерея", tint = Color.White, modifier = Modifier.size(24.dp)) }
+                            IconButton(onClick = { showContactPicker = false; showFilePicker = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Description, "Файл", tint = Color.White, modifier = Modifier.size(24.dp)) }
+                            IconButton(onClick = { }, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.LocationOn, "Локация", tint = Color.White, modifier = Modifier.size(24.dp)) }
+                            IconButton(onClick = { showFilePicker = false; showContactPicker = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Person, "Контакт", tint = Color.White, modifier = Modifier.size(24.dp)) }
+                        }
+                    }
+                }
+            if (!(showAttachSheet && selectedPhotos.isEmpty() && !showContactPicker && !showFilePicker)) {
                     Surface(shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                         Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             // Красная точка (пульсирует)
@@ -3571,14 +3582,6 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 if (inputText.isEmpty()) Text("Message", color = OnSurfaceVariant, fontSize = 14.sp)
                                 innerTextField()
                             })
-                        if (showAttachSheet && selectedPhotos.isEmpty() && !showContactPicker && !showFilePicker) {
-                            Row(Modifier.matchParentSize().background(SurfaceContainerHigh), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = { showContactPicker = false; showFilePicker = false }, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.Image, "Галерея", tint = Color.White, modifier = Modifier.size(18.dp)) }
-                                IconButton(onClick = { showContactPicker = false; showFilePicker = true }, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.Description, "Файл", tint = Color.White, modifier = Modifier.size(18.dp)) }
-                                IconButton(onClick = { }, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.LocationOn, "Локация", tint = Color.White, modifier = Modifier.size(18.dp)) }
-                                IconButton(onClick = { showFilePicker = false; showContactPicker = true }, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.Person, "Контакт", tint = Color.White, modifier = Modifier.size(18.dp)) }
-                            }
-                        }
                         if (inputText.contains("\n")) {
                             IconButton(
                                 onClick = { expandInput = !expandInput },
