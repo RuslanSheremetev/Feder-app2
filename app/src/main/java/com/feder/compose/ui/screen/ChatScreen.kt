@@ -3477,17 +3477,6 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
             if (isRecording) {
                 // ═══ ПАНЕЛЬ ЗАПИСИ ═══
                 Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = 8.dp)) {
-                if (showAttachSheet && !showContactPicker && !showFilePicker) {
-                    Surface(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFF1C1B1B), shape = RoundedCornerShape(50), border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                            AttachNavItem(Icons.Filled.Image, "Галерея", !showContactPicker && !showFilePicker) { showContactPicker = false; showFilePicker = false }
-                            AttachNavItem(Icons.Filled.Description, "Файл", showFilePicker) { showContactPicker = false; showFilePicker = true }
-                            AttachNavItem(Icons.Filled.LocationOn, "Локация", false) { }
-                            AttachNavItem(Icons.Filled.Person, "Контакт", showContactPicker) { showFilePicker = false; showContactPicker = true }
-                        }
-                    }
-                }
-            else {
                     Surface(shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                         Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             // Красная точка (пульсирует)
@@ -3512,10 +3501,20 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             }
                         }
                     }
-            }
                 }
             } else {
             Box(modifier = Modifier.fillMaxWidth().then(if (expandInput) Modifier.fillMaxHeight() else Modifier).align(if (expandInput) Alignment.TopCenter else Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = if (expandInput) 16.dp else 8.dp)) {
+            if (showAttachSheet && !showContactPicker && !showFilePicker) {
+                Surface(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFF1C1B1B), shape = RoundedCornerShape(50), border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                        AttachNavItem(Icons.Filled.Image, "Галерея", !showContactPicker && !showFilePicker) { showContactPicker = false; showFilePicker = false }
+                        AttachNavItem(Icons.Filled.Description, "Файл", showFilePicker) { showContactPicker = false; showFilePicker = true }
+                        AttachNavItem(Icons.Filled.LocationOn, "Локация", false) { }
+                        AttachNavItem(Icons.Filled.Person, "Контакт", showContactPicker) { showFilePicker = false; showContactPicker = true }
+                    }
+                }
+            }
+            if (!(showAttachSheet && !showContactPicker && !showFilePicker)) {
             Surface(shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                 Column {
                     if (editMessage != null) {
@@ -3742,6 +3741,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
                 }
                 }
+            }
             }
         }
             }
