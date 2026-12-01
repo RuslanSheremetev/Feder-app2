@@ -1244,7 +1244,51 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     )
                 } catch (_: Exception) {}
             }
-            selectedPhotos = selectedPhotos + uris.toSet()
+            val chatUser = actualChatUsername; val user = myUsername; val t = token
+            scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                val urls = mutableListOf<String>()
+                for (uri in uris) {
+                    try {
+                        val mime = context.contentResolver.getType(uri) ?: "application/octet-stream"
+                        val ext = when {
+                            mime.contains("pdf") -> "pdf"
+                            mime.contains("word") -> "docx"
+                            mime.contains("excel") -> "xlsx"
+                            mime.contains("zip") -> "zip"
+                            mime.contains("text") -> "txt"
+                            mime.contains("image/png") -> "png"
+                            mime.contains("image/") -> "jpg"
+                            mime.contains("video/") -> "mp4"
+                            mime.contains("audio/") -> "mp3"
+                            else -> "bin"
+                        }
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            val uploaded = PhotoUploader.uploadPhoto(input, "file.$ext", t, chatUser)
+                            if (uploaded != null) {
+                                val full = if (uploaded.startsWith("http")) uploaded else "http://2.26.71.102:8012/uploads/$uploaded"
+                                urls.add(full)
+                            }
+                        }
+                    } catch (e: Exception) { android.util.Log.e("FILE_SEND", "fail", e) }
+                }
+                if (urls.isNotEmpty()) {
+                    try {
+                        val sendJson = gson.toJson(mapOf("to" to chatUser, "text" to "", "image_urls" to urls))
+                        val body = sendJson.toRequestBody("application/json".toMediaType())
+                        val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/chat/send").addHeader("Authorization", "Bearer $t").post(body).build()
+                        httpClient.newCall(req).execute().close()
+                    } catch (e: Exception) { android.util.Log.e("FILE_SEND", "send fail", e) }
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                        for (u in urls) {
+                            messages = messages + MsgItem(user, chatUser, "", java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date()), "sent", System.currentTimeMillis() / 1000, id = System.currentTimeMillis(), imageUrls = listOf(u))
+                        }
+                        showAttachSheet = false
+                        selectedPhotos = emptySet()
+                    }
+                } else {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { showAttachSheet = false }
+                }
+            }
             android.util.Log.d("ChatScreen", "Files picked: ${uris.size}")
         }
     }
