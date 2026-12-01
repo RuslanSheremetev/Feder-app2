@@ -3562,15 +3562,6 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         Icon(painter = painterResource(R.drawable.ic_attach_clip), contentDescription = "attach", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
                     Box(modifier = Modifier.weight(1f).then(if (expandInput) Modifier.fillMaxHeight() else Modifier)) {
-                        if (showAttachSheet && selectedPhotos.isEmpty() && !showContactPicker && !showFilePicker) {
-                            Row(Modifier.matchParentSize().background(SurfaceContainerHigh), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = { showContactPicker = false; showFilePicker = false }, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.Image, "Галерея", tint = Color.White, modifier = Modifier.size(18.dp)) }
-                                IconButton(onClick = { showContactPicker = false; showFilePicker = true }, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.Description, "Файл", tint = Color.White, modifier = Modifier.size(18.dp)) }
-                                IconButton(onClick = { }, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.LocationOn, "Локация", tint = Color.White, modifier = Modifier.size(18.dp)) }
-                                IconButton(onClick = { showFilePicker = false; showContactPicker = true }, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.Person, "Контакт", tint = Color.White, modifier = Modifier.size(18.dp)) }
-                            }
-                        }
-                        BasicTextField(value = inputText, onValueChange = { 
                                 if (isChannel && !isChannelAdmin) return@BasicTextField
                                 inputText = it }, singleLine = false, maxLines = if (expandInput) Int.MAX_VALUE else 4,
                             textStyle = TextStyle(color = OnSurface, fontSize = 14.sp), cursorBrush = SolidColor(Primary),
@@ -3753,6 +3744,15 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 checked = deleteForAll,
                                 onCheckedChange = { deleteForAll = it }
                             )
+                        if (showAttachSheet && selectedPhotos.isEmpty() && !showContactPicker && !showFilePicker) {
+                            Row(Modifier.matchParentSize().background(SurfaceContainerHigh), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = { showContactPicker = false; showFilePicker = false }, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.Image, "Галерея", tint = Color.White, modifier = Modifier.size(18.dp)) }
+                                IconButton(onClick = { showContactPicker = false; showFilePicker = true }, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.Description, "Файл", tint = Color.White, modifier = Modifier.size(18.dp)) }
+                                IconButton(onClick = { }, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.LocationOn, "Локация", tint = Color.White, modifier = Modifier.size(18.dp)) }
+                                IconButton(onClick = { showFilePicker = false; showContactPicker = true }, modifier = Modifier.size(32.dp)) { Icon(Icons.Filled.Person, "Контакт", tint = Color.White, modifier = Modifier.size(18.dp)) }
+                            }
+                        }
+                        BasicTextField(value = inputText, onValueChange = { 
                             Spacer(Modifier.width(8.dp))
                             Text("Delete for everyone", color = OnSurface)
                         }
