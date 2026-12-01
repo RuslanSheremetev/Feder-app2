@@ -3242,22 +3242,6 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 } // закрываем if (showFilePicker)
 
 
-                // === СТАНДАРТНОЕ МЕНЮ (всегда видимо) ===
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    AttachOption(Icons.Filled.Image, "Галерея", !showContactPicker && !showFilePicker) {
-                        showContactPicker = false
-                        showFilePicker = false
-                    }
-                    AttachOption(Icons.Filled.Description, "Файл", showFilePicker) {
-                        showContactPicker = false
-                        showFilePicker = true
-                    }
-                    AttachOption(Icons.Filled.LocationOn, "Локация")
-                    AttachOption(Icons.Filled.Person, "Контакт", showContactPicker) {
-                        showFilePicker = false
-                        showContactPicker = true
-                    }
-                }
 
                 if (selectedPhotos.isNotEmpty()) Spacer(Modifier.height(80.dp))
 
