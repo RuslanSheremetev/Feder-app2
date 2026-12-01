@@ -54,8 +54,20 @@ fun MyProfileScreen(
     var selectedTab by remember { mutableIntStateOf(0) }
     var showPhotoPicker by remember { mutableStateOf(false) }
     var showEditInfo by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
     var photoUris by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris -> photoUris = uris; showPhotoPicker = true }
+    if (showSettings) {
+        SettingsScreen(
+            onBack = { showSettings = false },
+            onAccount = { showSettings = false; showEditInfo = true },
+            avatarUrl = avatarUrl,
+            displayName = displayName,
+            phone = phone,
+            username = username
+        )
+        return
+    }
     if (showEditInfo) {
         EditInfoScreen(onBack = { showEditInfo = false })
         return
@@ -149,7 +161,7 @@ fun MyProfileScreen(
                     icon = Icons.Filled.Settings,
                     label = "Settings",
                     modifier = Modifier.weight(1f),
-                    onClick = onSettings
+                    onClick = { showSettings = true }
                 )
             }
 
@@ -374,5 +386,82 @@ private fun InfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, iconB
             if (subtitle != null) Text(subtitle, color = Color(0xFF7D8B99), fontSize = 14.sp)
         }
         if (trailing != null) Text(trailing, color = Color(0xFF5EB5F7), fontSize = 17.sp)
+    }
+}
+
+@Composable
+fun SettingsScreen(
+    onBack: () -> Unit = {},
+    onAccount: () -> Unit = {},
+    avatarUrl: String? = null,
+    displayName: String = "Руслан Погребняк",
+    phone: String = "+7 (950) 671-58-04",
+    username: String = "Pogrebnyakryu"
+) {
+    val card = Color(0xFF1C2733)
+    val gray = Color(0xFF7D8B99)
+    val avatarFullUrl = when {
+        avatarUrl.isNullOrEmpty() -> "http://2.26.71.102:8010/avatars/$username/avatar.jpg"
+        avatarUrl.startsWith("http") -> avatarUrl
+        else -> "http://2.26.71.102:8010$avatarUrl"
+    }
+    Column(Modifier.fillMaxSize().background(Color(0xFF0E1621)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clip(CircleShape).background(card).clickable { onBack() }, contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.clip(RoundedCornerShape(50)).background(card).padding(10.dp)) {
+                Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(16.dp))
+                Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.size(24.dp))
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(120.dp)) {
+                AsyncImage(model = avatarFullUrl, contentDescription = null, modifier = Modifier.size(120.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                Box(Modifier.size(40.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Color(0xFF339DFF)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.PhotoCamera, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(displayName, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        Spacer(Modifier.height(4.dp))
+        Text("$phone · @$username", color = gray, fontSize = 16.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        Spacer(Modifier.height(20.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
+            SettingsRow(Icons.Filled.Person, Color(0xFF339DFF), "Account", "Number, Username, Bio", onClick = onAccount)
+            SettingsRow(Icons.Filled.Chat, Color(0xFFF5A623), "Chat Settings", "Wallpaper, Night Mode, Animations")
+            SettingsRow(Icons.Filled.VpnKey, Color(0xFF4CAF50), "Privacy & Security", "Last Seen, Devices, Passkeys")
+            SettingsRow(Icons.Filled.VolumeUp, Color(0xFFE5545F), "Notifications", "Sounds, Calls, Badges")
+            SettingsRow(Icons.Filled.PieChart, Color(0xFF5B8EF7), "Data and Storage", "Media download settings")
+            SettingsRow(Icons.Filled.Folder, Color(0xFF339DFF), "Chat Folders", "Sort chats into folders")
+            SettingsRow(Icons.Filled.Laptop, Color(0xFF2BB3C9), "Devices", "Manage connected devices")
+            SettingsRow(Icons.Filled.BatteryStd, Color(0xFFF5872B), "Power Saving", "Reduce power usage on low charge")
+            SettingsRow(Icons.Filled.Language, Color(0xFF9C5FD4), "Language", "English")
+        }
+        Spacer(Modifier.height(12.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
+            SettingsRow(Icons.Filled.DarkMode, Color(0xFF7C4DFF), "Night Mode", "System default")
+            SettingsRow(Icons.Filled.PersonAdd, Color(0xFF9C5FD4), "Invite Friends", "Share Feder with others")
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun SettingsRow(icon: androidx.compose.ui.graphics.vector.ImageVector, iconBg: Color, title: String, subtitle: String, onClick: () -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().clickable { onClick() }.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(iconBg), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(16.dp))
+        Column {
+            Text(title, color = Color.White, fontSize = 18.sp)
+            Spacer(Modifier.height(2.dp))
+            Text(subtitle, color = Color(0xFF7D8B99), fontSize = 14.sp)
+        }
     }
 }
