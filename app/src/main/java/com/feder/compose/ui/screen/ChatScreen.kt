@@ -1210,10 +1210,10 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var showEmojiSheet by remember { mutableStateOf(false) }
     var emojiExpanded by remember { mutableStateOf(false) }
     var attachExpanded by remember { mutableStateOf(true) }
-    LaunchedEffect(showAttachSheet) { if (showAttachSheet) { selectedPhotos = emptySet(); showContactPicker = false; showFilePicker = false } }
     var selectedPhotos by remember { mutableStateOf<Set<android.net.Uri>>(emptySet()) }
     var isSending by remember { mutableStateOf(false) }
     var showFilePicker by remember { mutableStateOf(false) }
+    LaunchedEffect(showAttachSheet) { if (showAttachSheet) { selectedPhotos = emptySet(); showContactPicker = false; showFilePicker = false } }
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
