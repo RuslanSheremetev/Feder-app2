@@ -215,11 +215,11 @@ data class MsgItem(
 
 @Composable
 fun AttachNavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean, onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clip(RoundedCornerShape(50)).clickable { onClick() }.padding(horizontal = 10.dp, vertical = 2.dp)) {
-        Box(Modifier.size(28.dp).clip(CircleShape).background(if (active) Primary.copy(alpha = 0.25f) else Color.Transparent), contentAlignment = Alignment.Center) {
-            Icon(icon, label, tint = if (active) Primary else OnSurfaceVariant, modifier = Modifier.size(18.dp))
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clip(RoundedCornerShape(50)).clickable { onClick() }.padding(horizontal = 6.dp, vertical = 0.dp)) {
+        Box(Modifier.size(26.dp).clip(CircleShape).background(if (active) Primary.copy(alpha = 0.25f) else Color.Transparent), contentAlignment = Alignment.Center) {
+            Icon(icon, label, tint = if (active) Primary else OnSurfaceVariant, modifier = Modifier.size(16.dp))
         }
-        Spacer(Modifier.height(1.dp))
+        Spacer(Modifier.height(0.dp))
         Text(label, color = if (active) Primary else OnSurfaceVariant, fontSize = 10.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium)
     }
 }
@@ -3505,8 +3505,8 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
             } else {
             Box(modifier = Modifier.fillMaxWidth().then(if (expandInput) Modifier.fillMaxHeight() else Modifier).align(if (expandInput) Alignment.TopCenter else Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = if (expandInput) 16.dp else 8.dp)) {
             if (showAttachSheet && selectedPhotos.isEmpty() && !showContactPicker && !showFilePicker) {
-                Surface(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp), color = Color(0xFF1C1B1B), shape = RoundedCornerShape(50), border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                Surface(modifier = Modifier.fillMaxWidth(), color = SurfaceContainerHigh, shape = RoundedCornerShape(24.dp), shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
+                    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         AttachNavItem(Icons.Filled.Image, "Галерея", !showContactPicker && !showFilePicker) { showContactPicker = false; showFilePicker = false }
                         AttachNavItem(Icons.Filled.Description, "Файл", showFilePicker) { showContactPicker = false; showFilePicker = true }
                         AttachNavItem(Icons.Filled.LocationOn, "Локация", false) { }
