@@ -3538,7 +3538,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 }
             } else {
             Box(modifier = Modifier.fillMaxWidth().then(if (expandInput) Modifier.fillMaxHeight() else Modifier).align(if (expandInput) Alignment.TopCenter else Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = if (expandInput) 16.dp else 8.dp)) {
-            if (showAttachSheet && selectedPhotos.isEmpty() && !showContactPicker && !showFilePicker) {
+            if (showAttachSheet && selectedPhotos.isEmpty()) {
                 Surface(modifier = Modifier.fillMaxWidth(), color = SurfaceContainerHigh, shape = RoundedCornerShape(24.dp), shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                     Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         AttachNavItem(Icons.Filled.Image, "Галерея", !showContactPicker && !showFilePicker) { showContactPicker = false; showFilePicker = false }
@@ -3548,7 +3548,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
                 }
             }
-            if (!(showAttachSheet && selectedPhotos.isEmpty() && !showContactPicker && !showFilePicker)) {
+            if (!showAttachSheet || selectedPhotos.isNotEmpty()) {
             Surface(shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                 Column {
                     if (editMessage != null) {
