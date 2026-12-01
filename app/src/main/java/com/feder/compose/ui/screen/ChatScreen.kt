@@ -1209,7 +1209,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var showAttachSheet by remember { mutableStateOf(false) }
     var showEmojiSheet by remember { mutableStateOf(false) }
     var emojiExpanded by remember { mutableStateOf(false) }
-    var attachExpanded by remember { mutableStateOf(false) }
+    var attachExpanded by remember { mutableStateOf(true) }
     var selectedPhotos by remember { mutableStateOf<Set<android.net.Uri>>(emptySet()) }
     var isSending by remember { mutableStateOf(false) }
     var showFilePicker by remember { mutableStateOf(false) }
@@ -2962,7 +2962,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 }
                 // Gallery grid (только если НЕ выбраны контакты)
                 if (!showContactPicker && !showFilePicker) {
-                    Column(modifier = Modifier.fillMaxWidth().then(if (attachExpanded) Modifier.heightIn(max = 500.dp) else Modifier.weight(1f)).background(Color.Transparent)) {
+                    Column(modifier = Modifier.fillMaxWidth().then(if (attachExpanded) Modifier.weight(1f) else Modifier.heightIn(max = 500.dp)).background(Color.Transparent)) {
                     LazyVerticalGrid(columns = GridCells.Fixed(3), modifier = Modifier.fillMaxWidth().weight(1f).pointerInput(Unit) {
                         detectVerticalDragGestures { _, dragAmount ->
                             if (dragAmount < -50) attachExpanded = true
@@ -3579,7 +3579,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         }
                     }
                     Row(Modifier.fillMaxWidth().then(if (expandInput) Modifier.fillMaxHeight() else Modifier).padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.Bottom) {
-                    IconButton(onClick = { showAttachSheet = !showAttachSheet; showContactPicker = false; showFilePicker = false }, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = { showAttachSheet = !showAttachSheet; showContactPicker = false; showFilePicker = false; selectedPhotos = emptySet() }, modifier = Modifier.size(40.dp)) {
                         Icon(painter = painterResource(R.drawable.ic_attach_clip), contentDescription = "attach", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
                     Box(modifier = Modifier.weight(1f).then(if (expandInput) Modifier.fillMaxHeight() else Modifier)) {
