@@ -3245,13 +3245,11 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 
 
                 // === СТАНДАРТНОЕ МЕНЮ (всегда видимо) ===
-                if (selectedPhotos.isEmpty()) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     AttachOption(Icons.Filled.Image, "Галерея", !showContactPicker && !showFilePicker) {
                         showContactPicker = false
                         showFilePicker = false
                     }
-                }
                     AttachOption(Icons.Filled.Description, "Файл", showFilePicker) {
                         showContactPicker = false
                         showFilePicker = true
