@@ -214,7 +214,6 @@ data class MsgItem(
 )
 
 @Composable
-@Composable
 fun AttachNavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clip(RoundedCornerShape(50)).clickable { onClick() }.padding(horizontal = 10.dp, vertical = 4.dp)) {
         Box(Modifier.size(34.dp).clip(CircleShape).background(if (active) Primary.copy(alpha = 0.25f) else Color.Transparent), contentAlignment = Alignment.Center) {
@@ -225,6 +224,7 @@ fun AttachNavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: 
     }
 }
 
+@Composable
 fun AttachOption(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, selected: Boolean = false, onClick: () -> Unit = {}) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(
