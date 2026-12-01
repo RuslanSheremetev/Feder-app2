@@ -52,6 +52,14 @@ fun MyProfileScreen(
     onAddPost: () -> Unit = {}
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
+    var showPhotoPicker by remember { mutableStateOf(false) }
+    var showEditInfo by remember { mutableStateOf(false) }
+    var photoUris by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
+    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris -> photoUris = uris; showPhotoPicker = true }
+    if (showEditInfo) {
+        EditInfoScreen(onBack = { showEditInfo = false })
+        return
+    }
     val tabs = listOf("Posts", "Archived Posts")
 
     val avatarFullUrl = when {
@@ -61,6 +69,28 @@ fun MyProfileScreen(
         else -> "http://2.26.71.102:8010/avatars/$username/avatar.jpg"
     }
 
+        if (showPhotoPicker) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).clickable { showPhotoPicker = false })
+            Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter).background(Color(0xFF1C1B1B), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).padding(16.dp)) {
+                Text("Choose photo", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(12.dp))
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(3),
+                    modifier = Modifier.fillMaxWidth().height(400.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(photoUris) { uri ->
+                        AsyncImage(
+                            model = uri,
+                            contentDescription = null,
+                            modifier = Modifier.aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { onSetPhoto(); showPhotoPicker = false },
+                            contentScale = ContentScale.Crop
+                        )
+                    }
+                }
+            }
+        }
     androidx.compose.foundation.layout.Box(
         Modifier.fillMaxSize().background(Bg)
     ) {
@@ -113,7 +143,7 @@ fun MyProfileScreen(
                     icon = Icons.Filled.Edit,
                     label = "Edit Info",
                     modifier = Modifier.weight(1f),
-                    onClick = onEditInfo
+                    onClick = { showEditInfo = true }
                 )
                 ProfileActionButton(
                     icon = Icons.Filled.Settings,
@@ -261,5 +291,88 @@ private fun ProfileInfoRow(value: String, label: String) {
         Spacer(Modifier.height(4.dp))
         Text(label, color = TextSub, fontSize = 13.sp)
     }
-    // Photo Picker Bottom Sheet    if (showPhotoPicker) {        androidx.compose.material3.ModalBottomSheet(            onDismissRequest = { showPhotoPicker = false },            containerColor = androidx.compose.ui.graphics.Color(0xFF1C1B1B)        ) {            Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {                Text(                    "Выберите фото",                    color = Color.White,                    fontSize = 18.sp,                    fontWeight = FontWeight.Bold,                    modifier = Modifier.padding(bottom = 16.dp)                )                                LazyVerticalGrid(                    columns = GridCells.Fixed(3),                    modifier = Modifier.fillMaxWidth().height(400.dp),                    horizontalArrangement = Arrangement.spacedBy(8.dp),                    verticalArrangement = Arrangement.spacedBy(8.dp)                ) {                    items(photoUris) { uri ->                        Box(                            modifier = Modifier                                .aspectRatio(1f)                                .clip(RoundedCornerShape(8.dp))                                .clickable {                                    // Upload photo and update avatar                                    onSetPhoto()                                    showPhotoPicker = false                                }                        ) {                            AsyncImage(                                model = ImageRequest.Builder(LocalContext.current)                                    .data(uri)                                    .crossfade(true)                                    .build(),                                contentDescription = null,                                modifier = Modifier.fillMaxSize(),                                contentScale = ContentScale.Crop                            )                        }                    }                }                                Spacer(modifier = Modifier.height(16.dp))                                Button(                    onClick = { showPhotoPicker = false },                    modifier = Modifier.fillMaxWidth(),                    colors = ButtonDefaults.buttonColors(                        containerColor = androidx.compose.ui.graphics.Color(0xFF2A2A2A)                    )                ) {                    Text("Отмена", color = Color.White)                }            }        }    }
+}
+
+@Composable
+fun EditInfoScreen(onBack: () -> Unit = {}) {
+    val card = Color(0xFF1C2733)
+    val blue = Color(0xFF5EB5F7)
+    val gray = Color(0xFF7D8B99)
+    Column(Modifier.fillMaxSize().background(Color(0xFF0E1621)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clip(CircleShape).background(card).clickable { onBack() }, contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Text("Account", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+            Spacer(Modifier.width(56.dp))
+        }
+        Spacer(Modifier.height(12.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
+            Text("Your name", color = blue, fontSize = 14.sp, modifier = Modifier.padding(16.dp))
+            Text("Руслан", color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+            Divider(color = Color(0xFF2A3642), modifier = Modifier.padding(horizontal = 16.dp))
+            Text("Погребняк", color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card).padding(16.dp)) {
+            Text("Bio", color = gray, fontSize = 20.sp, modifier = Modifier.weight(1f))
+            Text("70", color = gray, fontSize = 20.sp)
+        }
+        Text("A few words about you.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+        Spacer(Modifier.height(16.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
+            Text("Your Info", color = blue, fontSize = 14.sp, modifier = Modifier.padding(16.dp))
+            InfoRow(Icons.Filled.Call, Color(0xFF4CAF50), "+7 (950) 671-58-04", "Tap to change phone number")
+            InfoRow(Icons.Filled.AlternateEmail, Color(0xFFF5A623), "@Pogrebnyakryu", "Username")
+            InfoRow(Icons.Filled.Cake, Color(0xFF339DFF), "Add Birthday")
+        }
+        Text("Only your contacts can see your birthday.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+        Text("Change >", color = blue, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 2.dp))
+        Spacer(Modifier.height(16.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
+            InfoRow(Icons.Filled.Campaign, Color(0xFFF5A623), "Personal channel", trailing = "Add")
+            Row(Modifier.fillMaxWidth().clickable { }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF9C5FD4)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.AutoAwesome, null, tint = Color.White, modifier = Modifier.size(22.dp))
+                }
+                Spacer(Modifier.width(16.dp))
+                Text("Chat Automation", color = Color.White, fontSize = 17.sp)
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.clip(RoundedCornerShape(6.dp)).background(blue).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                    Text("NEW", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Text("Add a bot to answer messages on your behalf.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+        Spacer(Modifier.height(16.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
+            Row(Modifier.fillMaxWidth().clickable { }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.PersonAdd, null, tint = blue, modifier = Modifier.size(26.dp))
+                Spacer(Modifier.width(16.dp))
+                Text("Add Account", color = blue, fontSize = 17.sp)
+            }
+            Row(Modifier.fillMaxWidth().clickable { }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Logout, null, tint = Color(0xFFE57373), modifier = Modifier.size(26.dp))
+                Spacer(Modifier.width(16.dp))
+                Text("Log Out", color = Color(0xFFE57373), fontSize = 17.sp)
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun InfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, iconBg: Color, title: String, subtitle: String? = null, trailing: String? = null) {
+    Row(Modifier.fillMaxWidth().clickable { }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(iconBg), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontSize = 17.sp)
+            if (subtitle != null) Text(subtitle, color = Color(0xFF7D8B99), fontSize = 14.sp)
+        }
+        if (trailing != null) Text(trailing, color = Color(0xFF5EB5F7), fontSize = 17.sp)
+    }
 }
