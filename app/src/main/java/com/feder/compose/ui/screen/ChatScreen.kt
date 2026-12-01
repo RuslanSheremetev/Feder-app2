@@ -219,8 +219,7 @@ fun AttachNavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: 
         Box(Modifier.size(26.dp).clip(CircleShape).background(if (active) Primary.copy(alpha = 0.25f) else Color.Transparent), contentAlignment = Alignment.Center) {
             Icon(icon, label, tint = if (active) Primary else OnSurfaceVariant, modifier = Modifier.size(16.dp))
         }
-        Spacer(Modifier.height(0.dp))
-        Text(label, color = if (active) Primary else OnSurfaceVariant, fontSize = 10.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium)
+        Text(label, color = if (active) Primary else OnSurfaceVariant, fontSize = 10.sp, lineHeight = 10.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium)
     }
 }
 
@@ -1214,6 +1213,17 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var isSending by remember { mutableStateOf(false) }
     var showFilePicker by remember { mutableStateOf(false) }
     LaunchedEffect(showAttachSheet) { if (showAttachSheet) { selectedPhotos = emptySet(); showContactPicker = false; showFilePicker = false } }
+    var viewerUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    val camContext = androidx.compose.ui.platform.LocalContext.current
+    val cameraLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicturePreview()) { bmp ->
+        if (bmp != null) {
+            val f = java.io.File(camContext.cacheDir, "feder_cam_" + System.currentTimeMillis() + ".jpg")
+            f.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+            val u = android.net.Uri.fromFile(f)
+            selectedPhotos = selectedPhotos + u
+            viewerUri = u
+        }
+    }
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
@@ -2963,18 +2973,27 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 }
                 // Gallery grid (только если НЕ выбраны контакты)
                 if (!showContactPicker && !showFilePicker) {
-                    Column(modifier = Modifier.fillMaxWidth().then(if (attachExpanded) Modifier.weight(1f) else Modifier.heightIn(max = 500.dp)).background(Color.Transparent)) {
-                    LazyVerticalGrid(columns = GridCells.Fixed(3), modifier = Modifier.fillMaxWidth().weight(1f).pointerInput(Unit) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp).then(if (attachExpanded) Modifier.weight(1f) else Modifier.heightIn(max = 500.dp)).background(Color.Transparent)) {
+                    LazyVerticalGrid(columns = GridCells.Fixed(3), modifier = Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(12.dp)).pointerInput(Unit) {
                         detectVerticalDragGestures { _, dragAmount ->
                             if (dragAmount < -50) attachExpanded = true
                             if (dragAmount > 50 && attachExpanded) attachExpanded = false
                         }
                     }, horizontalArrangement = Arrangement.spacedBy(0.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                    item {
+                        Box(modifier = Modifier.aspectRatio(1f).background(Color(0xFF2A2A2A)).clickable { cameraLauncher.launch(null) }) {
+                            Icon(Icons.Filled.PhotoCamera, "camera", tint = Color.White, modifier = Modifier.size(32.dp).align(Alignment.Center))
+                        }
+                    }
                     items(photos.size, key = { i -> photos[i].hashCode() }) { i ->
-                        Box(modifier = Modifier.aspectRatio(1f).clickable {
-                            val uri = photos[i]
-                            selectedPhotos = if (uri in selectedPhotos) selectedPhotos - uri else selectedPhotos + uri
-                            android.util.Log.d("ChatScreen", "Selected: ${selectedPhotos.size} photos")
+                        Box(modifier = Modifier.aspectRatio(1f).pointerInput(Unit) {
+                            detectTapGestures(
+                                onTap = { viewerUri = photos[i] },
+                                onLongPress = {
+                                    val uri = photos[i]
+                                    selectedPhotos = if (uri in selectedPhotos) selectedPhotos - uri else selectedPhotos + uri
+                                }
+                            )
                         }) {
                             AsyncImage(
                                 model = photos[i],
@@ -3258,6 +3277,21 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 if (selectedPhotos.isNotEmpty()) Spacer(Modifier.height(80.dp))
 
 
+            }
+        }
+        if (viewerUri != null) {
+            Box(Modifier.fillMaxSize().background(Color.Black).clickable { viewerUri = null }) {
+                AsyncImage(model = viewerUri, contentDescription = "photo", modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                IconButton(onClick = { viewerUri = null }, modifier = Modifier.align(Alignment.TopStart).padding(12.dp)) {
+                    Icon(Icons.Filled.Close, "close", tint = Color.White, modifier = Modifier.size(28.dp))
+                }
+                IconButton(onClick = {
+                    val u = viewerUri!!
+                    selectedPhotos = if (u in selectedPhotos) selectedPhotos - u else selectedPhotos + u
+                    viewerUri = null
+                }, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)) {
+                    Icon(if (viewerUri in selectedPhotos) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked, "select", tint = Primary, modifier = Modifier.size(28.dp))
+                }
             }
         }
         // Emoji Sheet
