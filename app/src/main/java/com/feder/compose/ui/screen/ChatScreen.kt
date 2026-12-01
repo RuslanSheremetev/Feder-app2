@@ -214,6 +214,17 @@ data class MsgItem(
 )
 
 @Composable
+@Composable
+fun AttachNavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clip(RoundedCornerShape(50)).clickable { onClick() }.padding(horizontal = 10.dp, vertical = 4.dp)) {
+        Box(Modifier.size(34.dp).clip(CircleShape).background(if (active) Primary.copy(alpha = 0.25f) else Color.Transparent), contentAlignment = Alignment.Center) {
+            Icon(icon, label, tint = if (active) Primary else OnSurfaceVariant, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.height(2.dp))
+        Text(label, color = if (active) Primary else OnSurfaceVariant, fontSize = 11.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium)
+    }
+}
+
 fun AttachOption(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, selected: Boolean = false, onClick: () -> Unit = {}) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(
@@ -3466,13 +3477,12 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 // ═══ ПАНЕЛЬ ЗАПИСИ ═══
                 Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = 8.dp)) {
                 if (showAttachSheet && selectedPhotos.isEmpty() && !showContactPicker && !showFilePicker) {
-                    Surface(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), color = SurfaceContainerHigh, shape = RoundedCornerShape(50), border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { showAttachSheet = false }, modifier = Modifier.size(40.dp)) { Icon(painter = painterResource(R.drawable.ic_attach_clip), contentDescription = "menu", tint = Color.White, modifier = Modifier.size(24.dp)) }
-                            IconButton(onClick = { showContactPicker = false; showFilePicker = false }, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Image, "Галерея", tint = Color.White, modifier = Modifier.size(24.dp)) }
-                            IconButton(onClick = { showContactPicker = false; showFilePicker = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Description, "Файл", tint = Color.White, modifier = Modifier.size(24.dp)) }
-                            IconButton(onClick = { }, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.LocationOn, "Локация", tint = Color.White, modifier = Modifier.size(24.dp)) }
-                            IconButton(onClick = { showFilePicker = false; showContactPicker = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Filled.Person, "Контакт", tint = Color.White, modifier = Modifier.size(24.dp)) }
+                    Surface(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFF1C1B1B), shape = RoundedCornerShape(50), border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                            AttachNavItem(Icons.Filled.Image, "Галерея", !showContactPicker && !showFilePicker) { showContactPicker = false; showFilePicker = false }
+                            AttachNavItem(Icons.Filled.Description, "Файл", showFilePicker) { showContactPicker = false; showFilePicker = true }
+                            AttachNavItem(Icons.Filled.LocationOn, "Локация", false) { }
+                            AttachNavItem(Icons.Filled.Person, "Контакт", showContactPicker) { showFilePicker = false; showContactPicker = true }
                         }
                     }
                 }
