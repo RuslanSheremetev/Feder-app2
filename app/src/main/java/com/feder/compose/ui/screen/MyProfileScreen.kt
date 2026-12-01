@@ -1,4 +1,10 @@
 package com.feder.compose.ui.screen
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import coil.request.ImageRequest
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -101,7 +107,7 @@ fun MyProfileScreen(
                     icon = Icons.Filled.PhotoCamera,
                     label = "Set Photo",
                     modifier = Modifier.weight(1f),
-                    onClick = onSetPhoto
+                    onClick = { galleryLauncher.launch("image/*") }
                 )
                 ProfileActionButton(
                     icon = Icons.Filled.Edit,
@@ -255,4 +261,5 @@ private fun ProfileInfoRow(value: String, label: String) {
         Spacer(Modifier.height(4.dp))
         Text(label, color = TextSub, fontSize = 13.sp)
     }
+    // Photo Picker Bottom Sheet    if (showPhotoPicker) {        androidx.compose.material3.ModalBottomSheet(            onDismissRequest = { showPhotoPicker = false },            containerColor = androidx.compose.ui.graphics.Color(0xFF1C1B1B)        ) {            Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {                Text(                    "Выберите фото",                    color = Color.White,                    fontSize = 18.sp,                    fontWeight = FontWeight.Bold,                    modifier = Modifier.padding(bottom = 16.dp)                )                                LazyVerticalGrid(                    columns = GridCells.Fixed(3),                    modifier = Modifier.fillMaxWidth().height(400.dp),                    horizontalArrangement = Arrangement.spacedBy(8.dp),                    verticalArrangement = Arrangement.spacedBy(8.dp)                ) {                    items(photoUris) { uri ->                        Box(                            modifier = Modifier                                .aspectRatio(1f)                                .clip(RoundedCornerShape(8.dp))                                .clickable {                                    // Upload photo and update avatar                                    onSetPhoto()                                    showPhotoPicker = false                                }                        ) {                            AsyncImage(                                model = ImageRequest.Builder(LocalContext.current)                                    .data(uri)                                    .crossfade(true)                                    .build(),                                contentDescription = null,                                modifier = Modifier.fillMaxSize(),                                contentScale = ContentScale.Crop                            )                        }                    }                }                                Spacer(modifier = Modifier.height(16.dp))                                Button(                    onClick = { showPhotoPicker = false },                    modifier = Modifier.fillMaxWidth(),                    colors = ButtonDefaults.buttonColors(                        containerColor = androidx.compose.ui.graphics.Color(0xFF2A2A2A)                    )                ) {                    Text("Отмена", color = Color.White)                }            }        }    }
 }
