@@ -216,13 +216,11 @@ data class MsgItem(
 @Composable
 fun AttachOption(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, selected: Boolean = false, onClick: () -> Unit = {}) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)
-                .background(if (selected) PrimaryContainer else SurfaceContainerHigh),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, label, tint = if (selected) OnPrimaryContainer else OnSurfaceVariant, modifier = Modifier.size(28.dp))
-        }
+        Icon(
+            icon, label,
+            tint = if (selected) Primary else OnSurfaceVariant,
+            modifier = Modifier.size(28.dp).clickable(onClick = onClick)
+        )
         Spacer(Modifier.height(4.dp))
         Text(label, color = if (selected) Primary else OnSurfaceVariant, fontSize = 12.sp)
     }
