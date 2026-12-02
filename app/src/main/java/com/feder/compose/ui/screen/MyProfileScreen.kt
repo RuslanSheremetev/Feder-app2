@@ -56,6 +56,7 @@ fun MyProfileScreen(
     var showSettings by remember { mutableStateOf(false) }
     var photoUris by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris -> photoUris = uris; showPhotoPicker = true }
+    val camLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp -> if (bmp != null) { showPhotoPicker = false; onSetPhoto() } }
     if (showSettings) {
         SettingsScreen(
             onBack = { showSettings = false },
@@ -81,28 +82,25 @@ fun MyProfileScreen(
     }
 
         if (showPhotoPicker) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).clickable { showPhotoPicker = false }) {
+            Box(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).clickable { showPhotoPicker = false })
                 Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter).background(Color(0xFF1C1B1B), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).padding(16.dp)) {
-                Text("Choose photo", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(12.dp))
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(3),
-                    modifier = Modifier.fillMaxWidth().height(400.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(photoUris) { uri ->
-                        AsyncImage(
-                            model = uri,
-                            contentDescription = null,
-                            modifier = Modifier.aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { onSetPhoto(); showPhotoPicker = false },
-                            contentScale = ContentScale.Crop
-                        )
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Box(Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF555555))) }
+                    Spacer(Modifier.height(12.dp))
+                    Row(Modifier.fillMaxWidth().height(260.dp)) {
+                        Box(Modifier.width(120.dp).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(Color(0xFF2A2A2A)).clickable { camLauncher.launch(null) }, contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.PhotoCamera, "camera", tint = Color.White, modifier = Modifier.size(48.dp))
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        LazyVerticalGrid(columns = GridCells.Fixed(3), modifier = Modifier.weight(1f).fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(photoUris) { uri ->
+                                AsyncImage(model = uri, contentDescription = null, modifier = Modifier.aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { onSetPhoto(); showPhotoPicker = false }, contentScale = ContentScale.Crop)
+                            }
+                        }
                     }
                 }
             }
         }
-            }
     androidx.compose.foundation.layout.Box(
         Modifier.fillMaxSize().background(Bg)
     ) {
