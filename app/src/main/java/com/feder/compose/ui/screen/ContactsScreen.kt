@@ -61,7 +61,7 @@ fun ContactsScreen(
     onSearchChange: (String) -> Unit = {},
     onToggleSearch: () -> Unit = {}
 ) {
-    val groupedContacts = contacts.groupBy { it.name.firstOrNull()?.uppercase() ?: "#" }
+    val sortedContacts = contacts.sortedWith(compareByDescending<ChatItem> { it.online }.thenByDescending { it.lastSeen ?: 0L })
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val rawProgress by remember {
         androidx.compose.runtime.derivedStateOf {
@@ -109,7 +109,7 @@ fun ContactsScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = 100.dp, bottom = 100.dp)
+            contentPadding = PaddingValues(top = 16.dp, bottom = 100.dp)
         ) {
 
             // ═══ ПОИСК (пилюля) — только при isSearchVisible ═══
@@ -152,19 +152,9 @@ fun ContactsScreen(
             }
 
             // ═══ КОНТАКТЫ ПО БУКВАМ ═══
-            groupedContacts.forEach { (letter, items) ->
-                item {
-                    Text(
-                        letter,
-                        color = ContactsTextSub,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp)
-                    )
-                }
-                items(items, key = { it.username }) { contact ->
-                    ContactsRow(contact, onClick = { onContactClick(contact.username) })
-                }
+            // ═══ КОНТАКТЫ (отсортированы по онлайну) ═══
+            items(sortedContacts, key = { it.username }) { contact ->
+                ContactsRow(contact, onClick = { onContactClick(contact.username) })
             }
         }
 
