@@ -88,34 +88,6 @@ fun NewGroupScreen(
                 )
             }
         }
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(Color(0xFF1C2333))
-                .padding(horizontal = 14.dp, vertical = 12.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Search, "search", tint = Color(0xFF8A919E), modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(10.dp))
-                BasicTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    singleLine = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 16.sp),
-                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF339DFF)),
-                    modifier = Modifier.weight(1f),
-                    decorationBox = { innerTextField ->
-                        Box {
-                            if (searchQuery.isEmpty()) {
-                                Text("Search chats...", color = Color(0xFF8A919E), fontSize = 16.sp)
-                            }
-                            innerTextField()
-                        }
-                    }
-                )
-            }
-        }
 
         // Чипы выбранных
         if (selected.isNotEmpty()) {
