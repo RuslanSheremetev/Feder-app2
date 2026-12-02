@@ -120,6 +120,24 @@ fun NewGroupScreen(
                         val url = if (avatar.startsWith("http")) avatar
                                   else "http://2.26.71.102:8010$avatar"
                         AsyncImage(
+                    // Бейдж с галочкой если выбран
+                    if (isChecked) {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .offset(x = (-10).dp, y = 10.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFF339DFF)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Filled.Check,
+                                "selected",
+                                tint = Color.White,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
+                    }
                             model = ImageRequest.Builder(ctx).data(url).crossfade(false).build(),
                             contentDescription = c.name,
                             modifier = Modifier.size(44.dp).clip(CircleShape),
@@ -134,18 +152,6 @@ fun NewGroupScreen(
                                 fontWeight = FontWeight.Bold, fontSize = 18.sp)
                         }
                     }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(c.name, fontSize = 16.sp, fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface)
-                        Text(if (c.online) "online" else "last seen recently",
-                            fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Checkbox(checked = isChecked, onCheckedChange = { ch ->
-                        if (ch) selected.add(c.username)
-                        else selected.remove(c.username)
-                    })
                 }
             }
         }
