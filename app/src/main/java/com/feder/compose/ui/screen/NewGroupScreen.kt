@@ -1,5 +1,4 @@
 package com.feder.compose.ui.screen
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -33,12 +32,9 @@ fun NewGroupScreen(
     onBack: () -> Unit,
     onCreate: (name: String, members: List<String>) -> Unit
 ) {
-    var groupName by remember { mutableStateOf("") }
-    var searchQuery by remember { mutableStateOf("") }
     val selected = remember { mutableStateListOf<String>() }
-    val canCreate = groupName.isNotBlank() && selected.isNotEmpty()
+    val canCreate = selected.isNotEmpty()
     val ctx = LocalContext.current
-    val filteredContacts = contacts.filter { searchQuery.isBlank() || it.name.contains(searchQuery, ignoreCase = true) }
 
     Column(
         modifier = Modifier
@@ -59,34 +55,13 @@ fun NewGroupScreen(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f))
             IconButton(
-                onClick = { if (canCreate) onCreate(groupName, selected.toList()) },
+                onClick = { if (canCreate) onCreate("", selected.toList()) },
                 enabled = canCreate
             ) {
                 Icon(Icons.Filled.Check, "Create",
                     tint = if (canCreate) MaterialTheme.colorScheme.primary
                            else MaterialTheme.colorScheme.outline)
             }
-        }
-
-        // Поиск контактов - пилюля как в Telegram
-        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            if (searchQuery.isEmpty()) {
-                Text("Who would you like to add?", color = Color(0xFF8A919E), fontSize = 16.sp, modifier = Modifier.padding(vertical = 12.dp))
-            }
-            BasicTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                singleLine = true,
-                textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 16.sp),
-                modifier = Modifier.fillMaxWidth(),
-                decorationBox = { innerTextField ->
-                    Column {
-                        innerTextField()
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF339DFF).copy(alpha = 0.5f)))
-                    }
-                }
-            )
         }
 
         // Чипы выбранных участников (горизонтальная лента)
@@ -123,13 +98,8 @@ fun NewGroupScreen(
             }
         }
 
-        Text("${selected.size} of ${contacts.size} selected",
-            fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-
         LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(filteredContacts, key = { it.username }) { c ->
+            items(contacts, key = { it.username }) { c ->
                 val isChecked = selected.contains(c.username)
                 Row(
                     modifier = Modifier.fillMaxWidth()
