@@ -49,6 +49,14 @@ fun GroupDetailsScreen(
                 }
                 Text("New Group", fontSize = 20.sp, fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                IconButton(
+                    onClick = { if (canCreate) onCreate(groupName, members.map { it.username }) },
+                    enabled = canCreate
+                ) {
+                    Icon(Icons.Filled.Check, "create",
+                        tint = if (canCreate) Color(0xFF339DFF) else MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.size(24.dp))
+                }
             }
 
             // Аватарка + поле имени
@@ -145,13 +153,5 @@ fun GroupDetailsScreen(
             }
         }
 
-        // FAB ✓
-        FloatingActionButton(
-            onClick = { if (canCreate) onCreate(groupName, members.map { it.username }) },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            containerColor = Color(0xFF339DFF)
-        ) {
-            Icon(Icons.Filled.Check, "create", tint = Color.White, modifier = Modifier.size(24.dp))
-        }
     }
 }
