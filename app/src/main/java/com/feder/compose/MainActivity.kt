@@ -1703,9 +1703,6 @@ if (chat.isGroup) {
                                 } else {
                                     Box(
                                         modifier = Modifier
-            }
-                                            // FIX_BOTTOM_NAV_V1: уменьшено чтобы не выходило за панель
-                                            .size(if (selected) 28.dp else 26.dp)
                                             .background(color = if (selected) Color(0xFFA1C9FF) else Color.Transparent, shape = androidx.compose.foundation.shape.RoundedCornerShape(50)),
                                         contentAlignment = Alignment.Center
                                     ) {
