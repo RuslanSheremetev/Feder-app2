@@ -1052,10 +1052,36 @@ fun FederApp() {
                     com.feder.compose.ui.screen.CreateChannelScreen(
                         onBack = { viewModel.channelStep = 1 },
                         onNext = { name, isPrivate ->
-                            viewModel.createGroupViaOkHttp("channel:$name", viewModel.pendingGroupMembers.map { it.username })
                             viewModel.showNewChannel = false
                             viewModel.channelStep = 0
-                            viewModel.selectedChat = "channel:$name"
+                            viewModel.createGroupViaOkHttp("channel:$name", viewModel.pendingGroupMembers.map { it.username }) { groupId ->
+                                val uname = "channel:$name"
+                                val addLocal = {
+                                    if (viewModel.chats.none { it.username == uname }) {
+                                        viewModel.chats.firstOrNull()?.let { base ->
+                                            viewModel.chats = viewModel.chats + base.copy(
+                                                username = uname, name = name, isGroup = true,
+                                                groupType = "channel", chatType = "channel", avatarUrl = ""
+                                            )
+                                        }
+                                    }
+                                }
+                                addLocal()
+                                viewModel.selectedChat = uname
+                                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+                                    repeat(40) {
+                                        kotlinx.coroutines.delay(500)
+                                        viewModel.pullRefresh()
+                                        val server = viewModel.chats.find { it.name == name && it.username != uname && (it.username.startsWith("channel:") || it.chatType == "channel") }
+                                        if (server != null) {
+                                            viewModel.chats = viewModel.chats.filter { it.username != uname }
+                                            viewModel.selectedChat = server.username
+                                            return@launch
+                                        }
+                                        addLocal()
+                                    }
+                                }
+                            }
                         }
                     )
                     } else {
