@@ -112,7 +112,7 @@ fun ContactsScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = 120.dp, bottom = 100.dp)
+            contentPadding = PaddingValues(top = 100.dp, bottom = 100.dp)
         ) {
 
             // ═══ ПОИСК (пилюля) — только при isSearchVisible ═══
