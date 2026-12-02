@@ -1,5 +1,6 @@
 package com.feder.compose.ui.screen
 
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -61,7 +62,9 @@ fun ContactsScreen(
     onSearchChange: (String) -> Unit = {},
     onToggleSearch: () -> Unit = {}
 ) {
-    val sortedContacts = contacts.sortedWith(compareByDescending<ChatItem> { it.online }.thenByDescending { it.lastSeen ?: 0L })
+    val sortedContacts = contacts.filter { searchQuery.isBlank() || it.name.contains(searchQuery, true) || it.username.contains(searchQuery, true) }.sortedWith(compareByDescending<ChatItem> { it.online }.thenByDescending { it.lastSeen ?: 0L })
+    val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(isSearchVisible) { if (isSearchVisible) searchFocus.requestFocus() }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val rawProgress by remember {
         androidx.compose.runtime.derivedStateOf {
@@ -113,43 +116,6 @@ fun ContactsScreen(
         ) {
 
             // ═══ ПОИСК (пилюля) — только при isSearchVisible ═══
-            if (isSearchVisible) {
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(ContactsSurface)
-                        .padding(horizontal = 14.dp, vertical = 10.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Filled.Search, "search",
-                            tint = ContactsTextSub,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        BasicTextField(
-                            value = searchQuery,
-                            onValueChange = onSearchChange,
-                            singleLine = true,
-                            textStyle = TextStyle(color = ContactsTextMain, fontSize = 16.sp),
-                            cursorBrush = SolidColor(Color(0xFF339DFF)),
-                            modifier = Modifier.weight(1f),
-                            decorationBox = { innerTextField ->
-                                Box {
-                                    if (searchQuery.isEmpty()) {
-                                        Text("Search", color = ContactsTextSub, fontSize = 16.sp)
-                                    }
-                                    innerTextField()
-                                }
-                            }
-                        )
-                    }
-                }
-            }
-            }
 
             // ═══ КОНТАКТЫ (сортировка по онлайну) ═══
             items(sortedContacts, key = { it.username }) { contact ->
@@ -210,8 +176,43 @@ fun ContactsScreen(
                 contentAlignment = Alignment.CenterStart
             ) {
                 // Овал — сам растёт: 35% → 100% от контейнера
+        if (isSearchVisible) {
+            Row(
+                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter).background(ContactsBg).padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = { onToggleSearch() }) {
+                    Icon(androidx.compose.material.icons.filled.ArrowBack, "back", tint = ContactsTextMain)
+                }
+                Row(
+                    modifier = Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF1C1C1E)).padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.Search, "search", tint = ContactsTextSub, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    BasicTextField(
+                        value = searchQuery,
+                        onValueChange = onSearchChange,
+                        singleLine = true,
+                        textStyle = TextStyle(color = ContactsTextMain, fontSize = 16.sp),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF339DFF)),
+                        modifier = Modifier.weight(1f).focusRequester(searchFocus),
+                        decorationBox = { inner ->
+                            Box {
+                                if (searchQuery.isEmpty()) Text("Search contacts...", color = ContactsTextSub, fontSize = 16.sp)
+                                inner()
+                            }
+                        }
+                    )
+                }
+                IconButton(onClick = { onSearchChange("") }) {
+                    Icon(androidx.compose.material.icons.filled.Close, "clear", tint = ContactsTextSub)
+                }
+            }
+        } else {
                 Box(
                     modifier = Modifier
+        }
                         .fillMaxWidth(0.55f + progress * 0.45f)
                         .clip(RoundedCornerShape(radius))
                         .background(ContactsSurface)
