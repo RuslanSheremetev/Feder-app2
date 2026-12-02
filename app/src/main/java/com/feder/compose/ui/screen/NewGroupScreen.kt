@@ -1,7 +1,3 @@
-import okhttp3.OkHttpClient
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 package com.feder.compose.ui.screen
 
 import androidx.compose.foundation.background
@@ -55,10 +51,7 @@ fun NewGroupScreen(
             }
             Text("New Group", fontSize = 20.sp, fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-            IconButton(onClick = {
-                sendGroupLog("CLICK_CONTINUE: selected=")
-                if (canContinue) onContinue(contacts.filter { it.username in selected })
-            },
+            IconButton(onClick = { if (canContinue) onContinue(contacts.filter { it.username in selected }) },
                 enabled = canContinue) {
                 Icon(Icons.Filled.Check, "Continue",
                     tint = if (canContinue) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
@@ -132,10 +125,7 @@ fun NewGroupScreen(
                 val isChecked = selected.contains(c.username)
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .clickable {
-                            sendGroupLog("CLICK_CONTACT: , isChecked=")
-                            if (isChecked) selected.remove(c.username) else selected.add(c.username)
-                        }
+                        .clickable { if (isChecked) selected.remove(c.username) else selected.add(c.username) }
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -176,14 +166,4 @@ fun NewGroupScreen(
             }
         }
     }
-}
-
-fun sendGroupLog(msg: String) {
-    try {
-        val body = """{"log":"$msg"}""".toRequestBody("application/json".toMediaType())
-        OkHttpClient().newCall(Request.Builder().url("http://2.26.71.102:8004/api/logs").post(body).build()).enqueue(object : okhttp3.Callback {
-            override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {}
-            override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) { response.close() }
-        })
-    } catch (_: Exception) {}
 }
