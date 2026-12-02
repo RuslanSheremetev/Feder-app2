@@ -106,7 +106,7 @@ fun GroupDetailsScreen(
                     .padding(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(imageVector = Icons.Filled.Timer, "auto-delete", tint = Color(0xFF8A919E), modifier = Modifier.size(24.dp))
+                    Icon(imageVector = Icons.Filled.Check, "auto-delete", tint = Color(0xFF8A919E), modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(16.dp))
                     Text("Auto-Delete Messages", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
                     Text("Off", color = Color(0xFF339DFF), fontSize = 16.sp)
