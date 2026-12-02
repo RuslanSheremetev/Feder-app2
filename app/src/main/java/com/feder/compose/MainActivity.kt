@@ -1055,22 +1055,28 @@ fun FederApp() {
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         onBack = { viewModel.showGroupDetails = false },
                         onCreate = { name, members ->
+                            // Сбрасываем флаги СРАЗУ, чтобы экран не залип
+                            viewModel.showGroupDetails = false
+                            viewModel.showNewGroup = false
+                            viewModel.pendingGroupMembers = emptyList()
                             viewModel.createGroupViaOkHttp(name, members) { groupId ->
-                                viewModel.showGroupDetails = false
-                                viewModel.showNewGroup = false
-                                viewModel.pendingGroupMembers = emptyList()
+                                android.util.Log.d("FederVM", "Group created callback: id=$groupId, name=$name")
                                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
-                                    repeat(20) {
+                                    // Polling: ждём пока группа появится в списке (до 20 сек)
+                                    repeat(40) { i ->
                                         kotlinx.coroutines.delay(500)
                                         viewModel.pullRefresh()
-                                        val created = viewModel.chats.find { 
-                                            it.username == "group:$name" || (it.name == name && it.isGroup) 
+                                        val created = viewModel.chats.find {
+                                            it.username == "group:$name" || (it.name == name && it.isGroup)
                                         }
                                         if (created != null) {
+                                            android.util.Log.d("FederVM", "Group found: ${created.username}")
                                             viewModel.selectedChat = created.username
                                             return@launch
                                         }
+                                        if (i % 4 == 0) android.util.Log.d("FederVM", "Polling... attempt ${i+1}/40")
                                     }
+                                    android.util.Log.w("FederVM", "Group not found after 20s, staying on chat list")
                                 }
                             }
                         }
