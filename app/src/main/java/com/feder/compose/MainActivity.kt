@@ -704,6 +704,41 @@ logWs("ProfileMedia: URLS=${urls.size}")
             } catch (_: Exception) { }
         }
     }
+fun uploadAvatar(input: java.io.InputStream) {
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+            try {
+                val me = currentUsername.ifEmpty { "demo" }
+                val uploaded = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    FederFileUploader.uploadPhoto(input, "avatar_$me.jpg", token, me)
+                }
+                input.close()
+                if (uploaded == null) { android.util.Log.e("FederVM", "avatar upload null"); return@launch }
+                val full = when {
+                    uploaded.startsWith("http") -> uploaded
+                    uploaded.startsWith("/") -> "http://2.26.71.102:8012$uploaded"
+                    else -> "http://2.26.71.102:8012/uploads/$uploaded"
+                }
+                val json = org.json.JSONObject().apply {
+                    put("username", me); put("user", me)
+                    put("avatar_url", full); put("avatar", full)
+                }
+                val req = okhttp3.Request.Builder()
+                    .url("http://2.26.71.102:8004/api/user/update")
+                    .addHeader("Authorization", "Bearer $token")
+                    .put(json.toString().toRequestBody("application/json".toMediaType()))
+                    .build()
+                val resp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { client.newCall(req).execute() }
+                val code = resp.code
+                val rb = resp.body?.string() ?: ""
+                resp.close()
+                android.util.Log.d("FederVM", "avatar update: $code $rb")
+                pullRefresh()
+            } catch (e: Exception) {
+                android.util.Log.e("FederVM", "uploadAvatar: ${e.message}")
+            }
+        }
+    }
+
 fun createGroupViaOkHttp(name: String, members: List<String>, onCreated: ((Int?) -> Unit)? = null) {
     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
         try {
@@ -1323,7 +1358,7 @@ fun FederApp() {
                             displayName = myProfileItem?.name ?: "Demo",
                             phone = "",
                             avatarUrl = myProfileItem?.avatarUrl,
-                            onSetPhoto = { },
+                            onSetPhoto = { input -> viewModel.uploadAvatar(input) },
                             onEditInfo = { },
                             onSettings = { viewModel.selectedTab = 3 },
                             onAddPost = { }
