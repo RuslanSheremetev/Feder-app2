@@ -1061,13 +1061,14 @@ fun FederApp() {
                             viewModel.pendingGroupMembers = emptyList()
                             viewModel.createGroupViaOkHttp(name, members) { groupId ->
                                 android.util.Log.d("FederVM", "Group created callback: id=$groupId, name=$name")
+                                viewModel.selectedChat = "group:$name"
                                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
                                     // Polling: ждём пока группа появится в списке (до 20 сек)
                                     repeat(40) { i ->
                                         kotlinx.coroutines.delay(500)
                                         viewModel.pullRefresh()
                                         val created = viewModel.chats.find {
-                                            it.username == "group:$name" || (it.name == name && it.isGroup)
+                                            it.username == "group:$name" || it.username == "group:$groupId" || (it.name == name && it.isGroup)
                                         }
                                         if (created != null) {
                                             android.util.Log.d("FederVM", "Group found: ${created.username}")
