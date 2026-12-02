@@ -37,14 +37,6 @@ fun GroupDetailsScreen(
     val ctx = LocalContext.current
     val canCreate = groupName.isNotBlank()
 
-    // Автоподстановка имени группы из участников
-    LaunchedEffect(members) {
-        if (groupName.isBlank() && members.isNotEmpty()) {
-            val names = members.take(3).map { it.name }
-            groupName = names.joinToString(", ")
-        }
-    }
-
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Шапка

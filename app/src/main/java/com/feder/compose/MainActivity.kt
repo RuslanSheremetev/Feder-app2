@@ -729,6 +729,7 @@ fun createGroupViaOkHttp(name: String, members: List<String>) {
             if (ok) {
                 showNewGroup = false
                 android.util.Log.d("FederVM", "Group created: $name")
+                showGroupDetails = false
             } else {
                 android.util.Log.e("FederVM", "Group create failed")
             }
@@ -1036,6 +1037,7 @@ fun FederApp() {
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         onBack = { viewModel.showNewGroup = false },
                         onContinue = { members -> viewModel.pendingGroupMembers = members; viewModel.showNewGroup = false; viewModel.showGroupDetails = true }
+                showGroupDetails = false
                     )
                 }
                 viewModel.showGroupDetails -> {
@@ -1043,7 +1045,18 @@ fun FederApp() {
                         members = viewModel.pendingGroupMembers,
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         onBack = { viewModel.showGroupDetails = false },
-                        onCreate = { name, members -> viewModel.createGroupViaOkHttp(name, members) }
+                        onCreate = { name, members ->
+                            viewModel.createGroupViaOkHttp(name, members)
+                            viewModel.showGroupDetails = false
+                            viewModel.showNewGroup = false
+                            viewModelScope.launch {
+                                kotlinx.coroutines.delay(1500)
+                                viewModel.loadChats()
+                                kotlinx.coroutines.delay(500)
+                                val created = viewModel.chats.find { it.name == name && it.isGroup }
+                                if (created != null) viewModel.selectedChat = created.username
+                            }
+                        }
                     )
                 }
                                 viewModel.showSavedProfile -> {
