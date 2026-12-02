@@ -61,10 +61,7 @@ fun ContactsScreen(
     onSearchChange: (String) -> Unit = {},
     onToggleSearch: () -> Unit = {}
 ) {
-    var searchMode by remember { mutableStateOf(false) }
-    var localQuery by remember { mutableStateOf("") }
-    val filteredContacts = sortedContacts.filter { localQuery.isBlank() || it.name.contains(localQuery, ignoreCase = true) }
-    val sortedContacts = contacts.sortedWith(compareByDescending<ChatItem> { it.online }.thenByDescending { it.lastSeen ?: 0L })
+    val groupedContacts = contacts.groupBy { it.name.firstOrNull()?.uppercase() ?: "#" }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val rawProgress by remember {
         androidx.compose.runtime.derivedStateOf {
@@ -116,7 +113,7 @@ fun ContactsScreen(
         ) {
 
             // ═══ ПОИСК (пилюля) — только при isSearchVisible ═══
-            if (searchMode) {
+            if (isSearchVisible) {
             item {
                 Box(
                     modifier = Modifier
@@ -134,8 +131,8 @@ fun ContactsScreen(
                         )
                         Spacer(Modifier.width(10.dp))
                         BasicTextField(
-                            value = localQuery,
-                            onValueChange = { localQuery = it },
+                            value = searchQuery,
+                            onValueChange = onSearchChange,
                             singleLine = true,
                             textStyle = TextStyle(color = ContactsTextMain, fontSize = 16.sp),
                             cursorBrush = SolidColor(Color(0xFF339DFF)),
@@ -155,9 +152,19 @@ fun ContactsScreen(
             }
 
             // ═══ КОНТАКТЫ ПО БУКВАМ ═══
-            // ═══ КОНТАКТЫ (отсортированы по онлайну) ═══
-            items(filteredContacts, key = { it.username }) { contact ->
-                ContactsRow(contact, onClick = { onContactClick(contact.username) })
+            groupedContacts.forEach { (letter, items) ->
+                item {
+                    Text(
+                        letter,
+                        color = ContactsTextSub,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp)
+                    )
+                }
+                items(items, key = { it.username }) { contact ->
+                    ContactsRow(contact, onClick = { onContactClick(contact.username) })
+                }
             }
         }
 
@@ -240,7 +247,7 @@ fun ContactsScreen(
                     .height(44.dp)
                     .clip(RoundedCornerShape(searchRadius))
                     .background(ContactsSurface)
-                    .clickable { searchMode = !searchMode; if (!searchMode) localQuery = "" },
+                    .clickable { onToggleSearch() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -296,7 +303,7 @@ private fun ContactsRow(contact: ChatItem, onClick: () -> Unit = {}) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Аватар + online-dot
-        Box(modifier = Modifier.size(56.dp)) {
+        Box(modifier = Modifier.size(54.dp)) {
             val model = when {
                 contact.avatarUrl.isNullOrEmpty() -> null
                 contact.avatarUrl.startsWith("http") -> contact.avatarUrl
@@ -308,11 +315,11 @@ private fun ContactsRow(contact: ChatItem, onClick: () -> Unit = {}) {
                     model = ImageRequest.Builder(LocalContext.current).data(model).crossfade(false).build(),
                     contentDescription = contact.name,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(56.dp).clip(CircleShape)
+                    modifier = Modifier.size(54.dp).clip(CircleShape)
                 )
             } else {
                 Box(
-                    modifier = Modifier.size(56.dp).clip(CircleShape).background(ContactsCircle),
+                    modifier = Modifier.size(54.dp).clip(CircleShape).background(ContactsCircle),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
