@@ -538,7 +538,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                                     .addHeader("Authorization", "Bearer $token").build()
                                 val resp = okhttp3.OkHttpClient().newCall(req).execute()
                                 val body = resp.body?.string() ?: "{}"
-                                val json = org.json.JSONObject(respBody)
+                                val json = org.json.JSONObject(body)
                                 val arr = json.optJSONArray("members") ?: org.json.JSONArray()
                                 val list = mutableListOf<String>()
                                 for (i in 0 until arr.length()) list.add(arr.getString(i))
@@ -855,7 +855,7 @@ fun FederApp() {
                     okhttp3.OkHttpClient().newCall(req).execute()
                 }
                 val body = resp.body?.string() ?: "{}"
-                val json = org.json.JSONObject(respBody)
+                val json = org.json.JSONObject(body)
                 val arr = json.optJSONArray("mutes")
                 if (arr != null) {
                     val mutedSet = mutableSetOf<String>()
