@@ -292,7 +292,7 @@ private fun ContactsRow(contact: ChatItem, onClick: () -> Unit = {}) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Аватар + online-dot
-        Box(modifier = Modifier.size(56.dp)) {
+        Box(modifier = Modifier.size(44.dp)) {
             val model = when {
                 contact.avatarUrl.isNullOrEmpty() -> null
                 contact.avatarUrl.startsWith("http") -> contact.avatarUrl
@@ -304,17 +304,17 @@ private fun ContactsRow(contact: ChatItem, onClick: () -> Unit = {}) {
                     model = ImageRequest.Builder(LocalContext.current).data(model).crossfade(false).build(),
                     contentDescription = contact.name,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(56.dp).clip(CircleShape)
+                    modifier = Modifier.size(44.dp).clip(CircleShape)
                 )
             } else {
                 Box(
-                    modifier = Modifier.size(56.dp).clip(CircleShape).background(ContactsCircle),
+                    modifier = Modifier.size(44.dp).clip(CircleShape).background(ContactsCircle),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         contact.name.take(2).uppercase(),
                         color = Color.White,
-                        fontSize = 20.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
