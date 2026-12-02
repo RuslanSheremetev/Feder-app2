@@ -1,4 +1,6 @@
 package com.feder.compose
+import com.feder.compose.ui.screen.NewChannelScreen
+import com.feder.compose.ui.screen.ChannelDetailsScreen
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.zIndex
 import com.feder.compose.ui.components.GroupAvatar
