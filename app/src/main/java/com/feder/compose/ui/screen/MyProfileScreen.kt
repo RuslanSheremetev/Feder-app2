@@ -81,8 +81,8 @@ fun MyProfileScreen(
     }
 
         if (showPhotoPicker) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).clickable { showPhotoPicker = false })
-            Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter).background(Color(0xFF1C1B1B), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).padding(16.dp)) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).clickable { showPhotoPicker = false }) {
+                Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter).background(Color(0xFF1C1B1B), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).padding(16.dp)) {
                 Text("Choose photo", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(12.dp))
                 LazyVerticalGrid(
@@ -102,6 +102,7 @@ fun MyProfileScreen(
                 }
             }
         }
+            }
     androidx.compose.foundation.layout.Box(
         Modifier.fillMaxSize().background(Bg)
     ) {
