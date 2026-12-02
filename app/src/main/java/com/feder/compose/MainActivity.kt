@@ -80,6 +80,7 @@ import androidx.lifecycle.viewModelScope
 import com.feder.compose.data.FederDatabase
 import com.feder.compose.repository.ChatRepository
 import com.feder.compose.ui.screen.NewGroupScreen
+import com.feder.compose.ui.screen.GroupDetailsScreen
 import com.feder.compose.ui.screen.GroupInfoScreen
 import com.feder.compose.ui.screen.GroupEditScreen
 import com.feder.compose.ui.screen.GroupMembersScreen
@@ -237,6 +238,8 @@ class ChatViewModel : ViewModel() {
     var selectedTab by mutableIntStateOf(0)
     var showNewGroup by mutableStateOf(false)
     var showNewChannel by mutableStateOf(false)
+    var showGroupDetails by mutableStateOf(false)
+    var pendingGroupMembers by mutableStateOf<List<ChatItem>>(emptyList())
     var channelStep by mutableStateOf(1)
     var channelData by mutableStateOf<Pair<String, Boolean>?>(null)
     var showGroupInfo by mutableStateOf<String?>(null)
@@ -1031,8 +1034,16 @@ fun FederApp() {
                             it.username != "demo" && it.username != "123" && it.username != "saved_messages"
                         },
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
-                        onBack = { viewModel.showNewGroup = false },
+                viewModel.showGroupDetails -> {
+                    GroupDetailsScreen(
+                        members = viewModel.pendingGroupMembers,
+                        myUsername = viewModel.currentUsername.ifEmpty { "demo" },
+                        onBack = { viewModel.showGroupDetails = false },
                         onCreate = { name, members -> viewModel.createGroupViaOkHttp(name, members) }
+                    )
+                }
+                        onBack = { viewModel.showNewGroup = false },
+                        onContinue = { members -> viewModel.pendingGroupMembers = members; viewModel.showNewGroup = false; viewModel.showGroupDetails = true }
                     )
                 }
                                 viewModel.showSavedProfile -> {

@@ -1,4 +1,5 @@
 package com.feder.compose.ui.screen
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -8,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -30,41 +32,53 @@ fun NewGroupScreen(
     contacts: List<ChatItem>,
     myUsername: String = "demo",
     onBack: () -> Unit,
-    onCreate: (name: String, members: List<String>) -> Unit
+    onContinue: (members: List<ChatItem>) -> Unit
 ) {
+    var searchQuery by remember { mutableStateOf("") }
     val selected = remember { mutableStateListOf<String>() }
-    val canCreate = selected.isNotEmpty()
+    val canContinue = selected.isNotEmpty()
     val ctx = LocalContext.current
+    val filteredContacts = contacts.filter { searchQuery.isBlank() || it.name.contains(searchQuery, ignoreCase = true) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp, bottom = 8.dp, start = 8.dp, end = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp, start = 8.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.Filled.ArrowBack, "Back",
-                    tint = MaterialTheme.colorScheme.onSurface)
+                Icon(Icons.Filled.ArrowBack, "Back", tint = MaterialTheme.colorScheme.onSurface)
             }
             Text("New Group", fontSize = 20.sp, fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f))
-            IconButton(
-                onClick = { if (canCreate) onCreate("", selected.toList()) },
-                enabled = canCreate
-            ) {
-                Icon(Icons.Filled.Check, "Create",
-                    tint = if (canCreate) MaterialTheme.colorScheme.primary
-                           else MaterialTheme.colorScheme.outline)
+                color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+            IconButton(onClick = { if (canContinue) onContinue(contacts.filter { it.username in selected }) },
+                enabled = canContinue) {
+                Icon(Icons.Filled.Check, "Continue",
+                    tint = if (canContinue) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
             }
         }
 
-        // Чипы выбранных участников (горизонтальная лента)
+        // Поиск
+        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            if (searchQuery.isEmpty()) {
+                Text("Search contacts...", color = Color(0xFF8A919E), fontSize = 16.sp, modifier = Modifier.padding(vertical = 12.dp))
+            }
+            BasicTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 16.sp),
+                modifier = Modifier.fillMaxWidth(),
+                decorationBox = { innerTextField ->
+                    Column {
+                        innerTextField()
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF339DFF).copy(alpha = 0.5f)))
+                    }
+                }
+            )
+        }
+
+        // Чипы выбранных
         if (selected.isNotEmpty()) {
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -72,11 +86,8 @@ fun NewGroupScreen(
             ) {
                 contacts.filter { it.username in selected }.forEach { c ->
                     Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFF2A2A2A))
-                            .clickable { selected.remove(c.username) }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFF2A2A2A))
+                            .clickable { selected.remove(c.username) }.padding(horizontal = 12.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -99,20 +110,18 @@ fun NewGroupScreen(
         }
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(contacts, key = { it.username }) { c ->
+            items(filteredContacts, key = { it.username }) { c ->
                 val isChecked = selected.contains(c.username)
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .clickable { if (isChecked) selected.remove(c.username)
-                                     else selected.add(c.username) }
+                        .clickable { if (isChecked) selected.remove(c.username) else selected.add(c.username) }
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val avatar = c.avatarUrl
                     Box {
                         if (avatar != null && avatar.isNotEmpty()) {
-                            val url = if (avatar.startsWith("http")) avatar
-                                      else "http://2.26.71.102:8010$avatar"
+                            val url = if (avatar.startsWith("http")) avatar else "http://2.26.71.102:8010$avatar"
                             AsyncImage(
                                 model = ImageRequest.Builder(ctx).data(url).crossfade(false).build(),
                                 contentDescription = c.name,
@@ -120,8 +129,7 @@ fun NewGroupScreen(
                                 contentScale = androidx.compose.ui.layout.ContentScale.Crop
                             )
                         } else {
-                            Box(Modifier.size(44.dp).clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            Box(Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
                                 contentAlignment = Alignment.Center) {
                                 Text(c.name.firstOrNull()?.uppercase() ?: "?",
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -130,11 +138,7 @@ fun NewGroupScreen(
                         }
                         if (isChecked) {
                             Box(
-                                modifier = Modifier
-                                    .size(18.dp)
-                                    .align(Alignment.BottomEnd)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFF339DFF)),
+                                modifier = Modifier.size(18.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Color(0xFF339DFF)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(Icons.Filled.Check, "selected", tint = Color.White, modifier = Modifier.size(12.dp))
@@ -143,11 +147,9 @@ fun NewGroupScreen(
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(c.name, fontSize = 16.sp, fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface)
+                        Text(c.name, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
                         Text(if (c.online) "online" else "last seen recently",
-                            fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
