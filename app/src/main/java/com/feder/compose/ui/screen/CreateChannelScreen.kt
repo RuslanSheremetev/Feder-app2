@@ -33,7 +33,7 @@ fun CreateChannelScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0F0F0F)) // Темный фон как на скрине
+            .background(Color(0xFF0E1621)) // Темный фон как на скрине
             .padding(16.dp)
     ) {
         // Шапка

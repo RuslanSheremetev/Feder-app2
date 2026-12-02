@@ -282,7 +282,7 @@ private fun MediaThumb(url: String, onClick: () -> Unit = {}) {
         Modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(4.dp))
-            .background(Color(0xFF353534))
+            .background(Color(0xFF0E1621))
             .clickable { onClick() }
     ) {
         AsyncImage(

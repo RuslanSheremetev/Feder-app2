@@ -91,7 +91,7 @@ fun ChangeNumberScreen(onBack: () -> Unit) {
                             .weight(1f)
                             .height(160.dp)
                             .clip(RoundedCornerShape(24.dp))
-                            .background(Color(0xFF1E1F20))
+                            .background(Color(0xFF0E1621))
                             .border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(24.dp)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -117,7 +117,7 @@ fun ChangeNumberScreen(onBack: () -> Unit) {
                             .weight(2f)
                             .height(160.dp)
                             .clip(RoundedCornerShape(24.dp))
-                            .background(Color(0xFF1E1F20))
+                            .background(Color(0xFF0E1621))
                             .border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(24.dp))
                             .padding(16.dp),
                         contentAlignment = Alignment.CenterStart
@@ -158,7 +158,7 @@ fun ChangeNumberScreen(onBack: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(24.dp))
-                        .background(Color(0xFF1E1F20))
+                        .background(Color(0xFF0E1621))
                         .border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(24.dp))
                         .padding(16.dp)
                 ) {
@@ -324,7 +324,7 @@ private fun BentoCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(Color(0xFF1E1F20))
+            .background(Color(0xFF0E1621))
             .border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(24.dp))
             .padding(16.dp)
     ) {
@@ -402,7 +402,7 @@ private fun FeatureCard(icon: androidx.compose.ui.graphics.vector.ImageVector, l
         modifier = modifier
             .height(88.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF1E1F20))
+            .background(Color(0xFF0E1621))
             .border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(16.dp)),
         contentAlignment = Alignment.Center
     ) {
