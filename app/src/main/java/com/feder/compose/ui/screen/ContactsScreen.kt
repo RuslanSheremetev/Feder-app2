@@ -1,5 +1,7 @@
 package com.feder.compose.ui.screen
 
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -167,7 +169,7 @@ fun ContactsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = { onToggleSearch() }) {
-                    Icon(androidx.compose.material.icons.filled.ArrowBack, "back", tint = ContactsTextMain)
+                    Icon(Icons.Filled.ArrowBack, "back", tint = ContactsTextMain)
                 }
                 Row(
                     modifier = Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF1C1C1E)).padding(horizontal = 12.dp),
@@ -191,7 +193,7 @@ fun ContactsScreen(
                     )
                 }
                 IconButton(onClick = { onSearchChange("") }) {
-                    Icon(androidx.compose.material.icons.filled.Close, "clear", tint = ContactsTextSub)
+                    Icon(Icons.Filled.Close, "clear", tint = ContactsTextSub)
                 }
             }
         } else {
