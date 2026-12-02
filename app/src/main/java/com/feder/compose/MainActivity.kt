@@ -1046,26 +1046,30 @@ fun FederApp() {
                     )
                 }
                 viewModel.showNewChannel -> {
-                    if (viewModel.channelStep == 1) {
-                        com.feder.compose.ui.screen.CreateChannelScreen(
-                            onBack = { viewModel.showNewChannel = false },
-                            onNext = { name, isPrivate ->
-                                viewModel.channelData = name to isPrivate
-                                viewModel.channelStep = 2
-                            }
-                        )
-                    } else if (viewModel.channelStep == 2) {
-                        com.feder.compose.ui.screen.SelectChannelSubscribersScreen(
-                            contacts = viewModel.chats.filter { it.username != "demo" && it.username != "123" && it.username != "saved_messages" && !it.isGroup },
+                    if (viewModel.channelStep == 2) {
+                    ChannelDetailsScreen(
+                        members = viewModel.pendingGroupMembers,
+                        myUsername = viewModel.currentUsername.ifEmpty { "demo" },
+                        onBack = { viewModel.channelStep = 1 },
+                        onCreate = { name, members ->
+                            viewModel.createGroupViaOkHttp("channel:$name", members)
+                            viewModel.showNewChannel = false
+                            viewModel.channelStep = 0
+                            viewModel.selectedChat = "channel:$name"
+                        }
+                    )
+                    } else {
+                        NewChannelScreen(
+                            contacts = viewModel.chats.filter {
+                                it.username != "demo" && it.username != "123" && it.username != "saved_messages" &&
+                                    !it.isGroup && !it.username.startsWith("group:") && !it.username.startsWith("channel:") &&
+                                    it.chatType != "channel" && it.groupType != "channel" && it.groupType != "group"
+                            },
                             myUsername = viewModel.currentUsername.ifEmpty { "demo" },
-                            onBack = { viewModel.channelStep = 1 },
-                            onFinish = { selected ->
-                                val name = viewModel.channelData?.first ?: "channel"
-                                viewModel.createGroupViaOkHttp("channel:$name", selected)
-                                viewModel.showNewChannel = false
-                                viewModel.channelStep = 0
-                                // FIX: канал создаётся, откроется через список после обновления
-                                viewModel.selectedChat = "channel:$name"
+                            onBack = { viewModel.showNewChannel = false; viewModel.channelStep = 0 },
+                            onContinue = { subs ->
+                                viewModel.pendingGroupMembers = subs
+                                viewModel.channelStep = 2
                             }
                         )
                     }
