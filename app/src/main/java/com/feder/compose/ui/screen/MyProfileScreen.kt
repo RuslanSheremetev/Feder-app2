@@ -53,6 +53,7 @@ fun MyProfileScreen(
     onAddPost: () -> Unit = {}
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
+    var showPhotoPicker by remember { mutableStateOf(false) }
     val avatarContext = androidx.compose.ui.platform.LocalContext.current
     val avatarPicker = rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) avatarContext.contentResolver.openInputStream(uri)?.let { onSetPhoto(it) }
@@ -99,6 +100,44 @@ fun MyProfileScreen(
         else -> "http://2.26.71.102:8010/avatars/$username/avatar.jpg"
     }
 
+        if (showPhotoPicker) {
+            Box(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).clickable { showPhotoPicker = false })
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(520.dp)
+                        .align(Alignment.BottomCenter)
+                        .background(Color(0xFF1C1C1E), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                        .padding(bottom = 16.dp)
+                ) {
+                    Box(modifier = Modifier.fillMaxWidth().height(28.dp), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF555555)))
+                    }
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(3),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        items(photoUris) { uri ->
+                            AsyncImage(
+                                model = uri,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .aspectRatio(1f)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .clickable {
+                                        avatarContext.contentResolver.openInputStream(uri)?.let { onSetPhoto(it) }
+                                        showPhotoPicker = false
+                                    },
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+                    }
+                }
+            }
+        }
     androidx.compose.foundation.layout.Box(
         Modifier.fillMaxSize().background(Bg)
     ) {
@@ -145,7 +184,7 @@ fun MyProfileScreen(
                     icon = Icons.Filled.PhotoCamera,
                     label = "Set Photo",
                     modifier = Modifier.weight(1f),
-                    onClick = { avatarPicker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                    onClick = { showPhotoPicker = true }
                 )
                 ProfileActionButton(
                     icon = Icons.Filled.Edit,
