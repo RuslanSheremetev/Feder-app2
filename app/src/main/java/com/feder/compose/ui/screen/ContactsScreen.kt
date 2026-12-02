@@ -161,24 +161,9 @@ fun ContactsScreen(
             targetValue = (14 + progress * 8).dp, label = "ovalInnerH"
         )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(horizontal = outerHPad, vertical = outerVPad)
-                .zIndex(10f),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Контейнер овала — тянется на всё свободное место
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                // Овал — сам растёт: 35% → 100% от контейнера
         if (isSearchVisible) {
             Row(
-                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter).background(ContactsBg).padding(horizontal = 8.dp, vertical = 6.dp),
+                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter).statusBarsPadding().background(ContactsBg).padding(horizontal = 8.dp, vertical = 6.dp).zIndex(10f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = { onToggleSearch() }) {
@@ -210,42 +195,28 @@ fun ContactsScreen(
                 }
             }
         } else {
-                Box(
-                    modifier = Modifier
-        }
-                        .fillMaxWidth(0.55f + progress * 0.45f)
-                        .clip(RoundedCornerShape(radius))
-                        .background(ContactsSurface)
-                        .padding(horizontal = ovalInnerH, vertical = 8.dp)
-                ) {
-                    Text(
-                        "Contacts",
-                        color = ContactsTextMain,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = (-0.3).sp,
-                        maxLines = 1
-                    )
-                }
-            }
-            // Зазор между полосой и кружком (сжимается до 0 при progress=1)
-            Spacer(Modifier.width(gap))
-            // Кружок лупы
-            Box(
-                modifier = Modifier
-                    .width(searchWidth)
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(searchRadius))
-                    .background(ContactsSurface)
-                    .clickable { onToggleSearch() },
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter).statusBarsPadding().padding(horizontal = outerHPad, vertical = outerVPad).zIndex(10f),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    Icons.Filled.Search,
-                    "search",
-                    tint = ContactsTextMain,
-                    modifier = Modifier.size(22.dp)
-                )
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.55f + progress * 0.45f)
+                            .clip(RoundedCornerShape(radius))
+                            .background(ContactsSurface)
+                            .padding(horizontal = ovalInnerH, vertical = 8.dp)
+                    ) {
+                        Text("Contacts", color = ContactsTextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp, maxLines = 1)
+                    }
+                }
+                Spacer(Modifier.width(gap))
+                Box(
+                    modifier = Modifier.width(searchWidth).height(44.dp).clip(RoundedCornerShape(searchRadius)).background(ContactsSurface).clickable { onToggleSearch() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Filled.Search, "search", tint = ContactsTextMain, modifier = Modifier.size(22.dp))
+                }
             }
         }
     }
