@@ -151,17 +151,6 @@ fun ContactsScreen(
             }
             }
 
-            // ═══ БОЛЬШИЕ ДЕЙСТВИЯ ═══
-            item {
-                Column {
-                                        ContactsActionRow(Icons.Filled.GroupAdd, "New Group", onClick = onNewGroup)
-                    Spacer(Modifier.height(12.dp))
-                    ContactsActionRow(Icons.Filled.Lock, "New Secret Chat")
-                    Spacer(Modifier.height(12.dp))
-                    ContactsActionRow(Icons.Filled.Campaign, "New Channel", onClick = onNewChannel)
-                }
-            }
-
             // ═══ КОНТАКТЫ ПО БУКВАМ ═══
             groupedContacts.forEach { (letter, items) ->
                 item {
