@@ -1073,9 +1073,7 @@ fun FederApp() {
                 viewModel.showNewGroup -> {
                     NewGroupScreen(
                         contacts = viewModel.chats.filter {
-                            it.username != "demo" && it.username != "123" && it.username != "saved_messages" &&
-                                !it.isGroup && !it.username.startsWith("group:") && !it.username.startsWith("channel:") &&
-                                it.chatType != "channel" && it.groupType != "channel" && it.groupType != "group"
+                            it.username != "demo" && it.username != "123" && it.username != "saved_messages"
                         },
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         onBack = { viewModel.showNewGroup = false },

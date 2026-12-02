@@ -54,33 +54,33 @@ fun NewGroupScreen(
             IconButton(onClick = { if (canContinue) onContinue(contacts.filter { it.username in selected }) },
                 enabled = canContinue) {
                 Icon(Icons.Filled.Check, "Continue",
-                    tint = if (canContinue) Color(0xFF339DFF) else Color(0xFF8A919E))
+                    tint = if (canContinue) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
             }
         }
 
-        // Поиск - как на главном экране
-        androidx.compose.material3.Surface(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 8.dp),
-            shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF2A2A2A)
+        // Поиск - овальная пилюля как в чатах
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(Color(0xFF1C2333))
+                .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
-            Row(
-                modifier = Modifier.height(40.dp).padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Filled.Search, "search", tint = Color(0xFF8C919A), modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Search, "search", tint = Color(0xFF8A919E), modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
                 BasicTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     singleLine = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(color = Color(0xFFE5E2E1), fontSize = 14.sp),
+                    textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 16.sp),
                     cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF339DFF)),
                     modifier = Modifier.weight(1f),
                     decorationBox = { innerTextField ->
                         Box {
                             if (searchQuery.isEmpty()) {
-                                Text("Search chats...", color = Color(0xFF8C919A), fontSize = 14.sp)
+                                Text("Search chats...", color = Color(0xFF8A919E), fontSize = 16.sp)
                             }
                             innerTextField()
                         }

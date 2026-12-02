@@ -1,8 +1,5 @@
 package com.feder.compose.ui.screen
 
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -64,9 +61,7 @@ fun ContactsScreen(
     onSearchChange: (String) -> Unit = {},
     onToggleSearch: () -> Unit = {}
 ) {
-    val sortedContacts = contacts.filter { searchQuery.isBlank() || it.name.contains(searchQuery, true) || it.username.contains(searchQuery, true) }.sortedWith(compareByDescending<ChatItem> { it.online }.thenByDescending { it.lastSeen ?: 0L })
-    val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-    androidx.compose.runtime.LaunchedEffect(isSearchVisible) { if (isSearchVisible) searchFocus.requestFocus() }
+    val sortedContacts = contacts.sortedWith(compareByDescending<ChatItem> { it.online }.thenByDescending { it.lastSeen ?: 0L })
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val rawProgress by remember {
         androidx.compose.runtime.derivedStateOf {
@@ -118,6 +113,43 @@ fun ContactsScreen(
         ) {
 
             // ═══ ПОИСК (пилюля) — только при isSearchVisible ═══
+            if (isSearchVisible) {
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(ContactsSurface)
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.Search, "search",
+                            tint = ContactsTextSub,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        BasicTextField(
+                            value = searchQuery,
+                            onValueChange = onSearchChange,
+                            singleLine = true,
+                            textStyle = TextStyle(color = ContactsTextMain, fontSize = 16.sp),
+                            cursorBrush = SolidColor(Color(0xFF339DFF)),
+                            modifier = Modifier.weight(1f),
+                            decorationBox = { innerTextField ->
+                                Box {
+                                    if (searchQuery.isEmpty()) {
+                                        Text("Search", color = ContactsTextSub, fontSize = 16.sp)
+                                    }
+                                    innerTextField()
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+            }
 
             // ═══ КОНТАКТЫ (сортировка по онлайну) ═══
             items(sortedContacts, key = { it.username }) { contact ->
@@ -163,62 +195,56 @@ fun ContactsScreen(
             targetValue = (14 + progress * 8).dp, label = "ovalInnerH"
         )
 
-        if (isSearchVisible) {
-            Row(
-                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter).statusBarsPadding().background(ContactsBg).padding(horizontal = 8.dp, vertical = 6.dp).zIndex(10f),
-                verticalAlignment = Alignment.CenterVertically
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(horizontal = outerHPad, vertical = outerVPad)
+                .zIndex(10f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Контейнер овала — тянется на всё свободное место
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterStart
             ) {
-                IconButton(onClick = { onToggleSearch() }) {
-                    Icon(Icons.Filled.ArrowBack, "back", tint = ContactsTextMain)
-                }
-                Row(
-                    modifier = Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF1C1C1E)).padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                // Овал — сам растёт: 35% → 100% от контейнера
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.55f + progress * 0.45f)
+                        .clip(RoundedCornerShape(radius))
+                        .background(ContactsSurface)
+                        .padding(horizontal = ovalInnerH, vertical = 8.dp)
                 ) {
-                    Icon(Icons.Filled.Search, "search", tint = ContactsTextSub, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    BasicTextField(
-                        value = searchQuery,
-                        onValueChange = onSearchChange,
-                        singleLine = true,
-                        textStyle = TextStyle(color = ContactsTextMain, fontSize = 16.sp),
-                        cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF339DFF)),
-                        modifier = Modifier.weight(1f).focusRequester(searchFocus),
-                        decorationBox = { inner ->
-                            Box {
-                                if (searchQuery.isEmpty()) Text("Search contacts...", color = ContactsTextSub, fontSize = 16.sp)
-                                inner()
-                            }
-                        }
+                    Text(
+                        "Contacts",
+                        color = ContactsTextMain,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.3).sp,
+                        maxLines = 1
                     )
                 }
-                IconButton(onClick = { onSearchChange("") }) {
-                    Icon(Icons.Filled.Close, "clear", tint = ContactsTextSub)
-                }
             }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter).statusBarsPadding().padding(horizontal = outerHPad, vertical = outerVPad).zIndex(10f),
-                verticalAlignment = Alignment.CenterVertically
+            // Зазор между полосой и кружком (сжимается до 0 при progress=1)
+            Spacer(Modifier.width(gap))
+            // Кружок лупы
+            Box(
+                modifier = Modifier
+                    .width(searchWidth)
+                    .height(44.dp)
+                    .clip(RoundedCornerShape(searchRadius))
+                    .background(ContactsSurface)
+                    .clickable { onToggleSearch() },
+                contentAlignment = Alignment.Center
             ) {
-                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(0.55f + progress * 0.45f)
-                            .clip(RoundedCornerShape(radius))
-                            .background(ContactsSurface)
-                            .padding(horizontal = ovalInnerH, vertical = 8.dp)
-                    ) {
-                        Text("Contacts", color = ContactsTextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp, maxLines = 1)
-                    }
-                }
-                Spacer(Modifier.width(gap))
-                Box(
-                    modifier = Modifier.width(searchWidth).height(44.dp).clip(RoundedCornerShape(searchRadius)).background(ContactsSurface).clickable { onToggleSearch() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Filled.Search, "search", tint = ContactsTextMain, modifier = Modifier.size(22.dp))
-                }
+                Icon(
+                    Icons.Filled.Search,
+                    "search",
+                    tint = ContactsTextMain,
+                    modifier = Modifier.size(22.dp)
+                )
             }
         }
     }
