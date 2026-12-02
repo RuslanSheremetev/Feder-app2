@@ -47,7 +47,7 @@ fun ChannelDetailsScreen(
                 IconButton(onClick = onBack) {
                     Icon(Icons.Filled.ArrowBack, "Back", tint = MaterialTheme.colorScheme.onSurface)
                 }
-                Text("New Group", fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                Text("New Channel", fontSize = 20.sp, fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                 IconButton(
                     onClick = { if (canCreate) onCreate(groupName, members.map { it.username }) },
@@ -112,7 +112,7 @@ fun ChannelDetailsScreen(
                     Text("Off", color = Color(0xFF339DFF), fontSize = 16.sp)
                 }
             }
-            Text("Automatically delete messages in this group for everyone after a period of time.",
+            Text("Automatically delete messages in this channel for everyone after a period of time.",
                 color = Color(0xFF8A919E), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 32.dp, vertical = 4.dp))
 
             // Список участников
