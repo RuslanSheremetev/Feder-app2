@@ -339,7 +339,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                         val rxStr = rxArr.toString()
                         android.util.Log.d("MainActivity", "WS REACTION: mid=$mid rx=$rxStr")
                         _reactionUpdates.tryEmit(Pair(mid, rxStr))
-                        viewModelScope.launch {
+                        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
                             try { repository?.updateReactions(mid, rxStr) } catch (_: Exception) {}
                         }
                     }
@@ -371,7 +371,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     }
                     chats = updatedChats.sortedByDescending { it.timestamp }
                     lastMsgStatuses = lastMsgStatuses + (sender to "sent")
-                    viewModelScope.launch {
+                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
                         repository?.let { repo ->
                             repo.saveMessage(
                                 com.feder.compose.data.entity.MessageEntity(
@@ -403,7 +403,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
         } catch (_: Exception) {}
     }
     fun loginAndLoad() {
-        viewModelScope.launch {
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
             // 1. Загружаем из Room (работает оффлайн)
             repository?.let { repo ->
                 val cachedChats = repo.getChats()
@@ -433,7 +433,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     val rest = mapped.filter { it.username != "saved_messages" }
                     chats = saved + rest
                     // Загружаем статусы последних сообщений
-                    viewModelScope.launch {
+                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
                         repository?.let { repo ->
                             val statuses = mutableMapOf<String, String>()
                             chats.forEach { chat ->
@@ -473,7 +473,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
     private fun loadChats() {
         android.util.Log.d("LOADCHATS", "=== loadChats() called, token=${token.take(10)}, chats.size=${chats.size} ===")
         // Загружаем из Room
-        viewModelScope.launch {
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
             repository?.let { repo ->
                 val cachedChats = repo.getChats()
                 android.util.Log.d("LOADCHATS", "Room cachedChats.size=${cachedChats.size}")
@@ -550,7 +550,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     // === /PREFETCH_GROUP_MEMBERS_V1 ===
                     
                     // Сохраняем в Room (в корутине)
-                    viewModelScope.launch {
+                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
                         repository?.let { repo ->
                             val chatEntities = loadedChats.map { chat ->
                                 com.feder.compose.data.entity.ChatEntity(
@@ -602,7 +602,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 isLoading = false
             }
             // HTTP fallback: если через 5 сек чаты всё ещё пустые, грузим через REST
-            viewModelScope.launch {
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
                 kotlinx.coroutines.delay(5000)
                 if (chats.isEmpty()) {
                     android.util.Log.d("LOADCHATS", "WS timeout, trying HTTP fallback...")
@@ -642,7 +642,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
         isRefreshing = false
     }
     fun markChatRead(username: String) {
-        viewModelScope.launch {
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
             repository?.markRead(username)
             // Отправляем read на сервер через HTTP
             try {
@@ -662,7 +662,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
     }
 
     fun deleteChat(username: String) {
-        viewModelScope.launch {
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
             // 1. Мгновенно убираем из UI
             chats = chats.filter { it.username != username }
 
@@ -705,7 +705,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
         }
     }
 fun createGroupViaOkHttp(name: String, members: List<String>) {
-    viewModelScope.launch {
+    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
         try {
             val json = org.json.JSONObject().apply {
                 put("created_by", currentUsername.ifEmpty { "demo" })
@@ -1052,9 +1052,9 @@ fun FederApp() {
                             viewModel.createGroupViaOkHttp(name, members)
                             viewModel.showGroupDetails = false
                             viewModel.showNewGroup = false
-                            viewModelScope.launch {
+                            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
                                 kotlinx.coroutines.delay(1500)
-                                viewModel.loadChats()
+                                viewModel.pullRefresh()
                                 kotlinx.coroutines.delay(500)
                                 val created = viewModel.chats.find { it.name == name && it.isGroup }
                                 if (created != null) viewModel.selectedChat = created.username
