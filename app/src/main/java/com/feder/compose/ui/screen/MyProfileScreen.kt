@@ -1,6 +1,8 @@
 package com.feder.compose.ui.screen
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import android.provider.MediaStore
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -57,7 +59,19 @@ fun MyProfileScreen(
     
     
     var photoUris by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
-    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris -> photoUris = uris; showPhotoPicker = true }
+    val ctx = LocalContext.current
+    LaunchedEffect(Unit) {
+        val uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        val projection = arrayOf(MediaStore.Images.Media._ID)
+        ctx.contentResolver.query(uri, projection, null, null, "${MediaStore.Images.Media.DATE_ADDED} DESC")?.use { cursor ->
+            val idCol = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
+            while (cursor.moveToNext()) {
+                val id = cursor.getLong(idCol)
+                val contentUri = android.net.Uri.withAppendedPath(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id.toString())
+                photoUris = photoUris + contentUri
+            }
+        }
+    }
     val camLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp -> if (bmp != null) { showPhotoPicker = false; onSetPhoto() } }
     if (showSettings) {
         SettingsScreen(
@@ -87,18 +101,16 @@ fun MyProfileScreen(
             Box(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).clickable { showPhotoPicker = false })
                 Column(
-                    Modifier.fillMaxSize().align(Alignment.BottomCenter).background(Color(0xFF0E1621))
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(520.dp)
+                        .align(Alignment.BottomCenter)
+                        .background(Color(0xFF0E1621), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                        .padding(bottom = 16.dp)
                 ) {
-                    // Заголовок
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Gallery", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.weight(1f))
-                        TextButton(onClick = { showPhotoPicker = false }) {
-                            Text("Cancel", color = Color(0xFF339DFF))
-                        }
+                    // Ручка
+                    Box(modifier = Modifier.fillMaxWidth().height(28.dp), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF555555)))
                     }
                     // Сетка фото
                     LazyVerticalGrid(
@@ -168,7 +180,7 @@ fun MyProfileScreen(
                     icon = Icons.Filled.PhotoCamera,
                     label = "Set Photo",
                     modifier = Modifier.weight(1f),
-                    onClick = { galleryLauncher.launch("image/*") }
+                    onClick = { showPhotoPicker = true }
                 )
                 ProfileActionButton(
                     icon = Icons.Filled.Edit,

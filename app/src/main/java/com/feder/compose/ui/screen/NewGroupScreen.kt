@@ -63,38 +63,21 @@ fun NewGroupScreen(
         }
 
         // Название группы - полоса ввода как в Telegram
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
             if (groupName.isEmpty()) {
-                Text(
-                    "Group name",
-                    color = Color(0xFF8A919E),
-                    fontSize = 16.sp,
-                    modifier = Modifier.padding(vertical = 12.dp)
-                )
+                Text("Group name", color = Color(0xFF8A919E), fontSize = 16.sp, modifier = Modifier.padding(vertical = 12.dp))
             }
             BasicTextField(
                 value = groupName,
                 onValueChange = { groupName = it },
                 singleLine = true,
-                textStyle = androidx.compose.ui.text.TextStyle(
-                    color = Color.White,
-                    fontSize = 16.sp
-                ),
+                textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 16.sp),
                 modifier = Modifier.fillMaxWidth(),
                 decorationBox = { innerTextField ->
                     Column {
                         innerTextField()
                         Spacer(modifier = Modifier.height(8.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(1.dp)
-                                .background(Color(0xFF339DFF).copy(alpha = 0.5f))
-                        )
+                        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF339DFF).copy(alpha = 0.5f)))
                     }
                 }
             )
@@ -120,24 +103,6 @@ fun NewGroupScreen(
                         val url = if (avatar.startsWith("http")) avatar
                                   else "http://2.26.71.102:8010$avatar"
                         AsyncImage(
-                    // Бейдж с галочкой если выбран
-                    if (isChecked) {
-                        Box(
-                            modifier = Modifier
-                                .size(20.dp)
-                                .offset(x = (-10).dp, y = 10.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFF339DFF)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Filled.Check,
-                                "selected",
-                                tint = Color.White,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-                    }
                             model = ImageRequest.Builder(ctx).data(url).crossfade(false).build(),
                             contentDescription = c.name,
                             modifier = Modifier.size(44.dp).clip(CircleShape),
@@ -151,6 +116,13 @@ fun NewGroupScreen(
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontWeight = FontWeight.Bold, fontSize = 18.sp)
                         }
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(c.name, fontSize = 16.sp, fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface)
+                        Text(if (c.online) "online" else "last seen recently",
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
