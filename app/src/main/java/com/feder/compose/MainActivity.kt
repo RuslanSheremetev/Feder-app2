@@ -1052,7 +1052,7 @@ fun FederApp() {
                     com.feder.compose.ui.screen.CreateChannelScreen(
                         onBack = { viewModel.channelStep = 1 },
                         onNext = { name, isPrivate ->
-                            viewModel.createGroupViaOkHttp("channel:$name", viewModel.pendingGroupMembers)
+                            viewModel.createGroupViaOkHttp("channel:$name", viewModel.pendingGroupMembers.map { it.username })
                             viewModel.showNewChannel = false
                             viewModel.channelStep = 0
                             viewModel.selectedChat = "channel:$name"
