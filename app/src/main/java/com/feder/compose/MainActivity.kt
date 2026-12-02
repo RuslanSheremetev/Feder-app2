@@ -236,6 +236,8 @@ class ChatViewModel : ViewModel() {
     var selectedTab by mutableIntStateOf(0)
     var showNewGroup by mutableStateOf(false)
     var showNewChannel by mutableStateOf(false)
+    var showEditInfo by mutableStateOf(false)
+    var showSettings by mutableStateOf(false)
     var channelStep by mutableStateOf(1)
     var channelData by mutableStateOf<Pair<String, Boolean>?>(null)
     var showGroupInfo by mutableStateOf<String?>(null)
@@ -1250,9 +1252,11 @@ fun FederApp() {
                             displayName = myProfileItem?.name ?: "Demo",
                             phone = "",
                             avatarUrl = myProfileItem?.avatarUrl,
+                            showEditInfo = viewModel.showEditInfo,
+                            showSettings = viewModel.showSettings,
                             onSetPhoto = { },
-                            onEditInfo = { },
-                            onSettings = { viewModel.selectedTab = 3 },
+                            onEditInfo = { viewModel.showEditInfo = true },
+                            onSettings = { viewModel.showSettings = true },
                             onAddPost = { }
                         )
                     } else if (targetTab == 3) {
@@ -1648,6 +1652,7 @@ if (chat.isGroup) {
                     }
             }
 
+            if (!viewModel.showEditInfo && !viewModel.showSettings) {
             }
             // Bottom menu overlay
             Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 8.dp)) {
@@ -1695,6 +1700,7 @@ if (chat.isGroup) {
                                 } else {
                                     Box(
                                         modifier = Modifier
+            }
                                             // FIX_BOTTOM_NAV_V1: уменьшено чтобы не выходило за панель
                                             .size(if (selected) 28.dp else 26.dp)
                                             .background(color = if (selected) Color(0xFFA1C9FF) else Color.Transparent, shape = androidx.compose.foundation.shape.RoundedCornerShape(50)),
