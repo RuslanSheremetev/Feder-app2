@@ -4,7 +4,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import coil.request.ImageRequest
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
