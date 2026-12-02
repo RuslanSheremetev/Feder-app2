@@ -1055,29 +1055,35 @@ fun FederApp() {
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         onBack = { viewModel.showGroupDetails = false },
                         onCreate = { name, members ->
-                            // Сбрасываем флаги СРАЗУ, чтобы экран не залип
                             viewModel.showGroupDetails = false
                             viewModel.showNewGroup = false
                             viewModel.pendingGroupMembers = emptyList()
                             viewModel.createGroupViaOkHttp(name, members) { groupId ->
-                                android.util.Log.d("FederVM", "Group created callback: id=$groupId, name=$name")
-                                viewModel.selectedChat = "group:$name"
+                                val uname = "group:$name"
+                                val addLocal = {
+                                    if (viewModel.chats.none { it.username == uname }) {
+                                        viewModel.chats.firstOrNull()?.let { base ->
+                                            viewModel.chats = viewModel.chats + base.copy(
+                                                username = uname, name = name, isGroup = true,
+                                                groupType = "group", chatType = "group", avatarUrl = ""
+                                            )
+                                        }
+                                    }
+                                }
+                                addLocal()
+                                viewModel.selectedChat = uname
                                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
-                                    // Polling: ждём пока группа появится в списке (до 20 сек)
-                                    repeat(40) { i ->
+                                    repeat(40) {
                                         kotlinx.coroutines.delay(500)
                                         viewModel.pullRefresh()
-                                        val created = viewModel.chats.find {
-                                            it.username == "group:$name" || it.username == "group:$groupId" || (it.name == name && it.isGroup)
-                                        }
-                                        if (created != null) {
-                                            android.util.Log.d("FederVM", "Group found: ${created.username}")
-                                            viewModel.selectedChat = created.username
+                                        val server = viewModel.chats.find { it.name == name && it.isGroup && it.username != uname }
+                                        if (server != null) {
+                                            viewModel.chats = viewModel.chats.filter { it.username != uname }
+                                            viewModel.selectedChat = server.username
                                             return@launch
                                         }
-                                        if (i % 4 == 0) android.util.Log.d("FederVM", "Polling... attempt ${i+1}/40")
+                                        addLocal()
                                     }
-                                    android.util.Log.w("FederVM", "Group not found after 20s, staying on chat list")
                                 }
                             }
                         }
