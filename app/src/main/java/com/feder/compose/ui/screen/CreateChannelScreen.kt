@@ -3,143 +3,112 @@ package com.feder.compose.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.random.Random
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreateChannelScreen(
-    onBack: () -> Unit,
-    onNext: (name: String, isPrivate: Boolean) -> Unit
-) {
-    var channelName by remember { mutableStateOf("") }
+fun CreateChannelScreen(onBack: () -> Unit, onNext: (name: String, isPrivate: Boolean) -> Unit) {
+    var name by remember { mutableStateOf("") }
     var isPrivate by remember { mutableStateOf(true) }
-    var requireApproval by remember { mutableStateOf(false) }
-    val inviteLink = remember { "https://max.ru/join/${Random.nextInt(100000, 999999)}" }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFF0E1621)) // Темный фон как на скрине
-            .padding(16.dp)
-    ) {
-        // Шапка
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 24.dp, top = 24.dp)) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.Filled.ArrowBack, "Back", tint = Color.White)
+    var joinReq by remember { mutableStateOf(false) }
+    val link = remember { "https://max.ru/join/" + (100000..999999).random() }
+    val ctx = LocalContext.current
+    val bg = MaterialTheme.colorScheme.background
+    val card = Color(0xFF16202E)
+    val sub = Color(0xFF8A949E)
+    val blue = Color(0xFF339DFF)
+    Column(Modifier.fillMaxSize().background(bg)) {
+        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back", tint = MaterialTheme.colorScheme.onSurface) }
+            Text("New Channel", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+            IconButton(onClick = { if (name.isNotBlank()) onNext(name, isPrivate) }, enabled = name.isNotBlank()) {
+                Icon(Icons.Filled.Check, "Continue", tint = if (name.isNotBlank()) blue else sub)
             }
-            Text("Тип канала и ссылка", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
-
-        OutlinedTextField(
-            value = channelName,
-            onValueChange = { channelName = it },
-            placeholder = { Text("Название канала", color = Color.Gray) },
-            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-            singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White,
-                focusedBorderColor = Color(0xFF339DFF),
-                unfocusedBorderColor = Color.Gray
-            )
-        )
-
-        Text("ТИП КАНАЛА", color = Color.Gray, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp))
-
-        // Приватный
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(Color(0xFF1C1C1E))
-                .clickable { isPrivate = true }
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Приватный", color = Color.White, fontWeight = FontWeight.SemiBold)
-                Text("Канал доступен только по ссылке", color = Color.Gray, fontSize = 12.sp)
-            }
-            RadioButton(selected = isPrivate, onClick = { isPrivate = true })
-        }
-        Spacer(Modifier.height(8.dp))
-        // Публичный
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(Color(0xFF1C1C1E))
-                .clickable { isPrivate = false }
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Публичный", color = Color.White, fontWeight = FontWeight.SemiBold)
-                Text("Канал можно найти в поиске", color = Color.Gray, fontSize = 12.sp)
-            }
-            RadioButton(selected = !isPrivate, onClick = { isPrivate = false })
-        }
-
-        Spacer(Modifier.height(24.dp))
-        
-        if (isPrivate) {
-            Text("ССЫЛКА-ПРИГЛАШЕНИЕ", color = Color.Gray, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF1C1C1E))
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(inviteLink, color = Color(0xFF339DFF), modifier = Modifier.weight(1f), maxLines = 1)
-                Icon(Icons.Filled.ContentCopy, "Copy", tint = Color.Gray)
-            }
-            
-            Spacer(Modifier.height(16.dp))
-            
-            // Заявки
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF1C1C1E))
-                    .clickable { requireApproval = !requireApproval }
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text("Заявки на вступление", color = Color.White, fontWeight = FontWeight.SemiBold)
-                    Text("Подписаться можно только после одобрения", color = Color.Gray, fontSize = 12.sp)
+        Spacer(Modifier.height(12.dp))
+        Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp), shape = RoundedCornerShape(16.dp), color = card) {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(72.dp).clip(CircleShape).background(blue), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.PhotoCamera, "Avatar", tint = Color.White, modifier = Modifier.size(32.dp))
                 }
-                Switch(checked = requireApproval, onCheckedChange = { requireApproval = it })
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    BasicTextField(value = name, onValueChange = { name = it }, singleLine = true,
+                        textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp),
+                        cursorBrush = SolidColor(blue),
+                        decorationBox = { inner ->
+                            Box {
+                                if (name.isEmpty()) Text("Channel name", color = sub, fontSize = 18.sp)
+                                inner()
+                            }
+                        })
+                    Spacer(Modifier.height(6.dp))
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(blue))
+                }
             }
         }
-
-        Spacer(Modifier.weight(1f))
-        
-        Button(
-            onClick = { if (channelName.isNotBlank()) onNext(channelName, isPrivate) },
-            modifier = Modifier.fillMaxWidth().height(50.dp),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF339DFF)),
-            enabled = channelName.isNotBlank()
-        ) {
-            Text("Продолжить", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(20.dp))
+        Text("CHANNEL TYPE", fontSize = 12.sp, letterSpacing = 1.5.sp, color = sub, modifier = Modifier.padding(horizontal = 16.dp))
+        Spacer(Modifier.height(8.dp))
+        Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clickable { isPrivate = true }, shape = RoundedCornerShape(16.dp), color = card) {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Private", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Channel is accessible only via link", fontSize = 13.sp, color = sub)
+                }
+                Icon(Icons.Filled.CheckCircle, "Private", tint = if (isPrivate) blue else Color(0xFF3A4149), modifier = Modifier.size(22.dp))
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clickable { isPrivate = false }, shape = RoundedCornerShape(16.dp), color = card) {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Public", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Channel can be found in search", fontSize = 13.sp, color = sub)
+                }
+                Icon(Icons.Filled.CheckCircle, "Public", tint = if (!isPrivate) blue else Color(0xFF3A4149), modifier = Modifier.size(22.dp))
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        Text("INVITE LINK", fontSize = 12.sp, letterSpacing = 1.5.sp, color = sub, modifier = Modifier.padding(horizontal = 16.dp))
+        Spacer(Modifier.height(8.dp))
+        Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp), shape = RoundedCornerShape(16.dp), color = card) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(link, color = blue, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                IconButton(onClick = {
+                    val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("link", link))
+                }) { Icon(Icons.Filled.ContentCopy, "Copy", tint = sub) }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp), shape = RoundedCornerShape(16.dp), color = card) {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Join Requests", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Subscriptions require approval", fontSize = 13.sp, color = sub)
+                }
+                Switch(checked = joinReq, onCheckedChange = { joinReq = it }, colors = SwitchDefaults.colors(checkedTrackColor = blue, checkedThumbColor = Color.White, uncheckedTrackColor = Color(0xFF2A3138), uncheckedThumbColor = sub, uncheckedBorderColor = Color.Transparent))
+            }
         }
     }
 }
