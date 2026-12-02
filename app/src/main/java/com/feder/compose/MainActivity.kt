@@ -704,7 +704,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
             } catch (_: Exception) { }
         }
     }
-fun createGroupViaOkHttp(name: String, members: List<String>) {
+fun createGroupViaOkHttp(name: String, members: List<String>, onCreated: ((Int?) -> Unit)? = null) {
     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
         try {
             val json = org.json.JSONObject().apply {
@@ -725,13 +725,19 @@ fun createGroupViaOkHttp(name: String, members: List<String>) {
                 client.newCall(req).execute()
             }
             val ok = resp.isSuccessful
+            val body = resp.body?.string() ?: ""
             resp.close()
             if (ok) {
                 showNewGroup = false
-                android.util.Log.d("FederVM", "Group created: $name")
                 showGroupDetails = false
+                val groupId = try {
+                    org.json.JSONObject(body).optInt("group_id", -1).takeIf { it > 0 }
+                } catch (e: Exception) { null }
+                android.util.Log.d("FederVM", "Group created: $name, id=$groupId")
+                onCreated?.invoke(groupId)
             } else {
-                android.util.Log.e("FederVM", "Group create failed")
+                android.util.Log.e("FederVM", "Group create failed: $body")
+                onCreated?.invoke(null)
             }
         } catch (e: Exception) {
             android.util.Log.e("FederVM", "createGroup: ${e.message}")
@@ -1049,19 +1055,22 @@ fun FederApp() {
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         onBack = { viewModel.showGroupDetails = false },
                         onCreate = { name, members ->
-                            viewModel.createGroupViaOkHttp(name, members)
-                            viewModel.showGroupDetails = false
-                            viewModel.showNewGroup = false
-                            viewModel.pendingGroupMembers = emptyList()
-                            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
-                                kotlinx.coroutines.delay(2000)
-                                viewModel.pullRefresh()
-                                kotlinx.coroutines.delay(1000)
-                                val created = viewModel.chats.find { it.name == name && it.isGroup }
-                                if (created != null) {
-                                    viewModel.selectedChat = created.username
-                                } else {
-                                    viewModel.selectedTab = 0
+                            viewModel.createGroupViaOkHttp(name, members) { groupId ->
+                                viewModel.showGroupDetails = false
+                                viewModel.showNewGroup = false
+                                viewModel.pendingGroupMembers = emptyList()
+                                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+                                    repeat(20) {
+                                        kotlinx.coroutines.delay(500)
+                                        viewModel.pullRefresh()
+                                        val created = viewModel.chats.find { 
+                                            it.username == "group:$name" || (it.name == name && it.isGroup) 
+                                        }
+                                        if (created != null) {
+                                            viewModel.selectedChat = created.username
+                                            return@launch
+                                        }
+                                    }
                                 }
                             }
                         }
