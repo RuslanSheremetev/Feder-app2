@@ -62,13 +62,43 @@ fun NewGroupScreen(
             }
         }
 
-        OutlinedTextField(
-            value = groupName,
-            onValueChange = { groupName = it },
-            placeholder = { Text("Group name") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-        )
+        // Название группы - полоса ввода как в Telegram
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            if (groupName.isEmpty()) {
+                Text(
+                    "Group name",
+                    color = Color(0xFF8A919E),
+                    fontSize = 16.sp,
+                    modifier = Modifier.padding(vertical = 12.dp)
+                )
+            }
+            BasicTextField(
+                value = groupName,
+                onValueChange = { groupName = it },
+                singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(
+                    color = Color.White,
+                    fontSize = 16.sp
+                ),
+                modifier = Modifier.fillMaxWidth(),
+                decorationBox = { innerTextField ->
+                    Column {
+                        innerTextField()
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .background(Color(0xFF339DFF).copy(alpha = 0.5f))
+                        )
+                    }
+                }
+            )
+        }
 
         Text("${selected.size} of ${contacts.size} selected",
             fontSize = 13.sp,
