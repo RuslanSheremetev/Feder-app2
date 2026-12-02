@@ -61,6 +61,9 @@ fun ContactsScreen(
     onSearchChange: (String) -> Unit = {},
     onToggleSearch: () -> Unit = {}
 ) {
+    var searchMode by remember { mutableStateOf(false) }
+    var localQuery by remember { mutableStateOf("") }
+    val filteredContacts = sortedContacts.filter { localQuery.isBlank() || it.name.contains(localQuery, ignoreCase = true) }
     val sortedContacts = contacts.sortedWith(compareByDescending<ChatItem> { it.online }.thenByDescending { it.lastSeen ?: 0L })
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val rawProgress by remember {
@@ -113,7 +116,7 @@ fun ContactsScreen(
         ) {
 
             // ═══ ПОИСК (пилюля) — только при isSearchVisible ═══
-            if (isSearchVisible) {
+            if (searchMode) {
             item {
                 Box(
                     modifier = Modifier
@@ -131,8 +134,8 @@ fun ContactsScreen(
                         )
                         Spacer(Modifier.width(10.dp))
                         BasicTextField(
-                            value = searchQuery,
-                            onValueChange = onSearchChange,
+                            value = localQuery,
+                            onValueChange = { localQuery = it },
                             singleLine = true,
                             textStyle = TextStyle(color = ContactsTextMain, fontSize = 16.sp),
                             cursorBrush = SolidColor(Color(0xFF339DFF)),
@@ -153,7 +156,7 @@ fun ContactsScreen(
 
             // ═══ КОНТАКТЫ ПО БУКВАМ ═══
             // ═══ КОНТАКТЫ (отсортированы по онлайну) ═══
-            items(sortedContacts, key = { it.username }) { contact ->
+            items(filteredContacts, key = { it.username }) { contact ->
                 ContactsRow(contact, onClick = { onContactClick(contact.username) })
             }
         }
@@ -237,7 +240,7 @@ fun ContactsScreen(
                     .height(44.dp)
                     .clip(RoundedCornerShape(searchRadius))
                     .background(ContactsSurface)
-                    .clickable { onToggleSearch() },
+                    .clickable { searchMode = !searchMode; if (!searchMode) localQuery = "" },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -293,7 +296,7 @@ private fun ContactsRow(contact: ChatItem, onClick: () -> Unit = {}) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Аватар + online-dot
-        Box(modifier = Modifier.size(54.dp)) {
+        Box(modifier = Modifier.size(56.dp)) {
             val model = when {
                 contact.avatarUrl.isNullOrEmpty() -> null
                 contact.avatarUrl.startsWith("http") -> contact.avatarUrl
@@ -305,11 +308,11 @@ private fun ContactsRow(contact: ChatItem, onClick: () -> Unit = {}) {
                     model = ImageRequest.Builder(LocalContext.current).data(model).crossfade(false).build(),
                     contentDescription = contact.name,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(54.dp).clip(CircleShape)
+                    modifier = Modifier.size(56.dp).clip(CircleShape)
                 )
             } else {
                 Box(
-                    modifier = Modifier.size(54.dp).clip(CircleShape).background(ContactsCircle),
+                    modifier = Modifier.size(56.dp).clip(CircleShape).background(ContactsCircle),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
