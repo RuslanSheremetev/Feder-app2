@@ -122,6 +122,7 @@ fun NewGroupScreen(
                                 fontWeight = FontWeight.Bold, fontSize = 18.sp)
                         }
                     }
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(c.name, fontSize = 16.sp, fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurface)
