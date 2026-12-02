@@ -927,7 +927,7 @@ fun FederApp() {
     }
     
     // Если открыт чат или настройки — показываем без шапки
-    if (viewModel.selectedChat != null || viewModel.selectedProfile != null || viewModel.showSavedProfile || viewModel.showNewGroup || viewModel.showNewChannel || viewModel.showGroupInfo != null || viewModel.showAddMembers != null || viewModel.showGroupMembers != null) {
+    if (viewModel.selectedChat != null || viewModel.selectedProfile != null || viewModel.showSavedProfile || viewModel.showNewGroup || viewModel.showNewChannel || viewModel.showGroupDetails || viewModel.showGroupInfo != null || viewModel.showAddMembers != null || viewModel.showGroupMembers != null) {
         Box(Modifier.fillMaxSize().background(Background)) {
             when {
                 viewModel.showAddMembers != null -> {
