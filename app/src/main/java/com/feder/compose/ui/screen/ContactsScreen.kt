@@ -61,7 +61,7 @@ fun ContactsScreen(
     onSearchChange: (String) -> Unit = {},
     onToggleSearch: () -> Unit = {}
 ) {
-    val groupedContacts = contacts.groupBy { it.name.firstOrNull()?.uppercase() ?: "#" }
+    val sortedContacts = contacts.sortedWith(compareByDescending<ChatItem> { it.online }.thenByDescending { it.lastSeen ?: 0L })
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val rawProgress by remember {
         androidx.compose.runtime.derivedStateOf {
@@ -151,20 +151,9 @@ fun ContactsScreen(
             }
             }
 
-            // ═══ КОНТАКТЫ ПО БУКВАМ ═══
-            groupedContacts.forEach { (letter, items) ->
-                item {
-                    Text(
-                        letter,
-                        color = ContactsTextSub,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp)
-                    )
-                }
-                items(items, key = { it.username }) { contact ->
-                    ContactsRow(contact, onClick = { onContactClick(contact.username) })
-                }
+            // ═══ КОНТАКТЫ (сортировка по онлайну) ═══
+            items(sortedContacts, key = { it.username }) { contact ->
+                ContactsRow(contact, onClick = { onContactClick(contact.username) })
             }
         }
 
@@ -303,7 +292,7 @@ private fun ContactsRow(contact: ChatItem, onClick: () -> Unit = {}) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Аватар + online-dot
-        Box(modifier = Modifier.size(54.dp)) {
+        Box(modifier = Modifier.size(56.dp)) {
             val model = when {
                 contact.avatarUrl.isNullOrEmpty() -> null
                 contact.avatarUrl.startsWith("http") -> contact.avatarUrl
@@ -315,11 +304,11 @@ private fun ContactsRow(contact: ChatItem, onClick: () -> Unit = {}) {
                     model = ImageRequest.Builder(LocalContext.current).data(model).crossfade(false).build(),
                     contentDescription = contact.name,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(54.dp).clip(CircleShape)
+                    modifier = Modifier.size(56.dp).clip(CircleShape)
                 )
             } else {
                 Box(
-                    modifier = Modifier.size(54.dp).clip(CircleShape).background(ContactsCircle),
+                    modifier = Modifier.size(56.dp).clip(CircleShape).background(ContactsCircle),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
