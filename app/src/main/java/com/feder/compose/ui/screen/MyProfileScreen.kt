@@ -46,14 +46,14 @@ fun MyProfileScreen(
     phone: String = "",
     avatarUrl: String? = null,
     onEditInfo: () -> Unit = {},
-    showEditInfo: Boolean = false,
-    showSettings: Boolean = false,
     onSetPhoto: () -> Unit = {},
     onSettings: () -> Unit = {},
     onAddPost: () -> Unit = {}
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var showPhotoPicker by remember { mutableStateOf(false) }
+    var showEditInfo by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
     
     
     var photoUris by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
