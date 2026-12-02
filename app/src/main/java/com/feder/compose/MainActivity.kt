@@ -1034,16 +1034,16 @@ fun FederApp() {
                             it.username != "demo" && it.username != "123" && it.username != "saved_messages"
                         },
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
+                        onBack = { viewModel.showNewGroup = false },
+                        onContinue = { members -> viewModel.pendingGroupMembers = members; viewModel.showNewGroup = false; viewModel.showGroupDetails = true }
+                    )
+                }
                 viewModel.showGroupDetails -> {
                     GroupDetailsScreen(
                         members = viewModel.pendingGroupMembers,
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         onBack = { viewModel.showGroupDetails = false },
                         onCreate = { name, members -> viewModel.createGroupViaOkHttp(name, members) }
-                    )
-                }
-                        onBack = { viewModel.showNewGroup = false },
-                        onContinue = { members -> viewModel.pendingGroupMembers = members; viewModel.showNewGroup = false; viewModel.showGroupDetails = true }
                     )
                 }
                                 viewModel.showSavedProfile -> {
