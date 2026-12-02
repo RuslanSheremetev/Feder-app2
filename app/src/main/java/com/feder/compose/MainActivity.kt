@@ -1036,7 +1036,11 @@ fun FederApp() {
                         },
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         onBack = { viewModel.showNewGroup = false },
-                        onContinue = { members -> viewModel.pendingGroupMembers = members; viewModel.showNewGroup = false; viewModel.showGroupDetails = true }
+                        onContinue = { members ->
+                            viewModel.pendingGroupMembers = members
+                            viewModel.showNewGroup = false
+                            viewModel.showGroupDetails = true
+                        }
                     )
                 }
                 viewModel.showGroupDetails -> {
