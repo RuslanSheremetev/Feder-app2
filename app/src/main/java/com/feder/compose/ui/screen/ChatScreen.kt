@@ -1052,6 +1052,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 
     val scope = rememberCoroutineScope()
     var showContactPicker by remember { mutableStateOf(false) }
+    var showLocationPicker by remember { mutableStateOf(false) }
     // ─── FEATURE_CHAT_MUTES ───
     var isMuted by remember { mutableStateOf(false) }
     LaunchedEffect(chatUsername) {
