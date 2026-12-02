@@ -538,7 +538,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                                     .addHeader("Authorization", "Bearer $token").build()
                                 val resp = okhttp3.OkHttpClient().newCall(req).execute()
                                 val body = resp.body?.string() ?: "{}"
-                                val json = org.json.JSONObject(body)
+                                val json = org.json.JSONObject(respBody)
                                 val arr = json.optJSONArray("members") ?: org.json.JSONArray()
                                 val list = mutableListOf<String>()
                                 for (i in 0 until arr.length()) list.add(arr.getString(i))
@@ -725,18 +725,18 @@ fun createGroupViaOkHttp(name: String, members: List<String>, onCreated: ((Int?)
                 client.newCall(req).execute()
             }
             val ok = resp.isSuccessful
-            val body = resp.body?.string() ?: ""
+            val respBody = resp.body?.string() ?: ""
             resp.close()
             if (ok) {
                 showNewGroup = false
                 showGroupDetails = false
                 val groupId = try {
-                    org.json.JSONObject(body).optInt("group_id", -1).takeIf { it > 0 }
+                    org.json.JSONObject(respBody).optInt("group_id", -1).takeIf { it > 0 }
                 } catch (e: Exception) { null }
                 android.util.Log.d("FederVM", "Group created: $name, id=$groupId")
                 onCreated?.invoke(groupId)
             } else {
-                android.util.Log.e("FederVM", "Group create failed: $body")
+                android.util.Log.e("FederVM", "Group create failed: $respBody")
                 onCreated?.invoke(null)
             }
         } catch (e: Exception) {
@@ -855,7 +855,7 @@ fun FederApp() {
                     okhttp3.OkHttpClient().newCall(req).execute()
                 }
                 val body = resp.body?.string() ?: "{}"
-                val json = org.json.JSONObject(body)
+                val json = org.json.JSONObject(respBody)
                 val arr = json.optJSONArray("mutes")
                 if (arr != null) {
                     val mutedSet = mutableSetOf<String>()
