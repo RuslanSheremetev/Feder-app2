@@ -1560,8 +1560,8 @@ if (chat.isGroup) {
                                         }
                                         if (time.isNotEmpty()) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                val status = lastMsgStatuses[chat.username] ?: "sent"
-                                                if (chat.username != "saved_messages" && chat.username != currentUsername) {
+                                                val status = viewModel.lastMsgStatuses[chat.username] ?: "sent"
+                                                if (chat.username != "saved_messages" && chat.username != viewModel.currentUsername) {
                                                     Icon(
                                                         if (status == "read") Icons.Filled.DoneAll else Icons.Filled.Done,
                                                         "status",
