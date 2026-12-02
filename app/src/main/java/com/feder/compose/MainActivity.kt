@@ -1052,12 +1052,17 @@ fun FederApp() {
                             viewModel.createGroupViaOkHttp(name, members)
                             viewModel.showGroupDetails = false
                             viewModel.showNewGroup = false
+                            viewModel.pendingGroupMembers = emptyList()
                             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
-                                kotlinx.coroutines.delay(1500)
+                                kotlinx.coroutines.delay(2000)
                                 viewModel.pullRefresh()
-                                kotlinx.coroutines.delay(500)
+                                kotlinx.coroutines.delay(1000)
                                 val created = viewModel.chats.find { it.name == name && it.isGroup }
-                                if (created != null) viewModel.selectedChat = created.username
+                                if (created != null) {
+                                    viewModel.selectedChat = created.username
+                                } else {
+                                    viewModel.selectedTab = 0
+                                }
                             }
                         }
                     )
