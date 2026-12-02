@@ -216,6 +216,7 @@ class ChatViewModel : ViewModel() {
     var currentUsername by mutableStateOf("")
     var wsManager: ProWebSocket? = null
     var chats by mutableStateOf<List<ChatItem>>(emptyList())
+    var lastMsgStatuses by mutableStateOf<Map<String, String>>(emptyMap())
     // === GROUP_CACHE_V1 ===
     val groupMembersCache = androidx.compose.runtime.mutableStateMapOf<String, List<String>>()
     val groupInfoCache = androidx.compose.runtime.mutableStateMapOf<String, org.json.JSONObject>()
@@ -366,6 +367,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                         } else chat
                     }
                     chats = updatedChats.sortedByDescending { it.timestamp }
+                    lastMsgStatuses = lastMsgStatuses + (sender to "sent")
                     viewModelScope.launch {
                         repository?.let { repo ->
                             repo.saveMessage(
@@ -427,6 +429,20 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     val saved = mapped.filter { it.username == "saved_messages" }
                     val rest = mapped.filter { it.username != "saved_messages" }
                     chats = saved + rest
+                    // Загружаем статусы последних сообщений
+                    viewModelScope.launch {
+                        repository?.let { repo ->
+                            val statuses = mutableMapOf<String, String>()
+                            chats.forEach { chat ->
+                                val msgs = repo.getMessages("demo", chat.username)
+                                if (msgs.isNotEmpty()) {
+                                    val last = msgs.last()
+                                    statuses[chat.username] = if (last.isRead) "read" else "sent"
+                                }
+                            }
+                            lastMsgStatuses = statuses
+                        }
+                    }
                     logWs("ROOM_APPLIED: " + chats.joinToString(",") { it.username })
                     isLoading = false
                 }
@@ -1543,7 +1559,19 @@ if (chat.isGroup) {
                                             }
                                         }
                                         if (time.isNotEmpty()) {
-                                            Text(formatTimestamp(time), color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp)
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                val status = lastMsgStatuses[chat.username] ?: "sent"
+                                                if (chat.username != "saved_messages" && chat.username != currentUsername) {
+                                                    Icon(
+                                                        if (status == "read") Icons.Filled.DoneAll else Icons.Filled.Done,
+                                                        "status",
+                                                        tint = if (status == "read") Color(0xFF4CAF50) else OnSurfaceVariant,
+                                                        modifier = Modifier.size(12.dp)
+                                                    )
+                                                    Spacer(Modifier.width(2.dp))
+                                                }
+                                                Text(formatTimestamp(time), color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp)
+                                            }
                                         }
                                     }
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
