@@ -3555,7 +3555,40 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
         if (!showForward) {
             if (isRecording) {
                 // ═══ ПАНЕЛЬ ЗАПИСИ ═══
-                Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = 8.dp)) {
+                Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = 8.dp).pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val ev = awaitPointerEvent()
+            val ch = ev.changes.firstOrNull() ?: continue
+            if (!ch.pressed && isRecordingState.value && !recordLocked) {
+                if (recordOffsetX < -100f) {
+                    audioRecorder.cancel()
+                } else {
+                    val result = audioRecorder.stop()
+                    if (result != null) {
+                        val (file, _) = result
+                        val localId = System.currentTimeMillis()
+                        val now = localId / 1000
+                        val nowStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+                        messages = messages + MsgItem(myUsername, chatUsername, "", nowStr, "pending", now, id = localId, imageUrls = listOf("LOCAL:" + file.absolutePath))
+                        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                            val url = try { com.feder.compose.AudioUploader.uploadAudio(file.inputStream(), file.name, token, chatUsername) } catch (e: Exception) { null }
+                            if (url != null) {
+                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = "image", isRead = false))
+                            }
+                            withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                if (url != null) messages = messages.map { if (it.id == localId) it.copy(status = "sent", imageUrls = listOf(url)) else it }
+                                file.delete()
+                            }
+                        }
+                    }
+                }
+                isRecording = false
+                recordOffsetX = 0f
+            }
+        }
+    }
+}) {
                     Surface(shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                         Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             // Красная точка (пульсирует)
