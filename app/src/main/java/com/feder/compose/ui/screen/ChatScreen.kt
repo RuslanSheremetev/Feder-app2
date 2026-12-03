@@ -612,7 +612,7 @@ Box(Modifier.then(when { isAudioMsg -> Modifier.wrapContentWidth(); msg.imageUrl
                     ".jpg", ".jpeg", ".png", ".webp", ".gif",
                     ".mp4", ".mkv", ".webm",
                     ".mp3", ".m4a", ".ogg", ".wav"
-                ).any { cleanUrl.endsWith(it) }
+                ).any { cleanUrl.endsWith(it) } || !listOf("jpg","jpeg","png","webp","gif","mp4","webm","mkv","m4a","mp3","ogg","wav").contains(cleanUrl.substringAfterLast(".").lowercase())
                 
                 if (isDocument) {
                     var showFileMenu by remember { mutableStateOf(false) }
