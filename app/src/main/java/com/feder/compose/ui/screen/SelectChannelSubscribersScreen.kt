@@ -38,7 +38,7 @@ fun SelectChannelSubscribersScreen(
         (it.name.contains(search, true) || it.username.contains(search, true)) 
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF0E1621))) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF1C1C1E))) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 40.dp, bottom = 8.dp, start = 8.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically

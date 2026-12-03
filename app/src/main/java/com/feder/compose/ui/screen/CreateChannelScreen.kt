@@ -33,7 +33,7 @@ fun CreateChannelScreen(onBack: () -> Unit, onNext: (name: String, isPrivate: Bo
     val link = remember { "https://max.ru/join/" + (100000..999999).random() }
     val ctx = LocalContext.current
     val bg = MaterialTheme.colorScheme.background
-    val card = Color(0xFF16202E)
+    val card = Color(0xFF2A2A2A)
     val sub = Color(0xFF8A949E)
     val blue = Color(0xFF339DFF)
     Column(Modifier.fillMaxSize().background(bg)) {
@@ -75,7 +75,7 @@ fun CreateChannelScreen(onBack: () -> Unit, onNext: (name: String, isPrivate: Bo
                     Text("Private", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Text("Channel is accessible only via link", fontSize = 13.sp, color = sub)
                 }
-                Icon(Icons.Filled.CheckCircle, "Private", tint = if (isPrivate) blue else Color(0xFF3A4149), modifier = Modifier.size(22.dp))
+                Icon(Icons.Filled.CheckCircle, "Private", tint = if (isPrivate) blue else Color(0xFF353534), modifier = Modifier.size(22.dp))
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -85,7 +85,7 @@ fun CreateChannelScreen(onBack: () -> Unit, onNext: (name: String, isPrivate: Bo
                     Text("Public", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Text("Channel can be found in search", fontSize = 13.sp, color = sub)
                 }
-                Icon(Icons.Filled.CheckCircle, "Public", tint = if (!isPrivate) blue else Color(0xFF3A4149), modifier = Modifier.size(22.dp))
+                Icon(Icons.Filled.CheckCircle, "Public", tint = if (!isPrivate) blue else Color(0xFF353534), modifier = Modifier.size(22.dp))
             }
         }
         Spacer(Modifier.height(20.dp))
@@ -107,7 +107,7 @@ fun CreateChannelScreen(onBack: () -> Unit, onNext: (name: String, isPrivate: Bo
                     Text("Join Requests", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Text("Subscriptions require approval", fontSize = 13.sp, color = sub)
                 }
-                Switch(checked = joinReq, onCheckedChange = { joinReq = it }, colors = SwitchDefaults.colors(checkedTrackColor = blue, checkedThumbColor = Color.White, uncheckedTrackColor = Color(0xFF2A3138), uncheckedThumbColor = sub, uncheckedBorderColor = Color.Transparent))
+                Switch(checked = joinReq, onCheckedChange = { joinReq = it }, colors = SwitchDefaults.colors(checkedTrackColor = blue, checkedThumbColor = Color.White, uncheckedTrackColor = Color(0xFF333333), uncheckedThumbColor = sub, uncheckedBorderColor = Color.Transparent))
             }
         }
     }
