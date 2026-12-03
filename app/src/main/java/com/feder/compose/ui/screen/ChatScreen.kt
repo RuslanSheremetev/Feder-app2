@@ -2074,10 +2074,11 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 
 
     Box(modifier = Modifier.fillMaxSize().imePadding().pointerInput(Unit) {
-        voicePreviewFile?.let { f ->
+        val pf = voicePreviewFile
+        if (pf != null) {
             androidx.compose.ui.window.Dialog(onDismissRequest = { voicePreviewFile = null }) {
                 Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), color = SurfaceContainerHigh) {
-                    VoicePreviewSheet(file = f, onDismiss = { voicePreviewFile = null }, onSend = { trimmed ->
+                    VoicePreviewSheet(file = pf, onDismiss = { voicePreviewFile = null }, onSend = { trimmed ->
 voicePreviewFile = null
             val localId = System.currentTimeMillis()
             val now = localId / 1000
