@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun GroupAvatar(
     size: Dp = 56.dp,
-    baseColor: Color = Color(0xFF339DFF)
+    baseColor: Color = Color(0xFF8A919E)
 ) {
     Box(
         modifier = Modifier

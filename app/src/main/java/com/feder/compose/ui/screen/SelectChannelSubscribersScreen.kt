@@ -38,7 +38,7 @@ fun SelectChannelSubscribersScreen(
         (it.name.contains(search, true) || it.username.contains(search, true)) 
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF0E1621))) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF1C1C1E))) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 40.dp, bottom = 8.dp, start = 8.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -89,7 +89,7 @@ fun SelectChannelSubscribersScreen(
                     Icon(
                         if (isChecked) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
                         null,
-                        tint = if (isChecked) Color(0xFF339DFF) else Color.Gray
+                        tint = if (isChecked) Color(0xFF8A919E) else Color.Gray
                     )
                 }
             }
@@ -99,7 +99,7 @@ fun SelectChannelSubscribersScreen(
             onClick = { onFinish(selected.toList()) },
             modifier = Modifier.fillMaxWidth().padding(16.dp).height(50.dp),
             shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF339DFF))
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF8A919E))
         ) {
             Text("Пропустить" + if (selected.isNotEmpty()) " (${selected.size})" else "", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }

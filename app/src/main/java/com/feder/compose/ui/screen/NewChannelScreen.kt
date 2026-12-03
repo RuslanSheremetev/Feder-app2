@@ -54,7 +54,7 @@ fun NewChannelScreen(
             IconButton(onClick = { if (canContinue) onContinue(contacts.filter { it.username in selected }) },
                 enabled = canContinue) {
                 Icon(Icons.Filled.Check, "Continue",
-                    tint = if (canContinue) Color(0xFF339DFF) else Color(0xFF8A919E))
+                    tint = if (canContinue) Color(0xFF8A919E) else Color(0xFF8A919E))
             }
         }
 
@@ -75,7 +75,7 @@ fun NewChannelScreen(
                     onValueChange = { searchQuery = it },
                     singleLine = true,
                     textStyle = androidx.compose.ui.text.TextStyle(color = Color(0xFFE5E2E1), fontSize = 14.sp),
-                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF339DFF)),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF8A919E)),
                     modifier = Modifier.weight(1f),
                     decorationBox = { innerTextField ->
                         Box {
@@ -149,7 +149,7 @@ fun NewChannelScreen(
                         }
                         if (isChecked) {
                             Box(
-                                modifier = Modifier.size(18.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Color(0xFF339DFF)),
+                                modifier = Modifier.size(18.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Color(0xFF8A919E)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(Icons.Filled.Check, "selected", tint = Color.White, modifier = Modifier.size(12.dp))

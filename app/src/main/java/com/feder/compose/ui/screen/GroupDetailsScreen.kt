@@ -54,7 +54,7 @@ fun GroupDetailsScreen(
                     enabled = canCreate
                 ) {
                     Icon(Icons.Filled.Check, "create",
-                        tint = if (canCreate) Color(0xFF339DFF) else MaterialTheme.colorScheme.outline,
+                        tint = if (canCreate) Color(0xFF8A919E) else MaterialTheme.colorScheme.outline,
                         modifier = Modifier.size(24.dp))
                 }
             }
@@ -63,13 +63,13 @@ fun GroupDetailsScreen(
             Box(
                 modifier = Modifier.fillMaxWidth().padding(16.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF1C2333))
+                    .background(Color(0xFF2A2A2A))
                     .padding(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Аватарка-заглушка
                     Box(
-                        modifier = Modifier.size(64.dp).clip(CircleShape).background(Color(0xFF339DFF)),
+                        modifier = Modifier.size(64.dp).clip(CircleShape).background(Color(0xFF8A919E)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(Icons.Filled.PhotoCamera, "avatar", tint = Color.White, modifier = Modifier.size(32.dp))
@@ -90,7 +90,7 @@ fun GroupDetailsScreen(
                                 Column {
                                     innerTextField()
                                     Spacer(modifier = Modifier.height(8.dp))
-                                    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF339DFF).copy(alpha = 0.5f)))
+                                    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF8A919E).copy(alpha = 0.5f)))
                                 }
                             }
                         )
@@ -102,14 +102,14 @@ fun GroupDetailsScreen(
             Box(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF1C2333))
+                    .background(Color(0xFF2A2A2A))
                     .padding(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(imageVector = Icons.Filled.Check, "auto-delete", tint = Color(0xFF8A919E), modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(16.dp))
                     Text("Auto-Delete Messages", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                    Text("Off", color = Color(0xFF339DFF), fontSize = 16.sp)
+                    Text("Off", color = Color(0xFF8A919E), fontSize = 16.sp)
                 }
             }
             Text("Automatically delete messages in this group for everyone after a period of time.",
@@ -117,7 +117,7 @@ fun GroupDetailsScreen(
 
             // Список участников
             Text("${members.size} member${if (members.size != 1) "s" else ""}",
-                color = Color(0xFF339DFF), fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                color = Color(0xFF8A919E), fontSize = 14.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp))
 
             LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
