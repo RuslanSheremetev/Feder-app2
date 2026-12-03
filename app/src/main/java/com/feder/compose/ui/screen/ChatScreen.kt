@@ -1086,6 +1086,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var recordAmplitude by remember { mutableStateOf(0f) }
     var recordOffsetX by remember { mutableStateOf(0f) }
     var recordReleasedBeforeStart by remember { mutableStateOf(false) }
+    var voicePreviewFile by remember { mutableStateOf<java.io.File?>(null) }
     val recordPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -2073,6 +2074,29 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 
 
     Box(modifier = Modifier.fillMaxSize().imePadding().pointerInput(Unit) {
+        voicePreviewFile?.let { f ->
+            androidx.compose.ui.window.Dialog(onDismissRequest = { voicePreviewFile = null }) {
+                Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), color = SurfaceContainerHigh) {
+                    VoicePreviewSheet(file = f, onDismiss = { voicePreviewFile = null }, onSend = { trimmed ->
+voicePreviewFile = null
+            val localId = System.currentTimeMillis()
+            val now = localId / 1000
+            val nowStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+            messages = messages + MsgItem(myUsername, chatUsername, "", nowStr, "pending", now, id = localId, imageUrls = listOf("LOCAL:" + trimmed.absolutePath))
+            scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                val url = try { com.feder.compose.AudioUploader.uploadAudio(trimmed.inputStream(), trimmed.name, token, chatUsername) } catch (e: Exception) { null }
+                if (url != null) {
+                    repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = "image", isRead = false))
+                }
+                withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    if (url != null) messages = messages.map { if (it.id == localId) it.copy(status = "sent", imageUrls = listOf(url)) else it }
+                    trimmed.delete()
+                }
+            }
+                    })
+                }
+            }
+        }
     awaitPointerEventScope {
         while (true) {
             val ev = awaitPointerEvent()
@@ -2088,16 +2112,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         val now = localId / 1000
                         val nowStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
                         messages = messages + MsgItem(myUsername, chatUsername, "", nowStr, "pending", now, id = localId, imageUrls = listOf("LOCAL:" + file.absolutePath))
-                        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                            val url = try { com.feder.compose.AudioUploader.uploadAudio(file.inputStream(), file.name, token, chatUsername) } catch (e: Exception) { null }
-                            if (url != null) {
-                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = "image", isRead = false))
-                            }
-                            withContext(kotlinx.coroutines.Dispatchers.Main) {
-                                if (url != null) messages = messages.map { if (it.id == localId) it.copy(status = "sent", imageUrls = listOf(url)) else it }
-                                file.delete()
-                            }
-                        }
+                        voicePreviewFile = file
                     }
                 }
                 isRecording = false

@@ -42,11 +42,11 @@ fun AudioBubble(
     var positionMs by remember { mutableStateOf(0) }
     var durationMs by remember { mutableStateOf(0) }
 
-    val fullUrl = if (audioUrl.startsWith("http")) {
-        // Если ссылка идет на 8012 (фото), меняем на 8012 (аудио)
-        audioUrl.replace(":8012/", ":8012/") + "?token=$token"
+    val cleanUrl = audioUrl.trim().trim('"')
+    val fullUrl = if (cleanUrl.startsWith("http")) {
+        cleanUrl.replace(":8014/", ":8012/") + "?token=$token"
     } else {
-        "http://2.26.71.102:8012/$audioUrl?token=$token"
+        "http://2.26.71.102:8012/" + cleanUrl.trimStart('/') + "?token=$token"
     }
 
     LaunchedEffect(isPlaying) {
