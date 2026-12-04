@@ -1325,10 +1325,10 @@ fun FederApp() {
                     IconButton(onClick = {
                         viewModel.isSearchVisible = false
                         viewModel.searchQuery = ""
-                    }) {
+                    }, modifier = Modifier.padding(0.dp)) {
                         Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(8.dp))
                     androidx.compose.foundation.layout.Box(
                         modifier = Modifier
                             .weight(1f)
@@ -1352,6 +1352,13 @@ fun FederApp() {
                                 }
                             }
                         )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    IconButton(onClick = {
+                        viewModel.isSearchVisible = false
+                        viewModel.searchQuery = ""
+                    }) {
+                        Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
                 } else {
                     Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally))
