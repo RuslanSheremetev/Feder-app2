@@ -3742,21 +3742,21 @@ voicePreviewFile = null
                     }
                     Box(
                         modifier = Modifier
-                            .size(if (isRecording) (48 * audioPulseScale).dp else 40.dp)
+                            .size(if (isRecording) (72 * audioPulseScale).dp else 40.dp)
                             .drawBehind {
                                 if (isRecording) {
                                     drawCircle(
-                                        color = Color.Red.copy(alpha = audioGlowAlpha * 0.55f),
-                                        radius = size.minDimension / 2 * 1.55f
+                                        color = Primary.copy(alpha = audioGlowAlpha * 0.45f),
+                                        radius = size.minDimension / 2 * 1.35f
                                     )
                                     drawCircle(
-                                        color = Color.Red.copy(alpha = audioGlowAlpha * 0.25f),
-                                        radius = size.minDimension / 2 * 2.1f
+                                        color = Primary.copy(alpha = audioGlowAlpha * 0.22f),
+                                        radius = size.minDimension / 2 * 1.7f
                                     )
                                 }
                             }
                             .clip(CircleShape)
-                            .background(if (isRecording) Color.Red else PrimaryContainer)
+                            .background(if (isRecording) Primary else PrimaryContainer)
                             .pointerInput(Unit) {
                                 awaitEachGesture {
                                     awaitFirstDown(requireUnconsumed = false)
@@ -3858,7 +3858,7 @@ voicePreviewFile = null
                     ) {
                         Icon(
                             when {
-                                isRecording -> Icons.Filled.Stop
+                                isRecording -> Icons.Filled.Mic
                                 inputText.isNotEmpty() || selectedPhotos.isNotEmpty() -> Icons.Filled.Send
                                 else -> Icons.Filled.Mic
                             },
