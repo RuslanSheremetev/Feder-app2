@@ -31,8 +31,8 @@ import coil.request.ImageRequest
 import com.feder.compose.ChatItem
 
 // ─── Цвета в стиле Telegram-дизайна ───
-private val ContactsBg       = Color(0xFF0D0D0D)
-private val ContactsSurface  = Color(0xFF1A1A1A)
+private val ContactsBg       = Color(0xFF131313)
+private val ContactsSurface  = Color(0xFF131313)
 private val ContactsTextMain = Color(0xFFE6EDF3)
 private val ContactsTextSub  = Color(0xFF6B7280)
 private val ContactsOnline   = Color(0xFF41B35D)
@@ -86,19 +86,7 @@ fun ContactsScreen(
     // Статус-бар: плавно меняется от #131313 к #1A1A1A (в тон хедера)
     val context = LocalContext.current
     SideEffect {
-        try {
-            val window = (context as? android.app.Activity)?.window
-            if (window != null) {
-                val from = 0xFF0D0D0D.toInt()  // фон Contacts
-                val to   = 0xFF1A1A1A.toInt()
-                val fromR = (from shr 16) and 0xFF; val fromG = (from shr 8) and 0xFF; val fromB = from and 0xFF
-                val toR   = (to   shr 16) and 0xFF; val toG   = (to   shr 8) and 0xFF; val toB   = to   and 0xFF
-                val r = (fromR + (toR - fromR) * progress).toInt()
-                val g = (fromG + (toG - fromG) * progress).toInt()
-                val b = (fromB + (toB - fromB) * progress).toInt()
-                window.statusBarColor = android.graphics.Color.rgb(r, g, b)
-            }
-        } catch (_: Exception) {}
+        
     }
 
     DisposableEffect(Unit) {
