@@ -1321,12 +1321,38 @@ fun FederApp() {
                 }
                 }
                 Spacer(Modifier.width(12.dp))
-                Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally))
-                IconButton(onClick = {
-                    viewModel.isSearchVisible = !viewModel.isSearchVisible
-                    if (!viewModel.isSearchVisible) viewModel.searchQuery = ""
-                }) {
-                    Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                if (viewModel.selectedTab == 1 && viewModel.isSearchVisible) {
+                    IconButton(onClick = {
+                        viewModel.isSearchVisible = false
+                        viewModel.searchQuery = ""
+                    }) {
+                        Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(24.dp))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    androidx.compose.foundation.text.BasicTextField(
+                        value = viewModel.searchQuery,
+                        onValueChange = { viewModel.searchQuery = it },
+                        singleLine = true,
+                        textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 16.sp),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF339DFF)),
+                        modifier = Modifier.weight(1f),
+                        decorationBox = { innerTextField ->
+                            androidx.compose.foundation.layout.Box {
+                                if (viewModel.searchQuery.isEmpty()) {
+                                    androidx.compose.material3.Text("Search contacts...", color = Color(0xFF6B7280), fontSize = 16.sp)
+                                }
+                                innerTextField()
+                            }
+                        }
+                    )
+                } else {
+                    Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally))
+                    IconButton(onClick = {
+                        viewModel.isSearchVisible = !viewModel.isSearchVisible
+                        if (!viewModel.isSearchVisible) viewModel.searchQuery = ""
+                    }) {
+                        Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                    }
                 }
                 Box(Modifier.align(Alignment.CenterVertically)) {
                     var showMoreMenu by remember { mutableStateOf(false) }
