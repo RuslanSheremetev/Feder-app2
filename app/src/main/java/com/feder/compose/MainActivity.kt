@@ -1328,29 +1328,30 @@ fun FederApp() {
                     }) {
                         Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
-                    Spacer(Modifier.width(8.dp))
-                    androidx.compose.foundation.text.BasicTextField(
-                        value = viewModel.searchQuery,
-                        onValueChange = { viewModel.searchQuery = it },
-                        singleLine = true,
-                        textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 16.sp),
-                        cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF339DFF)),
-                        modifier = Modifier.weight(1f),
-                        decorationBox = { innerTextField ->
-                            androidx.compose.foundation.layout.Box {
-                                if (viewModel.searchQuery.isEmpty()) {
-                                    androidx.compose.material3.Text("Search contacts...", color = Color(0xFF6B7280), fontSize = 16.sp)
+                    Spacer(Modifier.width(12.dp))
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+                            .background(SurfaceContainerHigh)
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        androidx.compose.foundation.text.BasicTextField(
+                            value = viewModel.searchQuery,
+                            onValueChange = { viewModel.searchQuery = it },
+                            singleLine = true,
+                            textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 16.sp),
+                            cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF339DFF)),
+                            modifier = Modifier.fillMaxWidth(),
+                            decorationBox = { innerTextField ->
+                                androidx.compose.foundation.layout.Box {
+                                    if (viewModel.searchQuery.isEmpty()) {
+                                        androidx.compose.material3.Text("Search contacts...", color = Color(0xFF6B7280), fontSize = 16.sp)
+                                    }
+                                    innerTextField()
                                 }
-                                innerTextField()
                             }
-                        }
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    IconButton(onClick = {
-                        viewModel.isSearchVisible = false
-                        viewModel.searchQuery = ""
-                    }) {
-                        Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                        )
                     }
                 } else {
                     Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(if (viewModel.selectedTab == 1) Alignment.CenterHorizontally else Alignment.Start))
