@@ -101,6 +101,15 @@ fun ContactsScreen(
         } catch (_: Exception) {}
     }
 
+    DisposableEffect(Unit) {
+        onDispose {
+            try {
+                val window = (context as? android.app.Activity)?.window
+                window?.statusBarColor = android.graphics.Color.parseColor("#131313")
+            } catch (_: Exception) {}
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
