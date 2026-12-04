@@ -3591,7 +3591,7 @@ voicePreviewFile = null
             scope.launch(kotlinx.coroutines.Dispatchers.IO) {
                 val url = try { com.feder.compose.AudioUploader.uploadAudio(trimmed.inputStream(), trimmed.name, token, chatUsername) } catch (e: Exception) { null }
                 if (url != null) {
-                    repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = "image", isRead = false))
+                    repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = "audio", isRead = false))
                 }
                 withContext(kotlinx.coroutines.Dispatchers.Main) {
                     if (url != null) messages = messages.map { if (it.id == localId) it.copy(status = "sent", imageUrls = listOf(url)) else it }
