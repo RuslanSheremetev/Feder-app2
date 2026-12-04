@@ -118,8 +118,8 @@ fun ContactsScreen(
             contentPadding = PaddingValues(top = 72.dp, bottom = 100.dp)
         ) {
 
-            // ═══ ПОИСК (пилюля) — только при isSearchVisible ═══
-            if (isSearchVisible) {
+            // ═══ ПОИСК убран (поле теперь в шапке) ═══
+            if (false) {
             item {
                 Box(
                     modifier = Modifier

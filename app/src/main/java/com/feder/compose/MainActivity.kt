@@ -1345,8 +1345,15 @@ fun FederApp() {
                             }
                         }
                     )
+                    Spacer(Modifier.width(8.dp))
+                    IconButton(onClick = {
+                        viewModel.isSearchVisible = false
+                        viewModel.searchQuery = ""
+                    }) {
+                        Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                    }
                 } else {
-                    Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally))
+                    Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(if (viewModel.selectedTab == 1) Alignment.CenterHorizontally else Alignment.Start))
                     IconButton(onClick = {
                         viewModel.isSearchVisible = !viewModel.isSearchVisible
                         if (!viewModel.isSearchVisible) viewModel.searchQuery = ""
