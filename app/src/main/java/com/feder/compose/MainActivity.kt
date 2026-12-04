@@ -1255,7 +1255,7 @@ fun FederApp() {
                 viewModel.showSavedProfile
             if (!hideTopBar) {
             Box(
-                modifier = Modifier.fillMaxWidth().statusBarsPadding().background(Surface).padding(horizontal = 16.dp, vertical = 6.dp)
+                modifier = Modifier.fillMaxWidth().statusBarsPadding().background(Surface).padding(horizontal = if (viewModel.selectedTab == 1 && viewModel.isSearchVisible) 4.dp else 16.dp, vertical = 6.dp)
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (viewModel.selectedTab == 0) {
@@ -1320,7 +1320,7 @@ fun FederApp() {
                     }
                 }
                 }
-                Spacer(Modifier.width(12.dp))
+                if (!(viewModel.selectedTab == 1 && viewModel.isSearchVisible)) Spacer(Modifier.width(12.dp))
                 if (viewModel.selectedTab == 1 && viewModel.isSearchVisible) {
                     IconButton(onClick = {
                         viewModel.isSearchVisible = false
