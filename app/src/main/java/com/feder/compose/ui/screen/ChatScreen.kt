@@ -3638,10 +3638,10 @@ voicePreviewFile = null
             if (showAttachSheet && selectedPhotos.isEmpty()) {
                 Surface(modifier = Modifier.fillMaxWidth(), color = SurfaceContainerHigh, shape = RoundedCornerShape(24.dp), shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                     Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                        AttachNavItem(Icons.Filled.Image, "Галерея", !showContactPicker && !showFilePicker) { showContactPicker = false; showFilePicker = false }
-                        AttachNavItem(Icons.Filled.Description, "Файл", showFilePicker) { showContactPicker = false; showFilePicker = true }
-                        AttachNavItem(Icons.Filled.LocationOn, "Локация", false) { }
-                        AttachNavItem(Icons.Filled.Person, "Контакт", showContactPicker) { showFilePicker = false; showContactPicker = true }
+                        AttachNavItem(Icons.Filled.Image, "Gallery", !showContactPicker && !showFilePicker) { showContactPicker = false; showFilePicker = false }
+                        AttachNavItem(Icons.Filled.Description, "File", showFilePicker) { showContactPicker = false; showFilePicker = true }
+                        AttachNavItem(Icons.Filled.LocationOn, "Location", false) { }
+                        AttachNavItem(Icons.Filled.Person, "Contact", showContactPicker) { showFilePicker = false; showContactPicker = true }
                     }
                 }
             }
