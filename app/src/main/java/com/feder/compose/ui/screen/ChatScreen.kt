@@ -1087,12 +1087,14 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var recordOffsetX by remember { mutableStateOf(0f) }
     var recordReleasedBeforeStart by remember { mutableStateOf(false) }
     var voicePreviewFile by remember { mutableStateOf<java.io.File?>(null) }
+    val recHaptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val recordPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
     ) { granted ->
         android.util.Log.d("ChatScreen", "PERMISSION callback granted=$granted")
         if (granted) {
             val f = audioRecorder.start()
+                recHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
             android.util.Log.d("ChatScreen", "AUDIO start file=${f?.absolutePath}")
             if (f != null) {
                 if (recordReleasedBeforeStart) {
@@ -2083,6 +2085,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     audioRecorder.cancel()
                 } else {
                     val result = audioRecorder.stop()
+                                                    recHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                     if (result != null) {
                         val (file, _) = result
                         val localId = System.currentTimeMillis()
@@ -3787,6 +3790,7 @@ voicePreviewFile = null
                                                     android.util.Log.d("ChatScreen", "CANCEL")
                                                 } else {
                                                     val result = audioRecorder.stop()
+                                                    recHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                                                     android.util.Log.d("ChatScreen", "AUDIO stop result=${result?.first?.absolutePath} dur=${result?.second}")
                                                     if (result != null) {
                                                         val (file, _) = result
