@@ -1354,7 +1354,7 @@ fun FederApp() {
                         )
                     }
                 } else {
-                    Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(if (viewModel.selectedTab == 1) Alignment.CenterHorizontally else Alignment.Start))
+                    Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally))
                     IconButton(onClick = {
                         viewModel.isSearchVisible = !viewModel.isSearchVisible
                         if (!viewModel.isSearchVisible) viewModel.searchQuery = ""
