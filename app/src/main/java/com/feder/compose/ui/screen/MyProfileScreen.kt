@@ -20,6 +20,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -50,7 +52,8 @@ fun MyProfileScreen(
     onEditInfo: () -> Unit = {},
     onSetPhoto: (java.io.InputStream) -> Unit = {},
     onSettings: () -> Unit = {},
-    onAddPost: () -> Unit = {}
+    onAddPost: () -> Unit = {},
+    onBack: () -> Unit = {}
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val avatarContext = androidx.compose.ui.platform.LocalContext.current
@@ -100,7 +103,13 @@ fun MyProfileScreen(
     }
 
     androidx.compose.foundation.layout.Box(
-        Modifier.fillMaxSize().background(Bg)
+        Modifier.fillMaxSize().background(Bg).pointerInput(Unit) {
+            detectDragGestures { change, dragAmount ->
+                if (change.position.x < 30.dp.toPx() && dragAmount.x > 100.dp.toPx()) {
+                    onBack()
+                }
+            }
+        }
     ) {
         // ─── Скроллируемая часть ───
         Column(

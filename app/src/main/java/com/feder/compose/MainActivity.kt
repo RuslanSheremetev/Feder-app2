@@ -1432,7 +1432,8 @@ fun FederApp() {
                             onSetPhoto = { input -> viewModel.uploadAvatar(input) },
                             onEditInfo = { },
                             onSettings = { viewModel.selectedTab = 3 },
-                            onAddPost = { }
+                            onAddPost = { },
+                            onBack = { viewModel.selectedTab = 0 }
                         )
                     } else if (targetTab == 3) {
                         SettingsScreen(onBack = { viewModel.selectedTab = 0 }, avatarUrl = viewModel.chats.find { it.username == "demo" }?.avatarUrl, username = "Demo")
