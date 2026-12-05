@@ -1,6 +1,7 @@
 package com.feder.compose.ui.screen
 
 import coil.compose.AsyncImage
+import com.feder.compose.ui.components.MediaPickSheet
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,7 +40,9 @@ fun CreateChannelScreen(onBack: () -> Unit, onNext: (name: String, isPrivate: Bo
     var avatarUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var showAvatarSheet by remember { mutableStateOf(false) }
     val pickAvatar = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) avatarUri = uri }
-    if (showAvatarSheet) {
+        if (showAvatarSheet) {
+        MediaPickSheet(onDismiss = { showAvatarSheet = false }, onPick = { uri -> avatarUri = uri; showAvatarSheet = false })
+    } (showAvatarSheet) {
         ModalBottomSheet(onDismissRequest = { showAvatarSheet = false }, containerColor = Color(0xFF1C1B1B)) {
             Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { pickAvatar.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)); showAvatarSheet = false }.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
