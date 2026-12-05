@@ -15,6 +15,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.zIndex
@@ -111,6 +113,13 @@ fun ContactsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(ContactsBg)
+            .pointerInput(Unit) {
+                detectDragGestures { change, dragAmount ->
+                    if (change.position.x < 30.dp.toPx() && dragAmount.x > 100.dp.toPx()) {
+                        onBack()
+                    }
+                }
+            }
     ) {
         LazyColumn(
             state = listState,
