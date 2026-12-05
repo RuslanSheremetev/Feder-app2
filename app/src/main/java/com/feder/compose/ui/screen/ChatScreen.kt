@@ -3396,14 +3396,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }, contentAlignment = Alignment.Center) {
                         Box(Modifier.width(38.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF555555)))
                     }
-                    // Header
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { showChannelForwardSheet = false; forwardTargets = emptySet(); channelForwardExpanded = false }) {
-                            Icon(Icons.Filled.ArrowBack, null, tint = Color.White, modifier = Modifier.size(24.dp))
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        Text("Forward message", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    }
+
                     // Search
                     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF2A2A2A)).padding(horizontal = 12.dp, vertical = 10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
