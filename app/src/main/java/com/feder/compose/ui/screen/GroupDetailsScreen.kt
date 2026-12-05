@@ -1,5 +1,8 @@
 package com.feder.compose.ui.screen
 
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -39,6 +42,28 @@ fun GroupDetailsScreen(
     val canCreate = groupName.isNotBlank()
 
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        var avatarUri by remember { mutableStateOf<android.net.Uri?>(null) }
+        var showAvatarSheet by remember { mutableStateOf(false) }
+        val pickAvatar = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) avatarUri = uri }
+        if (showAvatarSheet) {
+            ModalBottomSheet(onDismissRequest = { showAvatarSheet = false }, containerColor = Color(0xFF1C1B1B)) {
+                Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+                    Row(Modifier.fillMaxWidth().clickable { pickAvatar.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)); showAvatarSheet = false }.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.PhotoLibrary, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.width(16.dp))
+                        Text("Choose from gallery", color = Color.White, fontSize = 16.sp)
+                    }
+                    if (avatarUri != null) {
+                        Row(Modifier.fillMaxWidth().clickable { avatarUri = null; showAvatarSheet = false }.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.Delete, null, tint = Color(0xFFE57373), modifier = Modifier.size(24.dp))
+                            Spacer(Modifier.width(16.dp))
+                            Text("Remove photo", color = Color(0xFFE57373), fontSize = 16.sp)
+                        }
+                    }
+                }
+            }
+        }
+
         Column(modifier = Modifier.fillMaxSize()) {
             // Шапка
             Row(
@@ -70,10 +95,14 @@ fun GroupDetailsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Аватарка-заглушка
                     Box(
-                        modifier = Modifier.size(64.dp).clip(CircleShape).background(Color(0xFF339DFF)),
+                        modifier = Modifier.size(64.dp).clip(CircleShape).background(Color(0xFF339DFF)).clickable { showAvatarSheet = true },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Filled.PhotoCamera, "avatar", tint = Color.White, modifier = Modifier.size(32.dp))
+                        if (avatarUri != null) {
+                            AsyncImage(model = avatarUri, contentDescription = "avatar", modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                        } else {
+                            Icon(Icons.Filled.PhotoCamera, "avatar", tint = Color.White, modifier = Modifier.size(32.dp))
+                        }
                     }
                     Spacer(Modifier.width(16.dp))
                     // Поле имени
