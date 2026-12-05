@@ -2534,42 +2534,42 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
         // Forward screen
         if (showForward && selectedMessages.isNotEmpty()) {
             val haptic = LocalHapticFeedback.current
+            var forwardSearchMode by remember { mutableStateOf(false) }
+            BackHandler { if (forwardSearchMode) { forwardSearchMode = false; forwardSearch = "" } else { showForward = false; forwardMultiSelect = false; forwardSelected = emptySet() } }
             Column(
                 modifier = Modifier.fillMaxSize().background(Background)
             ) {
                 // Header
                 Row(Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { 
-                        showForward = false
-                        forwardMultiSelect = false
-                        forwardSelected = emptySet()
-                    }) {
-                        Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(24.dp))
-                    }
-                    Text("Forward message", color = OnSurface, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { /* поиск всегда виден ниже */ }) {
-                        Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                    if (forwardSearchMode) {
+                        IconButton(onClick = { forwardSearchMode = false; forwardSearch = "" }) {
+                            Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(24.dp))
+                        }
+                        Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(50.dp)).background(SurfaceContainerHigh).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
+                            BasicTextField(
+                                value = forwardSearch,
+                                onValueChange = { forwardSearch = it },
+                                singleLine = true,
+                                textStyle = TextStyle(color = OnSurface, fontSize = 16.sp),
+                                cursorBrush = SolidColor(Primary),
+                                modifier = Modifier.fillMaxWidth(),
+                                decorationBox = { innerTextField ->
+                                    if (forwardSearch.isEmpty()) Text("Search chats...", color = Outline, fontSize = 16.sp)
+                                    innerTextField()
+                                }
+                            )
+                        }
+                        IconButton(onClick = { /* лупа остаётся */ }) {
+                            Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                        }
+                    } else {
+                        Text("Forward message", color = OnSurface, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { forwardSearchMode = true }) {
+                            Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                        }
                     }
                 }
                 
-                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(50.dp)).background(SurfaceContainerHigh).padding(horizontal = 16.dp, vertical = 10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Search, null, tint = Outline, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        BasicTextField(
-                            value = forwardSearch,
-                            onValueChange = { forwardSearch = it },
-                            singleLine = true,
-                            textStyle = TextStyle(color = OnSurface, fontSize = 16.sp),
-                            cursorBrush = SolidColor(Primary),
-                            modifier = Modifier.weight(1f),
-                            decorationBox = { innerTextField ->
-                                if (forwardSearch.isEmpty()) Text("Search chats...", color = Outline, fontSize = 16.sp)
-                                innerTextField()
-                            }
-                        )
-                    }
-                }
                 if (forwardSelected.isNotEmpty()) {
                     androidx.compose.foundation.lazy.LazyRow(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                         items(forwardSelected.toList(), key = { it }) { uname ->
