@@ -1847,7 +1847,7 @@ if (chat.isGroup) {
                     Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         listOf("Chats" to FederChatsIcon, "Contacts" to FederContactsIcon, "Profile" to Icons.Outlined.Person, "Settings" to Icons.Filled.Settings).forEachIndexed { i, (label, icon) ->
                             val selected = viewModel.selectedTab == i
-                            Column(Modifier.weight(1f).fillMaxHeight().background(if (selected) Color(0xFF2E3A47) else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 4.dp).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { viewModel.showStories = false; viewModel.selectedTab = i; viewModel.isSearchVisible = false; viewModel.searchQuery = "" }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Column(Modifier.weight(1f).fillMaxHeight().background(if (selected) Color(0xFF2E3A47) else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 2.dp).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { viewModel.showStories = false; viewModel.selectedTab = i; viewModel.isSearchVisible = false; viewModel.searchQuery = "" }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 if (i == 2) {
                                     // Profile tab — круглая аватарка (как в Telegram)
                                     val meUsername = viewModel.currentUsername.ifEmpty { "demo" }
@@ -1888,7 +1888,7 @@ if (chat.isGroup) {
                                     Box(
                                         modifier = Modifier
                                             // FIX_BOTTOM_NAV_V1: уменьшено чтобы не выходило за панель
-                                            .size(if (selected) 28.dp else 26.dp)
+                                            .size(26.dp)
                                             .background(color = if (selected) Color(0xFFA1C9FF) else Color.Transparent, shape = androidx.compose.foundation.shape.RoundedCornerShape(50)),
                                         contentAlignment = Alignment.Center
                                     ) {
