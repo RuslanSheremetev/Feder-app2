@@ -312,10 +312,10 @@ private fun ProfileInfoRow(value: String, label: String) {
 
 @Composable
 fun EditInfoScreen(onBack: () -> Unit = {}) {
-    val card = Color(0xFF1C2733)
+    val card = Color(0xFF1F1F1F)
     val blue = Color(0xFF5EB5F7)
     val gray = Color(0xFF7D8B99)
-    Column(Modifier.fillMaxSize().background(Color(0xFF0E1621)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF131313)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(card).clickable { onBack() }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(22.dp))
@@ -328,7 +328,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
             Text("Your name", color = blue, fontSize = 14.sp, modifier = Modifier.padding(16.dp))
             Text("Руслан", color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
-            Divider(color = Color(0xFF2A3642), modifier = Modifier.padding(horizontal = 16.dp))
+            Divider(color = Color(0xFF2B2B2B), modifier = Modifier.padding(horizontal = 16.dp))
             Text("Погребняк", color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
         }
         Spacer(Modifier.height(12.dp))
@@ -403,14 +403,14 @@ fun SettingsScreen(
     phone: String = "+7 (950) 671-58-04",
     username: String = "Pogrebnyakryu"
 ) {
-    val card = Color(0xFF1C2733)
+    val card = Color(0xFF1F1F1F)
     val gray = Color(0xFF7D8B99)
     val avatarFullUrl = when {
         avatarUrl.isNullOrEmpty() -> "http://2.26.71.102:8010/avatars/$username/avatar.jpg"
         avatarUrl.startsWith("http") -> avatarUrl
         else -> "http://2.26.71.102:8010$avatarUrl"
     }
-    Column(Modifier.fillMaxSize().background(Color(0xFF0E1621)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF131313)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(card).clickable { onBack() }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(22.dp))
