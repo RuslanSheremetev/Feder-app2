@@ -297,7 +297,11 @@ private fun ProfileActionButton(
             Modifier.padding(vertical = 8.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(icon, label, tint = TextMain, modifier = Modifier.size(22.dp))
+            if (iconPainter != null) {
+                Icon(iconPainter, label, tint = TextMain, modifier = Modifier.size(22.dp))
+            } else if (icon != null) {
+                Icon(icon, label, tint = TextMain, modifier = Modifier.size(22.dp))
+            }
             Spacer(Modifier.height(4.dp))
             Text(label, color = TextMain, fontSize = 12.sp, fontWeight = FontWeight.Medium)
         }
