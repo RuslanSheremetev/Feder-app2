@@ -100,8 +100,9 @@ fun MyProfileScreen(
         return
     }
     var showPhotoSheet by remember { mutableStateOf(false) }
-        if (showPhotoSheet) {
-        MediaPickSheet(onDismiss = { showPhotoSheet = false }, onPick = { uri -> onSetPhoto(uri); showPhotoSheet = false })
+        val sheetCtx = LocalContext.current
+    if (showPhotoSheet) {
+        MediaPickSheet(onDismiss = { showPhotoSheet = false }, onPick = { uri -> sheetCtx.contentResolver.openInputStream(uri)?.let { onSetPhoto(it) }; showPhotoSheet = false })
     }
     val tabs = listOf("Posts", "Archived Posts")
 
