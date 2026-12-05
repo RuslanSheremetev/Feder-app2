@@ -1843,7 +1843,7 @@ if (chat.isGroup) {
             }
             // Bottom menu overlay
             Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 8.dp)) {
-                Surface(shape = RoundedCornerShape(28.dp), color = Color(0xFF1C1B1B), shadowElevation = 8.dp, tonalElevation = 0.dp, border = BorderStroke(1.dp, Color(0xFF404752).copy(alpha = 0.3f))) {
+                Surface(shape = RoundedCornerShape(28.dp), color = Color(0xFF1C1B1B), shadowElevation = 8.dp, tonalElevation = 0.dp, border = BorderStroke(0.5.dp, Color(0xFF404752).copy(alpha = 0.3f))) {
                     Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         listOf("Chats" to FederChatsIcon, "Contacts" to FederContactsIcon, "Profile" to Icons.Outlined.Person, "Settings" to Icons.Outlined.Settings).forEachIndexed { i, (label, icon) ->
                             val selected = viewModel.selectedTab == i
