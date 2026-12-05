@@ -2577,7 +2577,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 Surface(shape = RoundedCornerShape(16.dp), color = SurfaceContainerHigh, modifier = Modifier.clickable { forwardSelected = forwardSelected - uname }) {
                                     Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Box(Modifier.size(20.dp).clip(CircleShape).background(Primary.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
-                                            if (c.avatarUrl.isNotEmpty()) {
+                                            if (!c.avatarUrl.isNullOrEmpty()) {
                                                 AsyncImage(model = ImageRequest.Builder(LocalContext.current).data(if (c.avatarUrl.startsWith("/")) "http://2.26.71.102:8004${c.avatarUrl}" else c.avatarUrl).build(), contentDescription = null, modifier = Modifier.size(20.dp).clip(CircleShape), contentScale = ContentScale.Crop)
                                             } else {
                                                 Text(c.name.take(1), color = Primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
