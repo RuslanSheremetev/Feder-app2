@@ -81,7 +81,7 @@ fun MyProfileScreen(
         }
     }
     if (showSettings) {
-        SettingsScreen(
+        ProfileSettingsScreen(
             onBack = { showSettings = false },
             onAccount = { showSettings = false; showEditInfo = true },
             avatarUrl = avatarUrl,
@@ -402,7 +402,7 @@ private fun InfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, iconB
 }
 
 @Composable
-fun SettingsScreen(
+fun ProfileSettingsScreen(
     onBack: () -> Unit = {},
     onAccount: () -> Unit = {},
     avatarUrl: String? = null,

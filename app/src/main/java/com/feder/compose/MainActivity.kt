@@ -1,4 +1,5 @@
 package com.feder.compose
+import com.feder.compose.ui.screen.ProfileSettingsScreen
 import com.feder.compose.ui.screen.NewChannelScreen
 import com.feder.compose.ui.screen.ChannelDetailsScreen
 import androidx.compose.foundation.layout.offset
@@ -1436,7 +1437,7 @@ fun FederApp() {
                             onBack = { viewModel.selectedTab = 0 }
                         )
                     } else if (targetTab == 3) {
-                        SettingsScreen(onBack = { viewModel.selectedTab = 0 }, avatarUrl = viewModel.chats.find { it.username == "demo" }?.avatarUrl, username = "Demo")
+                        ProfileSettingsScreen(onBack = { viewModel.selectedTab = 0 }, onAccount = { viewModel.selectedTab = 2 }, avatarUrl = viewModel.chats.find { it.username == viewModel.currentUsername }?.avatarUrl, displayName = viewModel.chats.find { it.username == viewModel.currentUsername }?.name ?: "Demo", phone = "", username = viewModel.currentUsername.ifEmpty { "demo" })
                     } else {
                     if (viewModel.isRefreshing) {
                         androidx.compose.material3.CircularProgressIndicator(
