@@ -344,7 +344,6 @@ fun EditInfoScreen(onBack: () -> Unit = {}) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
             Text("Your name", color = blue, fontSize = 14.sp, modifier = Modifier.padding(16.dp))
             Text("Руслан", color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
-            Divider(color = Color(0xFF2B2B2B), modifier = Modifier.padding(horizontal = 16.dp))
             Text("Погребняк", color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
         }
         Spacer(Modifier.height(12.dp))
@@ -365,17 +364,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}) {
         Spacer(Modifier.height(16.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
             InfoRow(Icons.Filled.Campaign, Color(0xFFF5A623), "Personal channel", trailing = "Add")
-            .padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF9C5FD4)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.AutoAwesome, null, tint = Color.White, modifier = Modifier.size(22.dp))
-                }
-                Spacer(Modifier.width(16.dp))
-                Text("Chat Automation", color = Color.White, fontSize = 17.sp)
-                Spacer(Modifier.width(8.dp))
-                Box(Modifier.clip(RoundedCornerShape(6.dp)).background(blue).padding(horizontal = 6.dp, vertical = 2.dp)) {
-                    Text("NEW", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                }
-            }
+
         }
         Text("Add a bot to answer messages on your behalf.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
         Spacer(Modifier.height(16.dp))
