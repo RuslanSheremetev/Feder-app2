@@ -9,6 +9,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.input.pointer.positionChange
 import kotlinx.coroutines.withTimeout
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -2530,6 +2533,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 
         // Forward screen
         if (showForward && selectedMessages.isNotEmpty()) {
+            val haptic = LocalHapticFeedback.current
             Column(
                 modifier = Modifier.fillMaxSize().background(Background)
             ) {
@@ -2542,7 +2546,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }) {
                         Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
-                    Text("Forward message", color = OnSurface, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text("Forward message", color = OnSurface, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                     IconButton(onClick = { /* поиск всегда виден ниже */ }) {
                         Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
@@ -2605,6 +2609,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         val avatar = contact.avatarUrl ?: ""
                         Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp).combinedClickable(
                             onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 val uname = contact.username
                                 if (forwardMultiSelect) {
                                     // Мультивыбор — toggle
@@ -2616,6 +2621,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 }
                             },
                             onLongClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 val uname = contact.username
                                 forwardMultiSelect = true
                                 forwardSelected = forwardSelected + uname
