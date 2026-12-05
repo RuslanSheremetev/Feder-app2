@@ -1177,6 +1177,12 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var selectionMode by remember { mutableStateOf(false) }
     var highlightedMessageId by remember { mutableStateOf<Long?>(null) }
     var selectedMessages by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var prevSelCount by remember { mutableStateOf(0) }
+    LaunchedEffect(selectedMessages.size) {
+        if (selectionMode && selectedMessages.isEmpty() && prevSelCount > 0) selectionMode = false
+        prevSelCount = selectedMessages.size
+    }
+
     var searchMode by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var replyMessage by remember { mutableStateOf<MsgItem?>(null) }
