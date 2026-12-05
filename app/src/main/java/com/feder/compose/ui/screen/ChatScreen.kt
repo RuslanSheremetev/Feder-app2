@@ -3405,6 +3405,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             Text("Search contacts", color = Color.Gray, fontSize = 16.sp)
                         }
                     }
+                    Spacer(Modifier.height(16.dp))
                     // Сетка аватарок (как в Telegram): 4 в ряд, обводка при выборе
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(4),
@@ -3425,7 +3426,6 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     modifier = Modifier
                                         .size(58.dp)
                                         .then(if (sel) Modifier.border(3.dp, Color(0xFF339DFF), CircleShape) else Modifier)
-                                        .padding(if (sel) 2.dp else 0.dp)
                                         .clip(CircleShape)
                                         .background(Color(avCol)),
                                     contentAlignment = Alignment.Center
