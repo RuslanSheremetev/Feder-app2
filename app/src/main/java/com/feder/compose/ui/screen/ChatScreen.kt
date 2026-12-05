@@ -2329,7 +2329,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         color = androidx.compose.ui.graphics.Color(0xFF1C2733)
                     ) {
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Box(Modifier.width(3.dp).height(28.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp)).background(androidx.compose.ui.graphics.Color(0xFFA1C9FF)))
+                            Box(Modifier.width(3.dp).height(28.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp)).background(SurfaceContainerHigh))
                             Spacer(Modifier.width(10.dp))
                             Icon(androidx.compose.material.icons.Icons.Filled.PushPin, "pin", tint = androidx.compose.ui.graphics.Color(0xFFA1C9FF), modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
