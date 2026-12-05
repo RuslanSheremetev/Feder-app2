@@ -2572,6 +2572,30 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
                 }
                 
+                if (forwardSelected.isNotEmpty()) {
+                    androidx.compose.foundation.lazy.LazyRow(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                        items(forwardSelected.toList(), key = { it }) { uname ->
+                            val c = allChats.find { it.username == uname }
+                            if (c != null) {
+                                Surface(shape = RoundedCornerShape(16.dp), color = SurfaceContainerHigh, modifier = Modifier.clickable { forwardSelected = forwardSelected - uname }) {
+                                    Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Box(Modifier.size(20.dp).clip(CircleShape).background(Primary.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
+                                            if (c.avatarUrl.isNotEmpty()) {
+                                                AsyncImage(model = ImageRequest.Builder(LocalContext.current).data(if (c.avatarUrl.startsWith("/")) "http://2.26.71.102:8004${c.avatarUrl}" else c.avatarUrl).build(), contentDescription = null, modifier = Modifier.size(20.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                                            } else {
+                                                Text(c.name.take(1), color = Primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                        }
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(c.name, color = OnSurface, fontSize = 13.sp)
+                                        Spacer(Modifier.width(4.dp))
+                                        Icon(Icons.Filled.Close, "remove", tint = OnSurfaceVariant, modifier = Modifier.size(14.dp))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 Text("Recipients", color = OnSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
                 Spacer(Modifier.height(8.dp))
@@ -2603,13 +2627,19 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 forwardSelected = forwardSelected + uname
                             }
                         ), verticalAlignment = Alignment.CenterVertically) {
-                            if (forwardMultiSelect || forwardSelected.isNotEmpty()) { Icon(if (forwardSelected.contains(contact.username)) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked, contentDescription = "select", tint = if (forwardSelected.contains(contact.username)) Primary else OutlineVariant, modifier = Modifier.size(24.dp)) }
-                            Spacer(Modifier.width(8.dp))
-                            Box(Modifier.size(40.dp).clip(CircleShape).background(Primary.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
-                                if (avatar.isNotEmpty()) {
-                                    AsyncImage(model = ImageRequest.Builder(LocalContext.current).data(if (avatar.startsWith("/")) "http://2.26.71.102:8004$avatar" else avatar).crossfade(false).diskCachePolicy(coil.request.CachePolicy.ENABLED).memoryCachePolicy(coil.request.CachePolicy.ENABLED).build(), contentDescription = name, modifier = Modifier.size(40.dp).clip(CircleShape), contentScale = ContentScale.Crop)
-                                } else {
-                                    Text(name.take(1), color = Primary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            
+                            Box(contentAlignment = Alignment.Center) {
+                                Box(Modifier.size(40.dp).clip(CircleShape).background(Primary.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
+                                    if (avatar.isNotEmpty()) {
+                                        AsyncImage(model = ImageRequest.Builder(LocalContext.current).data(if (avatar.startsWith("/")) "http://2.26.71.102:8004$avatar" else avatar).crossfade(false).diskCachePolicy(coil.request.CachePolicy.ENABLED).memoryCachePolicy(coil.request.CachePolicy.ENABLED).build(), contentDescription = name, modifier = Modifier.size(40.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                                    } else {
+                                        Text(name.take(1), color = Primary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                                if (forwardSelected.contains(contact.username)) {
+                                    Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd).size(18.dp).clip(CircleShape).background(Primary), contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Filled.Check, contentDescription = "selected", tint = Color.White, modifier = Modifier.size(12.dp))
+                                    }
                                 }
                             }
                             Spacer(Modifier.width(12.dp))
