@@ -53,7 +53,7 @@ fun NewChannelScreen(
             IconButton(onClick = onBack) {
                 Icon(Icons.Filled.ArrowBack, "Back", tint = MaterialTheme.colorScheme.onSurface)
             }
-            Text("New Channel", fontSize = 20.sp, fontWeight = FontWeight.Bold,
+            Text("New Channel", fontSize = 22.sp, fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             IconButton(onClick = { if (canContinue) onContinue(contacts.filter { it.username in selected }) },
                 enabled = canContinue) {
