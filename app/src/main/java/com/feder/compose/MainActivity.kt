@@ -1844,10 +1844,10 @@ if (chat.isGroup) {
             // Bottom menu overlay
             Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 8.dp)) {
                 Surface(shape = RoundedCornerShape(28.dp), color = Color(0xFF1C1B1B), shadowElevation = 14.dp, tonalElevation = 0.dp, border = BorderStroke(0.3.dp, Color(0xFF404752).copy(alpha = 0.12f))) {
-                    Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         listOf("Chats" to FederChatsIcon, "Contacts" to FederContactsIcon, "Profile" to Icons.Outlined.Person, "Settings" to Icons.Outlined.Settings).forEachIndexed { i, (label, icon) ->
                             val selected = viewModel.selectedTab == i
-                            Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 6.dp, vertical = 8.dp).background(if (selected) Color(0xFF2E3A47) else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(50)).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { viewModel.showStories = false; viewModel.selectedTab = i; viewModel.isSearchVisible = false; viewModel.searchQuery = "" }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Column(Modifier.weight(1f).fillMaxHeight().background(if (selected) Color(0xFF2E3A47) else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 8.dp).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { viewModel.showStories = false; viewModel.selectedTab = i; viewModel.isSearchVisible = false; viewModel.searchQuery = "" }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 if (i == 2) {
                                     // Profile tab — круглая аватарка (как в Telegram)
                                     val meUsername = viewModel.currentUsername.ifEmpty { "demo" }
