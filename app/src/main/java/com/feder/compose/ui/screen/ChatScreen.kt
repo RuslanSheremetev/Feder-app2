@@ -3712,7 +3712,8 @@ voicePreviewFile = null
                         Surface(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
                             color = SurfaceContainerHigh,
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
