@@ -8,13 +8,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -65,30 +62,7 @@ fun MediaPickSheet(onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
                     )
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(50.dp)).background(Color(0xFF2A2A2A)).padding(vertical = 10.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF3D4654)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.Image, null, tint = Color(0xFFA1C9FF), modifier = Modifier.size(22.dp))
-                    }
-                    Spacer(Modifier.height(4.dp)); Text("Gallery", color = Color(0xFFA1C9FF), fontSize = 13.sp)
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Filled.Description, null, tint = Color.White, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.height(4.dp)); Text("File", color = Color.White, fontSize = 13.sp)
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Filled.LocationOn, null, tint = Color.White, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.height(4.dp)); Text("Location", color = Color.White, fontSize = 13.sp)
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Filled.Person, null, tint = Color.White, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.height(4.dp)); Text("Contact", color = Color.White, fontSize = 13.sp)
-                }
-            }
+            
         }
     }
 }
