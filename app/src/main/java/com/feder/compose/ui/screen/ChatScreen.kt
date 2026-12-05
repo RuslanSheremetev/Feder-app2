@@ -2533,7 +2533,6 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
             Column(
                 modifier = Modifier.fillMaxSize().background(Background)
             ) {
-                var forwardSearchMode by remember { mutableStateOf(false) }
                 // Header
                 Row(Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { 
@@ -2546,7 +2545,15 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }) {
                         Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
-                    if (forwardSearchMode) {
+                    Text("Forward message", color = OnSurface, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    IconButton(onClick = { /* поиск всегда виден ниже */ }) {
+                        Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                    }
+                }
+                
+                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(50.dp)).background(SurfaceContainerHigh).padding(horizontal = 16.dp, vertical = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Search, null, tint = Outline, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
                         BasicTextField(
                             value = forwardSearch,
@@ -2554,24 +2561,14 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             singleLine = true,
                             textStyle = TextStyle(color = OnSurface, fontSize = 16.sp),
                             cursorBrush = SolidColor(Primary),
-                            modifier = Modifier.weight(1f).padding(vertical = 4.dp).clip(RoundedCornerShape(8.dp)).background(SurfaceContainerHigh).padding(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f),
                             decorationBox = { innerTextField ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Search, null, tint = Outline, modifier = Modifier.size(20.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    if (forwardSearch.isEmpty()) Text("Search chats...", color = Outline, fontSize = 16.sp)
-                                    innerTextField()
-                                }
+                                if (forwardSearch.isEmpty()) Text("Search chats...", color = Outline, fontSize = 16.sp)
+                                innerTextField()
                             }
                         )
-                    } else {
-                        Text("Forward message", color = OnSurface, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { forwardSearchMode = true }) {
-                            Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
-                        }
                     }
                 }
-                
                 if (forwardSelected.isNotEmpty()) {
                     androidx.compose.foundation.lazy.LazyRow(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                         items(forwardSelected.toList(), key = { it }) { uname ->
@@ -2606,7 +2603,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     .padding(horizontal = 16.dp)
                     .onGloballyPositioned { coords -> lazyColumnOffset = coords.positionInWindow() }
                 ) {
-                    items(allChats.filter { it.username != myUsername && it.username != "123" }, key = { it.username }) { contact ->
+                    items(allChats.filter { it.username != myUsername && it.username != "123" && (forwardSearch.isEmpty() || it.name.contains(forwardSearch, ignoreCase = true) || it.username.contains(forwardSearch, ignoreCase = true)) }, key = { it.username }) { contact ->
                         val name = contact.name
                         val avatar = contact.avatarUrl ?: ""
                         Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp).combinedClickable(
