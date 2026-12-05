@@ -2718,7 +2718,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
-                                .background(Primary)
+                                .background(Color(0xFF339DFF))
                                 .clickable {
                                     if (forwardSelected.isNotEmpty()) {
                                         val recipients = forwardSelected.toList()
