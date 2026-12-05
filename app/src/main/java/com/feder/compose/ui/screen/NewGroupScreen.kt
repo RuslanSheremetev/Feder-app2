@@ -20,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
@@ -40,6 +42,7 @@ fun NewGroupScreen(
     val selected = remember { mutableStateListOf<String>() }
     val canContinue = selected.isNotEmpty()
     val ctx = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val filteredContacts = contacts.filter { searchQuery.isBlank() || it.name.contains(searchQuery, ignoreCase = true) }
 
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -126,7 +129,7 @@ fun NewGroupScreen(
                 val isChecked = selected.contains(c.username)
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .clickable { if (isChecked) selected.remove(c.username) else selected.add(c.username) }
+                        .clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); if (isChecked) selected.remove(c.username) else selected.add(c.username) }
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
