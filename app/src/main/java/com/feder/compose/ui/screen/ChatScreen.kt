@@ -2637,7 +2637,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     }
                                 }
                                 if (forwardSelected.contains(contact.username)) {
-                                    Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd).size(18.dp).clip(CircleShape).background(Primary), contentAlignment = Alignment.Center) {
+                                    Box(Modifier.align(androidx.compose.ui.Alignment.BottomEnd).size(18.dp).clip(CircleShape).background(Color(0xFF339DFF)), contentAlignment = Alignment.Center) {
                                         Icon(Icons.Filled.Check, contentDescription = "selected", tint = Color.White, modifier = Modifier.size(12.dp))
                                     }
                                 }
