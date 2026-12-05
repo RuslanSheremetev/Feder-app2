@@ -1,5 +1,6 @@
 package com.feder.compose.ui.screen
 
+import com.feder.compose.ui.components.FederContactsIcon
 import com.feder.compose.R
 import androidx.activity.compose.BackHandler
 import com.feder.compose.ChatItem
@@ -3634,7 +3635,7 @@ voicePreviewFile = null
                         AttachNavItem(Icons.Filled.Image, "Gallery", !showContactPicker && !showFilePicker) { showContactPicker = false; showFilePicker = false }
                         AttachNavItem(Icons.Filled.Description, "File", showFilePicker) { showContactPicker = false; showFilePicker = true }
                         AttachNavItem(Icons.Filled.LocationOn, "Location", false) { }
-                        AttachNavItem(Icons.Filled.Person, "Contact", showContactPicker) { showFilePicker = false; showContactPicker = true }
+                        AttachNavItem(FederContactsIcon, "Contact", showContactPicker) { showFilePicker = false; showContactPicker = true }
                     }
                 }
             }
