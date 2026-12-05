@@ -2536,12 +2536,9 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 // Header
                 Row(Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { 
-                        if (forwardSearchMode) { forwardSearchMode = false; forwardSearch = "" } 
-                        else { 
-                            showForward = false
-                            forwardMultiSelect = false
-                            forwardSelected = emptySet()
-                        }
+                        showForward = false
+                        forwardMultiSelect = false
+                        forwardSelected = emptySet()
                     }) {
                         Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
