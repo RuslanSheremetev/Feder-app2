@@ -3398,7 +3398,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
 
                     // Search
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF2A2A2A)).padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF2A2A2A)).padding(horizontal = 12.dp, vertical = 10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.Search, null, tint = Color.Gray, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
@@ -3424,7 +3424,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 Box(
                                     modifier = Modifier
                                         .size(58.dp)
-                                        .border(if (sel) 3.dp else 0.dp, Color(0xFF339DFF), CircleShape)
+                                        .then(if (sel) Modifier.border(3.dp, Color(0xFF339DFF), CircleShape) else Modifier)
                                         .padding(if (sel) 2.dp else 0.dp)
                                         .clip(CircleShape)
                                         .background(Color(avCol)),
