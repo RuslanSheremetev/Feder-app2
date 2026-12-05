@@ -2563,6 +2563,9 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                     } else {
+                        IconButton(onClick = { showForward = false; forwardMultiSelect = false; forwardSelected = emptySet() }) {
+                            Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(24.dp))
+                        }
                         Text("Forward message", color = OnSurface, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                         IconButton(onClick = { forwardSearchMode = true }) {
                             Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
