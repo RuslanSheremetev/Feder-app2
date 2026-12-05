@@ -361,11 +361,11 @@ fun EditInfoScreen(onBack: () -> Unit = {}) {
             InfoRow(Icons.Filled.Cake, Color(0xFF339DFF), "Add Birthday")
         }
         Text("Only your contacts can see your birthday.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
-        Text("Change >", color = blue, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 2.dp))
+        
         Spacer(Modifier.height(16.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
             InfoRow(Icons.Filled.Campaign, Color(0xFFF5A623), "Personal channel", trailing = "Add")
-            Row(Modifier.fillMaxWidth().clickable { }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            .padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF9C5FD4)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.AutoAwesome, null, tint = Color.White, modifier = Modifier.size(22.dp))
                 }
