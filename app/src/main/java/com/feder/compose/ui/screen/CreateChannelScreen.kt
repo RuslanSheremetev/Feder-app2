@@ -42,23 +42,6 @@ fun CreateChannelScreen(onBack: () -> Unit, onNext: (name: String, isPrivate: Bo
     val pickAvatar = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) avatarUri = uri }
         if (showAvatarSheet) {
         MediaPickSheet(onDismiss = { showAvatarSheet = false }, onPick = { uri -> avatarUri = uri; showAvatarSheet = false })
-    } (showAvatarSheet) {
-        ModalBottomSheet(onDismissRequest = { showAvatarSheet = false }, containerColor = Color(0xFF1C1B1B)) {
-            Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-                Row(Modifier.fillMaxWidth().clickable { pickAvatar.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)); showAvatarSheet = false }.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.PhotoLibrary, null, tint = Color.White, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(16.dp))
-                    Text("Choose from gallery", color = Color.White, fontSize = 16.sp)
-                }
-                if (avatarUri != null) {
-                    Row(Modifier.fillMaxWidth().clickable { avatarUri = null; showAvatarSheet = false }.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Delete, null, tint = Color(0xFFE57373), modifier = Modifier.size(24.dp))
-                        Spacer(Modifier.width(16.dp))
-                        Text("Remove photo", color = Color(0xFFE57373), fontSize = 16.sp)
-                    }
-                }
-            }
-        }
     }
 
     var name by remember { mutableStateOf("") }
