@@ -143,7 +143,7 @@ fun StickerSheet(
                         modifier = Modifier.weight(1f),
                         decorationBox = { inner ->
                             if (searchQuery.isEmpty()) {
-                                Text("Найти стикер", color = TextMuted, fontSize = 14.sp)
+                                Text("Search stickers...", color = TextMuted, fontSize = 14.sp)
                             }
                             inner()
                         }
@@ -175,7 +175,7 @@ fun StickerSheet(
                     }
                 }
                 Text(
-                    "${ALL_PACKS[selectedPack].stickers.size} стикеров",
+                    "${ALL_PACKS[selectedPack].stickers.size} stickers",
                     color = TextMuted,
                     fontSize = 11.sp
                 )
