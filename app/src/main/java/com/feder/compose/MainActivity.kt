@@ -1847,7 +1847,7 @@ if (chat.isGroup) {
                     Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         listOf("Chats" to FederChatsIcon, "Contacts" to FederContactsIcon, "Profile" to Icons.Outlined.Person, "Settings" to Icons.Outlined.Settings).forEachIndexed { i, (label, icon) ->
                             val selected = viewModel.selectedTab == i
-                            Column(Modifier.weight(1f).fillMaxHeight().clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { viewModel.showStories = false; viewModel.selectedTab = i; viewModel.isSearchVisible = false; viewModel.searchQuery = "" }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 6.dp, vertical = 8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(if (selected) Color(0xFF2E3A47) else Color.Transparent).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { viewModel.showStories = false; viewModel.selectedTab = i; viewModel.isSearchVisible = false; viewModel.searchQuery = "" }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 if (i == 2) {
                                     // Profile tab — круглая аватарка (как в Telegram)
                                     val meUsername = viewModel.currentUsername.ifEmpty { "demo" }
