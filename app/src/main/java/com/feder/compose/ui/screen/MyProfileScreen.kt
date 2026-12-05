@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 
@@ -163,7 +164,7 @@ fun MyProfileScreen(
                     onClick = { showEditInfo = true }
                 )
                 ProfileActionButton(
-                    icon = Icons.Filled.Settings,
+                    iconPainter = painterResource(R.drawable.ic_settings_symbols),
                     label = "Settings",
                     modifier = Modifier.weight(1f),
                     onClick = { showSettings = true }
@@ -280,7 +281,8 @@ fun MyProfileScreen(
 
 @Composable
 private fun ProfileActionButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    iconPainter: androidx.compose.ui.graphics.painter.Painter? = null,
     label: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
