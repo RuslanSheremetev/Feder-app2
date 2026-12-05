@@ -1,5 +1,12 @@
 package com.feder.compose.ui.screen
 
+import coil.compose.AsyncImage
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -26,8 +33,31 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateChannelScreen(onBack: () -> Unit, onNext: (name: String, isPrivate: Boolean) -> Unit) {
+    var avatarUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var showAvatarSheet by remember { mutableStateOf(false) }
+    val pickAvatar = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) avatarUri = uri }
+    if (showAvatarSheet) {
+        ModalBottomSheet(onDismissRequest = { showAvatarSheet = false }, containerColor = Color(0xFF1C1B1B)) {
+            Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+                Row(Modifier.fillMaxWidth().clickable { pickAvatar.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)); showAvatarSheet = false }.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.PhotoLibrary, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(16.dp))
+                    Text("Choose from gallery", color = Color.White, fontSize = 16.sp)
+                }
+                if (avatarUri != null) {
+                    Row(Modifier.fillMaxWidth().clickable { avatarUri = null; showAvatarSheet = false }.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Delete, null, tint = Color(0xFFE57373), modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.width(16.dp))
+                        Text("Remove photo", color = Color(0xFFE57373), fontSize = 16.sp)
+                    }
+                }
+            }
+        }
+    }
+
     var name by remember { mutableStateOf("") }
     var isPrivate by remember { mutableStateOf(true) }
     var joinReq by remember { mutableStateOf(false) }
@@ -48,8 +78,15 @@ fun CreateChannelScreen(onBack: () -> Unit, onNext: (name: String, isPrivate: Bo
         Spacer(Modifier.height(12.dp))
         Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp), shape = RoundedCornerShape(16.dp), color = card) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(72.dp).clip(CircleShape).background(blue), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.PhotoCamera, "Avatar", tint = Color.White, modifier = Modifier.size(32.dp))
+                                Box(
+                    modifier = Modifier.size(64.dp).clip(CircleShape).background(Color(0xFF339DFF)).clickable { showAvatarSheet = true },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (avatarUri != null) {
+                        AsyncImage(model = avatarUri, contentDescription = "avatar", modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                    } else {
+                        Icon(Icons.Filled.PhotoCamera, "avatar", tint = Color.White, modifier = Modifier.size(32.dp))
+                    }
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
