@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -47,8 +48,8 @@ fun ChannelDetailsScreen(
                 IconButton(onClick = onBack) {
                     Icon(Icons.Filled.ArrowBack, "Back", tint = MaterialTheme.colorScheme.onSurface)
                 }
-                Text("New Channel", fontSize = 20.sp, fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                Text("New Channel", fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                 IconButton(
                     onClick = { if (canCreate) onCreate(groupName, members.map { it.username }) },
                     enabled = canCreate
@@ -85,7 +86,7 @@ fun ChannelDetailsScreen(
                             onValueChange = { groupName = it },
                             singleLine = true,
                             textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 16.sp),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
                             decorationBox = { innerTextField ->
                                 Column {
                                     innerTextField()
@@ -145,8 +146,8 @@ fun ChannelDetailsScreen(
                         }
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text(c.name, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.White)
-                            Text("bot", fontSize = 13.sp, color = Color(0xFF8A919E))
+                            Text(c.name, fontSize = 17.sp, fontWeight = FontWeight.Medium, color = Color.White)
+                            Text("bot", fontSize = 14.sp, color = Color(0xFF8A919E))
                         }
                     }
                 }
