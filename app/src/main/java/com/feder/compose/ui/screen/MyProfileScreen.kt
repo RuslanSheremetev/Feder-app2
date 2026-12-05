@@ -1,4 +1,5 @@
 package com.feder.compose.ui.screen
+import com.feder.compose.ui.components.MediaPickSheet
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
@@ -99,16 +100,8 @@ fun MyProfileScreen(
         return
     }
     var showPhotoSheet by remember { mutableStateOf(false) }
-    if (showPhotoSheet) {
-        ModalBottomSheet(onDismissRequest = { showPhotoSheet = false }, containerColor = Color(0xFF1C1B1B)) {
-            Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-                Row(Modifier.fillMaxWidth().clickable { avatarPicker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)); showPhotoSheet = false }.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.PhotoLibrary, null, tint = Color.White, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(16.dp))
-                    Text("Choose from gallery", color = Color.White, fontSize = 16.sp)
-                }
-            }
-        }
+        if (showPhotoSheet) {
+        MediaPickSheet(onDismiss = { showPhotoSheet = false }, onPick = { uri -> onSetPhoto(uri); showPhotoSheet = false })
     }
     val tabs = listOf("Posts", "Archived Posts")
 
