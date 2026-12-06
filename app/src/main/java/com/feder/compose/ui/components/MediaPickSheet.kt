@@ -57,7 +57,7 @@ fun MediaPickSheet(onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
                 items(photos.toList(), key = { it.toString() }) { uri ->
                     AsyncImage(
                         model = uri, contentDescription = null,
-                        modifier = Modifier.aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { onPick(uri) },
+                        modifier = Modifier.aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { android.util.Log.d("MediaPick", "Photo picked: $uri"); onPick(uri) },
                         contentScale = ContentScale.Crop
                     )
                 }

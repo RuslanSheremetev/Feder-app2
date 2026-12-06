@@ -107,9 +107,18 @@ fun MyProfileScreen(
     val tabs = listOf("Posts", "Archived Posts")
 
     val avatarFullUrl = when {
-        avatarUrl.isNullOrEmpty() -> "http://2.26.71.102:8010/avatars/$username/avatar.jpg"
-        avatarUrl.startsWith("http") -> avatarUrl
-        avatarUrl.startsWith("/") -> "http://2.26.71.102:8010$avatarUrl"
+        avatarUrl.isNullOrEmpty() -> {
+                    android.util.Log.d("MyProfile", "avatarUrl is null/empty, using default")
+                    "http://2.26.71.102:8010/avatars/$username/avatar.jpg"
+                }
+        avatarUrl.startsWith("http") -> {
+                    android.util.Log.d("MyProfile", "avatarUrl is http: $avatarUrl")
+                    avatarUrl
+                }
+        avatarUrl.startsWith("/") -> {
+                    android.util.Log.d("MyProfile", "avatarUrl is relative: $avatarUrl -> http://2.26.71.102:8010$avatarUrl")
+                    "http://2.26.71.102:8010$avatarUrl"
+                }
         else -> "http://2.26.71.102:8010/avatars/$username/avatar.jpg"
     }
 
@@ -411,8 +420,14 @@ fun ProfileSettingsScreen(
     val card = Color(0xFF1F1F1F)
     val gray = Color(0xFF7D8B99)
     val avatarFullUrl = when {
-        avatarUrl.isNullOrEmpty() -> "http://2.26.71.102:8010/avatars/$username/avatar.jpg"
-        avatarUrl.startsWith("http") -> avatarUrl
+        avatarUrl.isNullOrEmpty() -> {
+                    android.util.Log.d("MyProfile", "avatarUrl is null/empty, using default")
+                    "http://2.26.71.102:8010/avatars/$username/avatar.jpg"
+                }
+        avatarUrl.startsWith("http") -> {
+                    android.util.Log.d("MyProfile", "avatarUrl is http: $avatarUrl")
+                    avatarUrl
+                }
         else -> "http://2.26.71.102:8010$avatarUrl"
     }
     Column(Modifier.fillMaxSize().background(Color(0xFF131313)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
