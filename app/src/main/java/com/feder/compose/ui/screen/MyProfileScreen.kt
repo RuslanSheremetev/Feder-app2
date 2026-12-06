@@ -99,11 +99,6 @@ fun MyProfileScreen(
         EditInfoScreen(onBack = { showEditInfo = false })
         return
     }
-    var showPhotoSheet by remember { mutableStateOf(false) }
-        val sheetCtx = LocalContext.current
-    if (showPhotoSheet) {
-        MediaPickSheet(onDismiss = { showPhotoSheet = false }, onPick = { uri -> sheetCtx.contentResolver.openInputStream(uri)?.let { onSetPhoto(it) }; showPhotoSheet = false })
-    }
     val tabs = listOf("Posts", "Archived Posts")
 
     val avatarFullUrl = when {
@@ -174,7 +169,9 @@ fun MyProfileScreen(
                     icon = Icons.Filled.PhotoCamera,
                     label = "Set Photo",
                     modifier = Modifier.weight(1f),
-                    onClick = { showPhotoSheet = true }
+                    onClick = { 
+                        avatarPicker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }
                 )
                 ProfileActionButton(
                     icon = Icons.Filled.Edit,
