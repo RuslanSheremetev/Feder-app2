@@ -66,6 +66,7 @@ fun MyProfileScreen(
     val avatarPicker = rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) avatarContext.contentResolver.openInputStream(uri)?.let { onSetPhoto(it) }
     }
+    var showPhotoSheet by remember { mutableStateOf(false) }
     var showEditInfo by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     
@@ -94,6 +95,9 @@ fun MyProfileScreen(
             username = username
         )
         return
+    }
+    if (showPhotoSheet) {
+        MediaPickSheet(onDismiss = { showPhotoSheet = false }, onPick = { uri -> sheetCtx.contentResolver.openInputStream(uri)?.let { onSetPhoto(it) }; showPhotoSheet = false })
     }
     if (showEditInfo) {
         EditInfoScreen(onBack = { showEditInfo = false })
