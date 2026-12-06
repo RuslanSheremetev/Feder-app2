@@ -782,6 +782,10 @@ fun uploadAvatar(input: java.io.InputStream) {
                 android.util.Log.d("FederVM", "avatar update: $code $rb")
                 if (code == 200) {
                     myAvatarUrl = full
+                    // Обновляем также в списке чатов (для нижней аватарки в навбаре)
+                    chats = chats.map { 
+                        if (it.username == me) it.copy(avatarUrl = full) else it 
+                    }
                     sendLogToServer("FederAvatar: myAvatarUrl updated to: $full")
                     android.util.Log.d("FederVM", "avatar updated: $full")
                 }
