@@ -2,6 +2,7 @@ package com.feder.compose.ui.screen
 import com.feder.compose.ui.components.MediaPickSheet
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.runtime.LaunchedEffect
 import android.provider.MediaStore
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -63,6 +64,9 @@ fun MyProfileScreen(
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val avatarContext = androidx.compose.ui.platform.LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(RequestPermission()) { granted ->
+        if (granted) showPhotoSheet = true
+    }
     val avatarPicker = rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) avatarContext.contentResolver.openInputStream(uri)?.let { onSetPhoto(it) }
     }
