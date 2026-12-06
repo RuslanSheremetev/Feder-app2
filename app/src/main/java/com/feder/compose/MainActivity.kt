@@ -796,7 +796,7 @@ fun uploadAvatar(input: java.io.InputStream) {
         }
     }
 
-fun createGroupViaOkHttp(name: String, members: List<String>, onCreated: ((Int?) -> Unit)? = null) {
+fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android.net.Uri? = null, context: android.content.Context? = null, onCreated: ((Int?) -> Unit)? = null) {
     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
         try {
             val json = org.json.JSONObject().apply {
@@ -827,6 +827,44 @@ fun createGroupViaOkHttp(name: String, members: List<String>, onCreated: ((Int?)
                 } catch (e: Exception) { null }
                 android.util.Log.d("FederVM", "Group created: $name, id=$groupId")
                 onCreated?.invoke(groupId)
+                // === GROUP_AVATAR_UPLOAD_V1 ===
+                if (avatarUri != null) {
+                    sendLogToServer("GroupAvatar: start upload, uri=$avatarUri")
+                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                        try {
+                            val stream = context?.contentResolver?.openInputStream(avatarUri)
+                            sendLogToServer("GroupAvatar: stream opened, size=${stream?.available() ?: 0}")
+                            val uploaded = FederFileUploader.uploadPhoto(
+                                stream!!, "group_avatar_${name}.jpg", token, name
+                            )
+                            stream.close()
+                            sendLogToServer("GroupAvatar: uploadPhoto returned=$uploaded")
+                            if (uploaded != null) {
+                                val fullUrl = when {
+                                    uploaded.startsWith("http") -> uploaded
+                                    uploaded.startsWith("/") -> "http://2.26.71.102:8012$uploaded"
+                                    else -> "http://2.26.71.102:8012/uploads/$uploaded"
+                                }
+                                val json = org.json.JSONObject().apply {
+                                    put("name", name)
+                                    put("user", currentUsername.ifEmpty { "demo" })
+                                    put("avatar_url", fullUrl)
+                                }
+                                val req = okhttp3.Request.Builder()
+                                    .url("http://2.26.71.102:8004/api/group/set_avatar")
+                                    .addHeader("Authorization", "Bearer $token")
+                                    .post(json.toString().toRequestBody("application/json".toMediaType()))
+                                    .build()
+                                val resp = client.newCall(req).execute()
+                                resp.close()
+                                sendLogToServer("GroupAvatar: set_avatar response code=${resp.code}")
+                            }
+                        } catch (e: Exception) {
+                            sendLogToServer("GroupAvatar: upload failed: ${e.message}")
+                        }
+                    }
+                }
+                // === /GROUP_AVATAR_UPLOAD_V1 ===
             } else {
                 android.util.Log.e("FederVM", "Group create failed: $respBody")
                 onCreated?.invoke(null)
@@ -1172,15 +1210,16 @@ fun FederApp() {
                     )
                 }
                 viewModel.showGroupDetails -> {
+                    val appCtxForGroup = androidx.compose.ui.platform.LocalContext.current.applicationContext
                     GroupDetailsScreen(
                         members = viewModel.pendingGroupMembers,
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         onBack = { viewModel.showGroupDetails = false },
-                        onCreate = { name, members ->
+                        onCreate = { name, members, avatarUri ->
                             viewModel.showGroupDetails = false
                             viewModel.showNewGroup = false
                             viewModel.pendingGroupMembers = emptyList()
-                            viewModel.createGroupViaOkHttp(name, members) { groupId ->
+                            viewModel.createGroupViaOkHttp(name, members, avatarUri, context = appCtxForGroup) { groupId ->
                                 val uname = "group:$name"
                                 val addLocal = {
                                     if (viewModel.chats.none { it.username == uname }) {
@@ -1905,8 +1944,8 @@ if (chat.isGroup) {
                                 if (i == 2) {
                                     // Profile tab — круглая аватарка (как в Telegram)
                                     val meUsername = viewModel.currentUsername.ifEmpty { "demo" }
-                                    val meAvatar = remember(meUsername, viewModel.chats) {
-                                        viewModel.chats.find { it.username == meUsername }?.avatarUrl
+                                    val meAvatar = remember(meUsername, viewModel.chats, viewModel.myAvatarUrl) {
+                                        viewModel.myAvatarUrl ?: viewModel.chats.find { it.username == meUsername }?.avatarUrl
                                     }
                                     val avatarFullUrl = when {
                                         meAvatar.isNullOrEmpty() -> "http://2.26.71.102:8010/avatars/$meUsername/avatar.jpg"
