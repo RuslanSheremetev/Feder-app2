@@ -40,6 +40,7 @@ fun SettingsScreen(onBack: () -> Unit = {}, isDarkMode: Boolean = true, onToggle
     var showHelp by remember { mutableStateOf(false) }
     var showAppearance by remember { mutableStateOf(false) }
     var displayName by remember { mutableStateOf(username) }
+    var avatarUrl by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var login by remember { mutableStateOf(username) }
     var birthday by remember { mutableStateOf("") }
@@ -56,6 +57,7 @@ fun SettingsScreen(onBack: () -> Unit = {}, isDarkMode: Boolean = true, onToggle
                 phone = json.get("phone")?.asString ?: ""
                 login = json.get("username")?.asString ?: username
                 birthday = json.get("birthday")?.asString ?: ""
+                avatarUrl = json.get("avatar_url")?.asString ?: ""
             }
         } catch (_: Exception) { }
     }

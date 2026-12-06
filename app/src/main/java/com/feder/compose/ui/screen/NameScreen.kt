@@ -35,6 +35,7 @@ fun NameScreen(onBack: () -> Unit) {
     var bio by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var birthday by remember { mutableStateOf("") }
+    var avatarUrl by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         try {
@@ -44,13 +45,16 @@ fun NameScreen(onBack: () -> Unit) {
             val body = response.body?.string()
             if (body != null) {
                 val json = JsonParser.parseString(body).asJsonObject
+                firstName = json.get("first_name")?.asString ?: ""
+                lastName = json.get("last_name")?.asString ?: ""
                 val fullName = json.get("name")?.asString ?: ""
-                val parts = fullName.split(" ", limit = 2)
+                val parts = if (firstName.isEmpty() || lastName.isEmpty()) fullName.split(" ", limit = 2) else listOf(firstName, lastName)
                 firstName = parts.getOrElse(0) { "" }
                 lastName = parts.getOrElse(1) { "" }
                 bio = json.get("bio")?.asString ?: ""
                 phone = json.get("phone")?.asString ?: ""
                 birthday = json.get("birthday")?.asString ?: ""
+                avatarUrl = json.get("avatar_url")?.asString ?: ""
             }
         } catch (_: Exception) { }
     }

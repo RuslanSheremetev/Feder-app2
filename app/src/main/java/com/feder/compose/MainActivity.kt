@@ -735,6 +735,12 @@ fun uploadAvatar(input: java.io.InputStream) {
                 val rb = resp.body?.string() ?: ""
                 resp.close()
                 android.util.Log.d("FederVM", "avatar update: $code $rb")
+                if (code == 200) {
+                    // Явно обновляем аватар в локальном списке для мгновенного UI-отклика
+                    chats = chats.map { chat ->
+                        if (chat.username == me) chat.copy(avatarUrl = full) else chat
+                    }
+                }
                 pullRefresh()
             } catch (e: Exception) {
                 android.util.Log.e("FederVM", "uploadAvatar: ${e.message}")
