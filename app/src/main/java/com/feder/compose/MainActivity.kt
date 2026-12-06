@@ -220,6 +220,7 @@ class ChatViewModel : ViewModel() {
     var currentUsername by mutableStateOf("")
     var wsManager: ProWebSocket? = null
     var chats by mutableStateOf<List<ChatItem>>(emptyList())
+    var myAvatarUrl by mutableStateOf<String?>(null)
     var lastMsgStatuses by mutableStateOf<Map<String, String>>(emptyMap())
     // === GROUP_CACHE_V1 ===
     val groupMembersCache = androidx.compose.runtime.mutableStateMapOf<String, List<String>>()
@@ -464,6 +465,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 }
                 connectWebSocket()
                 loadChats()
+                loadMyProfile()
             } catch (e: Exception) { 
                 if (chats.isEmpty()) error = "Сервер недоступен"
                 isLoading = false 
@@ -637,11 +639,36 @@ logWs("ProfileMedia: URLS=${urls.size}")
             isLoading = false
         }
     }
+
+    fun loadMyProfile() {
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+            try {
+                val request = okhttp3.Request.Builder()
+                    .url("$server/api/user/${currentUsername.ifEmpty { "demo" }}")
+                    .header("Authorization", "Bearer $token")
+                    .build()
+                val response = withContext(Dispatchers.IO) { client.newCall(request).execute() }
+                val body = response.body?.string()
+                response.close()
+                if (body != null) {
+                    val json = org.json.JSONObject(body)
+                    myAvatarUrl = json.optString("avatar_url", null)
+                    android.util.Log.d("FederVM", "loadMyProfile: avatarUrl=$myAvatarUrl")
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("FederVM", "loadMyProfile: ${e.message}")
+            }
+        }
+    }
+
     fun refresh() { isLoading = true; error = null; if (token.isEmpty()) loginAndLoad() else loadChats() }
     fun pullRefresh() {
         isRefreshing = true
         android.util.Log.d("Feder", "Pull refresh triggered")
-        if (token.isEmpty()) loginAndLoad() else loadChats()
+        if (token.isEmpty()) loginAndLoad() else {
+            loadChats()
+            loadMyProfile()
+        }
         isRefreshing = false
     }
     fun markChatRead(username: String) {
@@ -736,10 +763,8 @@ fun uploadAvatar(input: java.io.InputStream) {
                 resp.close()
                 android.util.Log.d("FederVM", "avatar update: $code $rb")
                 if (code == 200) {
-                    // Явно обновляем аватар в локальном списке для мгновенного UI-отклика
-                    chats = chats.map { chat ->
-                        if (chat.username == me) chat.copy(avatarUrl = full) else chat
-                    }
+                    myAvatarUrl = full
+                    android.util.Log.d("FederVM", "avatar updated: $full")
                 }
                 pullRefresh()
             } catch (e: Exception) {
@@ -1430,12 +1455,11 @@ fun FederApp() {
                     if (targetTab == 1) {
                         ContactsScreen(contacts = viewModel.chats.filter { it.username != "demo" && it.username != "123" && it.username != "saved_messages" && !it.isGroup }, onBack = { viewModel.selectedTab = 0 }, onContactClick = { username -> viewModel.selectedChat = username; viewModel.markChatRead(username) }, onNewGroup = { viewModel.showNewGroup = true }, onNewChannel = { viewModel.showNewChannel = true }, isSearchVisible = viewModel.isSearchVisible, searchQuery = viewModel.searchQuery, onSearchChange = { viewModel.searchQuery = it }, onToggleSearch = { viewModel.isSearchVisible = !viewModel.isSearchVisible })
                     } else if (targetTab == 2) {
-                        val myProfileItem = viewModel.chats.find { it.username == "demo" }
                         MyProfileScreen(
                             username = viewModel.currentUsername.ifEmpty { "demo" },
-                            displayName = myProfileItem?.name ?: "Demo",
+                            displayName = viewModel.chats.find { it.username == "demo" }?.name ?: "Demo",
                             phone = "",
-                            avatarUrl = myProfileItem?.avatarUrl,
+                            avatarUrl = viewModel.myAvatarUrl,
                             onSetPhoto = { input -> viewModel.uploadAvatar(input) },
                             onEditInfo = { },
                             onSettings = { viewModel.selectedTab = 3 },
