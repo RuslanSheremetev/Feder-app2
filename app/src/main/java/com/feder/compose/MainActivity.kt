@@ -640,6 +640,20 @@ logWs("ProfileMedia: URLS=${urls.size}")
         }
     }
 
+
+    fun sendLogToServer(message: String) {
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try {
+                val json = org.json.JSONObject().apply { put("log", message) }
+                val request = okhttp3.Request.Builder()
+                    .url("$server/api/logs")
+                    .post(json.toString().toRequestBody("application/json".toMediaType()))
+                    .build()
+                client.newCall(request).execute().close()
+            } catch (_: Exception) {}
+        }
+    }
+
     fun loadMyProfile() {
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
             try {
@@ -653,7 +667,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 if (body != null) {
                     val json = org.json.JSONObject(body)
                     myAvatarUrl = json.optString("avatar_url", null)
-                    android.util.Log.d("FederAvatar", "loadMyProfile response: $body")
+                    sendLogToServer("FederAvatar: loadMyProfile response: $body")
                     android.util.Log.d("FederVM", "loadMyProfile: avatarUrl=$myAvatarUrl")
                 }
             } catch (e: Exception) {
@@ -736,7 +750,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
         }
     }
 fun uploadAvatar(input: java.io.InputStream) {
-        android.util.Log.d("FederAvatar", "uploadAvatar called")
+        sendLogToServer("FederAvatar: uploadAvatar called")
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
             try {
                 val me = currentUsername.ifEmpty { "demo" }
@@ -744,7 +758,7 @@ fun uploadAvatar(input: java.io.InputStream) {
                     FederFileUploader.uploadPhoto(input, "avatar_$me.jpg", token, me)
                 }
                 input.close()
-                android.util.Log.d("FederAvatar", "uploaded=$uploaded")
+                sendLogToServer("FederAvatar: uploaded=$uploaded")
                 if (uploaded == null) { android.util.Log.e("FederVM", "avatar upload null"); return@launch }
                 val full = when {
                     uploaded.startsWith("http") -> uploaded
@@ -764,11 +778,11 @@ fun uploadAvatar(input: java.io.InputStream) {
                 val code = resp.code
                 val rb = resp.body?.string() ?: ""
                 resp.close()
-                android.util.Log.d("FederAvatar", "PUT response: code=$code body=$rb")
+                sendLogToServer("FederAvatar: PUT response: code=$code body=$rb")
                 android.util.Log.d("FederVM", "avatar update: $code $rb")
                 if (code == 200) {
                     myAvatarUrl = full
-                    android.util.Log.d("FederAvatar", "myAvatarUrl updated to: $full")
+                    sendLogToServer("FederAvatar: myAvatarUrl updated to: $full")
                     android.util.Log.d("FederVM", "avatar updated: $full")
                 }
                 pullRefresh()
