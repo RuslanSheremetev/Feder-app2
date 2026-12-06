@@ -64,15 +64,16 @@ fun MyProfileScreen(
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val avatarContext = androidx.compose.ui.platform.LocalContext.current
+    var showPhotoSheet by remember { mutableStateOf(false) }
+    val sheetCtx = LocalContext.current
+    var showEditInfo by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(RequestPermission()) { granted ->
         if (granted) showPhotoSheet = true
     }
     val avatarPicker = rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) avatarContext.contentResolver.openInputStream(uri)?.let { onSetPhoto(it) }
     }
-    var showPhotoSheet by remember { mutableStateOf(false) }
-    var showEditInfo by remember { mutableStateOf(false) }
-    var showSettings by remember { mutableStateOf(false) }
     
     
     var photoUris by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
@@ -178,7 +179,15 @@ fun MyProfileScreen(
                     label = "Set Photo",
                     modifier = Modifier.weight(1f),
                     onClick = { 
-                        avatarPicker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        if (androidx.core.content.ContextCompat.checkSelfPermission(
+                                LocalContext.current,
+                                android.Manifest.permission.READ_MEDIA_IMAGES
+                            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        ) {
+                            showPhotoSheet = true
+                        } else {
+                            permissionLauncher.launch(android.Manifest.permission.READ_MEDIA_IMAGES)
+                        }
                     }
                 )
                 ProfileActionButton(
