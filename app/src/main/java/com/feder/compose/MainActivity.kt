@@ -1468,17 +1468,24 @@ fun FederApp() {
                         Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
                 } else {
-                    Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(if (viewModel.selectedTab == 1) Alignment.CenterHorizontally else Alignment.Start).clickable { viewModel.showStories = false })
-                    IconButton(onClick = {
-                        viewModel.isSearchVisible = !viewModel.isSearchVisible
-                        if (!viewModel.isSearchVisible) viewModel.searchQuery = ""
-                    }) {
-                        Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                    if (viewModel.selectedTab == 3) {
+                        IconButton(onClick = { viewModel.selectedTab = 0 }) {
+                            Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(24.dp))
+                        }
+                        Text("Settings", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally))
+                    } else {
+                        Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(if (viewModel.selectedTab == 1) Alignment.CenterHorizontally else Alignment.Start).clickable { viewModel.showStories = false })
+                        IconButton(onClick = {
+                            viewModel.isSearchVisible = !viewModel.isSearchVisible
+                            if (!viewModel.isSearchVisible) viewModel.searchQuery = ""
+                        }) {
+                            Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                        }
                     }
                 }
                 Box(Modifier.align(Alignment.CenterVertically)) {
                     var showMoreMenu by remember { mutableStateOf(false) }
-                    if (viewModel.selectedTab != 1) {
+                    if (viewModel.selectedTab != 1 && viewModel.selectedTab != 3) {
                         Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.padding(start = 16.dp, end = 6.dp).size(24.dp).clickable { showMoreMenu = true })
                     }
                     if (showMoreMenu) {
