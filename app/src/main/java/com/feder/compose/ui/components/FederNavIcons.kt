@@ -33,8 +33,7 @@ val FederChatsIcon: ImageVector by lazy {
             curveTo(6.05f, 5.78f, 7.24f, 4.7f, 8.65f, 4.01f)
             curveTo(10.07f, 3.32f, 11.65f, 3.05f, 13.2f, 3.25f)
             curveTo(15.3f, 3.5f, 17.2f, 4.6f, 18.52f, 6.27f)
-            curveTo(19.83f, 7.93f, 20.55f, 10.02f, 20.52f, 12.17f)
-            close()
+            curveTo(19.83f, 7.93f, 21f, 9.6f, 21f, 11.5f)
         }
     }.build()
 }
