@@ -300,13 +300,46 @@ fun MyProfileScreen(
                 Icon(Icons.Filled.QrCode, "QR", tint = TextMain, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.weight(1f))
+            var showMoreMenu by remember { mutableStateOf(false) }
             Box(
                 Modifier
                     .size(40.dp)
-                    .clickable { /* More */ },
+                    .clickable { showMoreMenu = true },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.Filled.MoreVert, "More", tint = TextMain, modifier = Modifier.size(20.dp))
+            }
+            if (showMoreMenu) {
+                androidx.compose.ui.window.Popup(
+                    alignment = Alignment.TopEnd,
+                    onDismissRequest = { showMoreMenu = false },
+                    properties = androidx.compose.ui.window.PopupProperties(focusable = true)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0xFF2A2A2A),
+                        shadowElevation = 8.dp,
+                        modifier = Modifier.padding(top = 8.dp, end = 16.dp).width(IntrinsicSize.Max)
+                    ) {
+                        Column(Modifier.padding(vertical = 8.dp)) {
+                            Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Filled.Palette, "Change profile color", tint = Color(0xFF8A919E), modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(12.dp))
+                                Text("Change profile color", color = Color(0xFFE5E2E1), fontSize = 14.sp)
+                            }
+                            Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Filled.AlternateEmail, "Change username", tint = Color(0xFF8A919E), modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(12.dp))
+                                Text("Change username", color = Color(0xFFE5E2E1), fontSize = 14.sp)
+                            }
+                            Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Filled.Link, "Copy link to profile", tint = Color(0xFF8A919E), modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(12.dp))
+                                Text("Copy link to profile", color = Color(0xFFE5E2E1), fontSize = 14.sp)
+                            }
+                        }
+                    }
+                }
             }
         }
     }
