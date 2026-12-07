@@ -1141,13 +1141,14 @@ fun FederApp() {
                     )
                 }
                 viewModel.showNewChannel -> {
+                    val appCtxForChannel = androidx.compose.ui.platform.LocalContext.current.applicationContext
                     if (viewModel.channelStep == 2) {
                     com.feder.compose.ui.screen.CreateChannelScreen(
                         onBack = { viewModel.channelStep = 1 },
-                        onNext = { name, isPrivate ->
+                        onNext = { name, isPrivate, avatarUri ->
                             viewModel.showNewChannel = false
                             viewModel.channelStep = 0
-                            viewModel.createGroupViaOkHttp("channel:$name", viewModel.pendingGroupMembers.map { it.username }) { groupId ->
+                            viewModel.createGroupViaOkHttp("channel:$name", viewModel.pendingGroupMembers.map { it.username }, avatarUri, context = appCtxForChannel) { groupId ->
                                 val uname = "channel:$name"
                                 val addLocal = {
                                     if (viewModel.chats.none { it.username == uname }) {

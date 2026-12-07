@@ -40,7 +40,7 @@ fun ChannelDetailsScreen(
     members: List<ChatItem>,
     myUsername: String = "demo",
     onBack: () -> Unit,
-    onCreate: (name: String, members: List<String>) -> Unit
+    onCreate: (name: String, members: List<String>, avatarUri: android.net.Uri?) -> Unit
 ) {
     var groupName by remember { mutableStateOf("") }
     val ctx = LocalContext.current
@@ -66,7 +66,7 @@ fun ChannelDetailsScreen(
                 Text("New Channel", fontSize = 22.sp, fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                 IconButton(
-                    onClick = { if (canCreate) onCreate(groupName, members.map { it.username }) },
+                    onClick = { if (canCreate) onCreate(groupName, members.map { it.username }, avatarUri) },
                     enabled = canCreate
                 ) {
                     Icon(Icons.Filled.Check, "create",

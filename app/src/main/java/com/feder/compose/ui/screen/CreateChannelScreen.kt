@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreateChannelScreen(onBack: () -> Unit, onNext: (name: String, isPrivate: Boolean) -> Unit) {
+fun CreateChannelScreen(onBack: () -> Unit, onNext: (name: String, isPrivate: Boolean, avatarUri: android.net.Uri?) -> Unit) {
     var avatarUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var showAvatarSheet by remember { mutableStateOf(false) }
     val pickAvatar = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) avatarUri = uri }
@@ -57,7 +57,7 @@ fun CreateChannelScreen(onBack: () -> Unit, onNext: (name: String, isPrivate: Bo
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back", tint = MaterialTheme.colorScheme.onSurface) }
             Text("New Channel", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-            IconButton(onClick = { if (name.isNotBlank()) onNext(name, isPrivate) }, enabled = name.isNotBlank()) {
+            IconButton(onClick = { if (name.isNotBlank()) onNext(name, isPrivate, avatarUri) }, enabled = name.isNotBlank()) {
                 Icon(Icons.Filled.Check, "Continue", tint = if (name.isNotBlank()) blue else sub)
             }
         }
