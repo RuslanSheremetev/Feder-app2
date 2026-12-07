@@ -220,7 +220,10 @@ class ChatViewModel : ViewModel() {
     var currentUsername by mutableStateOf("")
     var wsManager: ProWebSocket? = null
     var chats by mutableStateOf<List<ChatItem>>(emptyList())
-    var myAvatarUrl by mutableStateOf<String?>(null)
+    var myAvatarUrl by mutableStateOf<String?>(
+        this.getSharedPreferences("feder_prefs", Context.MODE_PRIVATE)
+            .getString("my_avatar_url", null)
+    )
     var lastMsgStatuses by mutableStateOf<Map<String, String>>(emptyMap())
     // === GROUP_CACHE_V1 ===
     val groupMembersCache = androidx.compose.runtime.mutableStateMapOf<String, List<String>>()
@@ -667,6 +670,10 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 if (body != null) {
                     val json = org.json.JSONObject(body)
                     myAvatarUrl = json.optString("avatar_url", null)
+                    myAvatarUrl?.let { url ->
+                        this.getSharedPreferences("feder_prefs", Context.MODE_PRIVATE)
+                            .edit().putString("my_avatar_url", url).apply()
+                    }
                     sendLogToServer("FederAvatar: loadMyProfile response: $body")
                     android.util.Log.d("FederVM", "loadMyProfile: avatarUrl=$myAvatarUrl")
                 }
@@ -782,6 +789,8 @@ fun uploadAvatar(input: java.io.InputStream) {
                 android.util.Log.d("FederVM", "avatar update: $code $rb")
                 if (code == 200) {
                     myAvatarUrl = full
+                    this.getSharedPreferences("feder_prefs", Context.MODE_PRIVATE)
+                        .edit().putString("my_avatar_url", full).apply()
                     // Обновляем также в списке чатов (для нижней аватарки в навбаре)
                     chats = chats.map { 
                         if (it.username == me) it.copy(avatarUrl = full) else it 
