@@ -1957,7 +1957,14 @@ if (chat.isGroup) {
             }
 
             }
-            // Bottom menu overlay
+            // Bottom menu overlay (скрываем на настройках и вложенных экранах)
+            val hideBottomBar = viewModel.selectedTab == 3 ||
+                viewModel.selectedProfile != null ||
+                viewModel.showGroupInfo != null ||
+                viewModel.showAddMembers != null ||
+                viewModel.showNewGroup || viewModel.showNewChannel ||
+                viewModel.showSavedProfile
+            if (!hideBottomBar)
             Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 8.dp)) {
                 Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = Color(0xFF1C1B1B), shadowElevation = 14.dp, tonalElevation = 0.dp, border = BorderStroke(0.3.dp, Color(0xFF404752).copy(alpha = 0.12f))) {
                     Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
