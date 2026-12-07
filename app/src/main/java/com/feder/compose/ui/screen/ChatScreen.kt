@@ -300,10 +300,9 @@ fun ChannelPostBubble(
                     coil.compose.AsyncImage(
                         model = chUrl,
                         contentDescription = null,
-                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .aspectRatio(3f / 4f) // Пропорции 3:4 (портрет) для вытянутой карточки
                             .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                             .clickable { onPhotoClick?.invoke() }
                     )
