@@ -259,7 +259,7 @@ fun MyProfileScreen(
                 modifier = Modifier.padding(horizontal = 40.dp)
             )
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(16.dp))
 
             // ─── Add a post ───
             Surface(
