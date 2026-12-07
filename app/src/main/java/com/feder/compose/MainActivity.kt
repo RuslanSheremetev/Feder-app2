@@ -1368,6 +1368,7 @@ fun FederApp() {
             // у них свой плавающий хедер
             val hideTopBar =
                 
+                viewModel.selectedTab == 3 ||
                 viewModel.selectedTab == 2 ||
                 viewModel.selectedProfile != null ||
                 viewModel.showGroupInfo != null ||
