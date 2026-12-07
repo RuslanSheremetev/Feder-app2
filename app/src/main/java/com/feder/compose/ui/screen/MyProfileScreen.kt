@@ -389,7 +389,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}) {
     val gray = Color(0xFF7D8B99)
     Column(Modifier.fillMaxSize().background(Color(0xFF131313)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(CircleShape).background(card).clickable { onBack() }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).clickable { onBack() }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))
@@ -512,11 +512,11 @@ fun ProfileSettingsScreen(
         Spacer(Modifier.height(24.dp))
         }
         Row(Modifier.fillMaxWidth().align(Alignment.TopCenter).zIndex(10f).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(CircleShape).background(card).clickable { onBack() }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).clickable { onBack() }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.weight(1f))
-            Row(Modifier.clip(RoundedCornerShape(50)).background(card).padding(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(16.dp))
                 Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.size(24.dp))
