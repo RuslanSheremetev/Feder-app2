@@ -117,7 +117,7 @@ fun NewGroupScreen(
                                 contentScale = androidx.compose.ui.layout.ContentScale.Crop
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(c.name, color = Color.White, fontSize = 17.sp)
+                            Text(c.name, color = Color.White, fontSize = 13.sp)
                         }
                     }
                 }
