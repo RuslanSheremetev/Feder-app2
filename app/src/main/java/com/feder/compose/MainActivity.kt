@@ -841,11 +841,22 @@ fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android
                     sendLogToServer("GroupAvatar: start upload, uri=$avatarUri")
                     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                         try {
+                            sendLogToServer("GroupAvatar: opening stream...")
                             val stream = context?.contentResolver?.openInputStream(avatarUri)
                             sendLogToServer("GroupAvatar: stream opened, size=${stream?.available() ?: 0}")
-                            val uploaded = FederFileUploader.uploadPhoto(
-                                stream!!, "group_avatar_${name}.jpg", token, name
-                            )
+                            if (stream == null) {
+                                sendLogToServer("GroupAvatar: ERROR stream is null!")
+                                return@launch
+                            }
+                            sendLogToServer("GroupAvatar: calling uploadPhoto...")
+                            val uploaded = try {
+                                FederFileUploader.uploadPhoto(
+                                    stream, "group_avatar_${name}.jpg", token, name
+                                )
+                            } catch (uploadEx: Exception) {
+                                sendLogToServer("GroupAvatar: uploadPhoto EXCEPTION: ${uploadEx.message}")
+                                null
+                            }
                             stream.close()
                             sendLogToServer("GroupAvatar: uploadPhoto returned=$uploaded")
                             if (uploaded != null) {
