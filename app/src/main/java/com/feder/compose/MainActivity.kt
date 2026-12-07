@@ -223,6 +223,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var currentUsername by mutableStateOf("")
     var wsManager: ProWebSocket? = null
     var chats by mutableStateOf<List<ChatItem>>(emptyList())
+    var myPhone by mutableStateOf<String?>(null)
     var myAvatarUrl by mutableStateOf<String?>(
         prefs.getString("my_avatar_url", null)
     )
@@ -671,6 +672,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 response.close()
                 if (body != null) {
                     val json = org.json.JSONObject(body)
+                    myPhone = json.optString("phone", null)
                     myAvatarUrl = json.optString("avatar_url", null)
                     myAvatarUrl?.let { url ->
                         prefs.edit().putString("my_avatar_url", url).apply()
@@ -1541,7 +1543,7 @@ fun FederApp() {
                         MyProfileScreen(
                             username = viewModel.currentUsername.ifEmpty { "demo" },
                             displayName = viewModel.chats.find { it.username == "demo" }?.name ?: "Demo",
-                            phone = "",
+                            phone = viewModel.myPhone ?: "",
                             avatarUrl = viewModel.myAvatarUrl,
                             onSetPhoto = { input -> viewModel.uploadAvatar(input) },
                             onEditInfo = { },
