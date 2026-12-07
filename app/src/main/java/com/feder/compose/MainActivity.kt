@@ -79,6 +79,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
+import android.app.Application
 import androidx.lifecycle.viewModelScope
 import com.feder.compose.data.FederDatabase
 import com.feder.compose.repository.ChatRepository
@@ -162,7 +164,8 @@ fun formatTimestamp(timestamp: String?): String {
     } catch (e: Exception) { timestamp.takeLast(5) }
 }
 
-class ChatViewModel : ViewModel() {
+class ChatViewModel(app: Application) : AndroidViewModel(app) {
+    private val prefs = app.getSharedPreferences("feder_prefs", Context.MODE_PRIVATE)
     fun shareContact(toUser: String, contactName: String, contactPhones: String, contactAvatar: String) {
         kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             try {
@@ -221,8 +224,7 @@ class ChatViewModel : ViewModel() {
     var wsManager: ProWebSocket? = null
     var chats by mutableStateOf<List<ChatItem>>(emptyList())
     var myAvatarUrl by mutableStateOf<String?>(
-        this.getSharedPreferences("feder_prefs", Context.MODE_PRIVATE)
-            .getString("my_avatar_url", null)
+        prefs.getString("my_avatar_url", null)
     )
     var lastMsgStatuses by mutableStateOf<Map<String, String>>(emptyMap())
     // === GROUP_CACHE_V1 ===
@@ -671,8 +673,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     val json = org.json.JSONObject(body)
                     myAvatarUrl = json.optString("avatar_url", null)
                     myAvatarUrl?.let { url ->
-                        this.getSharedPreferences("feder_prefs", Context.MODE_PRIVATE)
-                            .edit().putString("my_avatar_url", url).apply()
+                        prefs.edit().putString("my_avatar_url", url).apply()
                     }
                     sendLogToServer("FederAvatar: loadMyProfile response: $body")
                     android.util.Log.d("FederVM", "loadMyProfile: avatarUrl=$myAvatarUrl")
@@ -789,8 +790,7 @@ fun uploadAvatar(input: java.io.InputStream) {
                 android.util.Log.d("FederVM", "avatar update: $code $rb")
                 if (code == 200) {
                     myAvatarUrl = full
-                    this.getSharedPreferences("feder_prefs", Context.MODE_PRIVATE)
-                        .edit().putString("my_avatar_url", full).apply()
+                    prefs.edit().putString("my_avatar_url", full).apply()
                     // Обновляем также в списке чатов (для нижней аватарки в навбаре)
                     chats = chats.map { 
                         if (it.username == me) it.copy(avatarUrl = full) else it 
