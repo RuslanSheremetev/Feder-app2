@@ -1376,21 +1376,7 @@ fun FederApp() {
                 if (viewModel.selectedTab == 0) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { viewModel.showStories = !viewModel.showStories }) {
                     if (viewModel.showStories) {
-                        // Пустой кружок с той же обводкой, что и аватарка историй
-                        val slot = 28.dp
-                        val ringColor = Color.White
-                        Box(
-                            modifier = Modifier
-                                .size(slot)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surface)
-                                .border(2.dp, ringColor, CircleShape)
-                                .padding(1.dp)
-                                .clickable { viewModel.showStories = false },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            // центр пустой — индикатор раскрытых историй
-                        }
+                        // Круг убран по запросу
                     } else {
                         // ─── Аватарки авторов историй (0..3) ───
                         val feed = viewModel.storiesFeed.take(3)
