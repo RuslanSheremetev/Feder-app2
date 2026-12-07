@@ -466,6 +466,10 @@ fun ProfileSettingsScreen(
 ) {
     val card = Color(0xFF1F1F1F)
     val gray = Color(0xFF7D8B99)
+    val searchVisible = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val searchQuery = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    val q = searchQuery.value.trim().lowercase()
+    fun vis(t: String, s: String) = q.isEmpty() || t.lowercase().contains(q) || s.lowercase().contains(q)
     val avatarFullUrl = when {
         avatarUrl.isNullOrEmpty() -> {
                     android.util.Log.d("MyProfile", "avatarUrl is null/empty, using default")
@@ -490,32 +494,59 @@ fun ProfileSettingsScreen(
         Text(if (phone.isBlank()) "@$username" else "$phone · @$username", color = gray, fontSize = 16.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         Spacer(Modifier.height(20.dp))
         Column(Modifier.fillMaxWidth()) {
-            SettingsRow(Icons.Filled.Person, Color(0xFF339DFF), "Account", "Number, Username, Bio", onClick = onAccount)
-            SettingsRow(Icons.Filled.Chat, Color(0xFFF5A623), "Chat Settings", "Wallpaper, Night Mode, Animations")
-            SettingsRow(Icons.Filled.VpnKey, Color(0xFF4CAF50), "Privacy & Security", "Last Seen, Devices, Passkeys")
-            SettingsRow(Icons.Filled.VolumeUp, Color(0xFFE5545F), "Notifications", "Sounds, Calls, Badges")
-            SettingsRow(Icons.Filled.PieChart, Color(0xFF5B8EF7), "Data and Storage", "Media download settings")
-            SettingsRow(Icons.Filled.Folder, Color(0xFF339DFF), "Chat Folders", "Sort chats into folders")
-            SettingsRow(Icons.Filled.Laptop, Color(0xFF2BB3C9), "Devices", "Manage connected devices")
-            SettingsRow(Icons.Filled.BatteryStd, Color(0xFFF5872B), "Power Saving", "Reduce power usage on low charge")
-            SettingsRow(Icons.Filled.Language, Color(0xFF9C5FD4), "Language", "English")
+            if (vis("Account", "Number, Username, Bio")) SettingsRow(Icons.Filled.Person, Color(0xFF339DFF), "Account", "Number, Username, Bio", onClick = onAccount)
+            if (vis("Chat Settings", "Wallpaper, Night Mode, Animations")) SettingsRow(Icons.Filled.Chat, Color(0xFFF5A623), "Chat Settings", "Wallpaper, Night Mode, Animations")
+            if (vis("Privacy & Security", "Last Seen, Devices, Passkeys")) SettingsRow(Icons.Filled.VpnKey, Color(0xFF4CAF50), "Privacy & Security", "Last Seen, Devices, Passkeys")
+            if (vis("Notifications", "Sounds, Calls, Badges")) SettingsRow(Icons.Filled.VolumeUp, Color(0xFFE5545F), "Notifications", "Sounds, Calls, Badges")
+            if (vis("Data and Storage", "Media download settings")) SettingsRow(Icons.Filled.PieChart, Color(0xFF5B8EF7), "Data and Storage", "Media download settings")
+            if (vis("Chat Folders", "Sort chats into folders")) SettingsRow(Icons.Filled.Folder, Color(0xFF339DFF), "Chat Folders", "Sort chats into folders")
+            if (vis("Devices", "Manage connected devices")) SettingsRow(Icons.Filled.Laptop, Color(0xFF2BB3C9), "Devices", "Manage connected devices")
+            if (vis("Power Saving", "Reduce power usage on low charge")) SettingsRow(Icons.Filled.BatteryStd, Color(0xFFF5872B), "Power Saving", "Reduce power usage on low charge")
+            if (vis("Language", "English")) SettingsRow(Icons.Filled.Language, Color(0xFF9C5FD4), "Language", "English")
         }
         Spacer(Modifier.height(12.dp))
         Column(Modifier.fillMaxWidth()) {
-            SettingsRow(Icons.Filled.DarkMode, Color(0xFF7C4DFF), "Night Mode", "System default")
-            SettingsRow(Icons.Filled.PersonAdd, Color(0xFF9C5FD4), "Invite Friends", "Share Feder with others")
+            if (vis("Night Mode", "System default")) SettingsRow(Icons.Filled.DarkMode, Color(0xFF7C4DFF), "Night Mode", "System default")
+            if (vis("Invite Friends", "Share Feder with others")) SettingsRow(Icons.Filled.PersonAdd, Color(0xFF9C5FD4), "Invite Friends", "Share Feder with others")
         }
         Spacer(Modifier.height(24.dp))
         }
         Row(Modifier.fillMaxWidth().align(Alignment.TopCenter).zIndex(10f).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clickable { onBack() }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(22.dp))
-            }
-            Spacer(Modifier.weight(1f))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
-                Spacer(Modifier.width(16.dp))
-                Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.size(24.dp))
+            if (searchVisible.value) {
+                Box(Modifier.size(40.dp).clickable { searchVisible.value = false; searchQuery.value = "" }, contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(22.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(Color(0xFF1F1F1F)).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    androidx.compose.foundation.text.BasicTextField(
+                        value = searchQuery.value,
+                        onValueChange = { searchQuery.value = it },
+                        singleLine = true,
+                        textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 16.sp),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF339DFF)),
+                        modifier = Modifier.fillMaxWidth(),
+                        decorationBox = { inner ->
+                            Box {
+                                if (searchQuery.value.isEmpty()) Text("Search settings...", color = Color(0xFF6B7280), fontSize = 16.sp)
+                                inner()
+                            }
+                        }
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.size(40.dp).clickable { searchVisible.value = false; searchQuery.value = "" }, contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                }
+            } else {
+                Box(Modifier.size(40.dp).clickable { onBack() }, contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(22.dp))
+                }
+                Spacer(Modifier.weight(1f))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp).clickable { searchVisible.value = true })
+                    Spacer(Modifier.width(16.dp))
+                    Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.size(24.dp))
+                }
             }
         }
     }
