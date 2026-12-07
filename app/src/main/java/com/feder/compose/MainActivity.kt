@@ -1385,7 +1385,7 @@ fun FederApp() {
                             val slot = 28.dp
                             val overlap = 14.dp   // насколько перекрываются
                             val totalWidth = slot + overlap * (visible - 1).coerceAtLeast(0)
-                            Box(Modifier.width(totalWidth).height(36.dp)) {
+                            Box(Modifier.width(totalWidth).height(slot)) {
                                 // рисуем справа налево, чтобы левый был ПОВЕРХ
                                 feed.reversed().forEachIndexed { idx, user ->
                                     val z = (visible - idx).toFloat()
@@ -1462,7 +1462,7 @@ fun FederApp() {
                         Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
                 } else {
-                    Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(if (viewModel.selectedTab == 1) Alignment.CenterHorizontally else Alignment.Start))
+                    Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(if (viewModel.selectedTab == 1) Alignment.CenterHorizontally else Alignment.Start).clickable { viewModel.showStories = false })
                     IconButton(onClick = {
                         viewModel.isSearchVisible = !viewModel.isSearchVisible
                         if (!viewModel.isSearchVisible) viewModel.searchQuery = ""
