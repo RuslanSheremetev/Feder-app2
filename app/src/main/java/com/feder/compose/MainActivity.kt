@@ -838,7 +838,7 @@ fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android
                 } catch (e: Exception) { null }
                 android.util.Log.d("FederVM", "Group created: $name, id=$groupId")
                 onCreated?.invoke(groupId)
-                // === GROUP_AVATAR_UPLOAD_V1 ===
+                // === GROUP_AVATAR_UPLOAD_V2 (callback) ===
                 if (avatarUri != null) {
                     sendLogToServer("GroupAvatar: start upload, uri=$avatarUri")
                     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
@@ -850,21 +850,30 @@ fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android
                                 sendLogToServer("GroupAvatar: ERROR stream is null!")
                                 return@launch
                             }
-                            sendLogToServer("GroupAvatar: calling uploadPhoto...")
-                            val uploaded = try {
-                                FederFileUploader.uploadPhoto(
-                                    stream, "group_avatar_${name}.jpg", token, name
-                                )
-                            } catch (uploadEx: Exception) {
-                                sendLogToServer("GroupAvatar: uploadPhoto EXCEPTION: ${uploadEx.message}")
-                                null
-                            }
+                            sendLogToServer("GroupAvatar: calling uploadPhoto with callback...")
+                            val latch = java.util.concurrent.CountDownLatch(1)
+                            var uploaded: String? = null
+                            var uploadError: String? = null
+                            FederFileUploader.uploadPhoto(
+                                stream, "group_avatar_${name}.jpg", token, name,
+                                onComplete = { url ->
+                                    uploaded = url
+                                    sendLogToServer("GroupAvatar: onComplete callback: $url")
+                                    latch.countDown()
+                                },
+                                onError = { err ->
+                                    uploadError = err
+                                    sendLogToServer("GroupAvatar: onError callback: $err")
+                                    latch.countDown()
+                                }
+                            )
                             stream.close()
-                            sendLogToServer("GroupAvatar: uploadPhoto returned=$uploaded")
+                            latch.await(10, java.util.concurrent.TimeUnit.SECONDS)
+                            sendLogToServer("GroupAvatar: uploadPhoto result=$uploaded error=$uploadError")
                             if (uploaded != null) {
                                 val fullUrl = when {
-                                    uploaded.startsWith("http") -> uploaded
-                                    uploaded.startsWith("/") -> "http://2.26.71.102:8012$uploaded"
+                                    uploaded!!.startsWith("http") -> uploaded
+                                    uploaded!!.startsWith("/") -> "http://2.26.71.102:8012$uploaded"
                                     else -> "http://2.26.71.102:8012/uploads/$uploaded"
                                 }
                                 val json = org.json.JSONObject().apply {
@@ -886,7 +895,7 @@ fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android
                         }
                     }
                 }
-                // === /GROUP_AVATAR_UPLOAD_V1 ===
+                // === /GROUP_AVATAR_UPLOAD_V2 ===
             } else {
                 android.util.Log.e("FederVM", "Group create failed: $respBody")
                 onCreated?.invoke(null)
