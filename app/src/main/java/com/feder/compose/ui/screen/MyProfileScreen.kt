@@ -478,7 +478,7 @@ fun ProfileSettingsScreen(
         else -> "http://2.26.71.102:8010$avatarUrl"
     }
     Box(Modifier.fillMaxSize().background(Color(0xFF131313))) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 12.dp, bottom = 8.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp).padding(top = 40.dp, bottom = 8.dp)) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(Modifier.size(120.dp)) {
                 AsyncImage(model = avatarFullUrl, contentDescription = null, modifier = Modifier.size(120.dp).clip(CircleShape), contentScale = ContentScale.Crop)
