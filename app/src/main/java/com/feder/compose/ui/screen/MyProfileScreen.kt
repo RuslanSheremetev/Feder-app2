@@ -397,7 +397,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}) {
             Spacer(Modifier.width(56.dp))
         }
         Spacer(Modifier.height(12.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
+        Column(Modifier.fillMaxWidth()) {
             Text("Your name", color = blue, fontSize = 14.sp, modifier = Modifier.padding(16.dp))
             Text("Руслан", color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
             Text("Погребняк", color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
@@ -409,7 +409,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}) {
         }
         Text("A few words about you.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
         Spacer(Modifier.height(16.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
+        Column(Modifier.fillMaxWidth()) {
             Text("Your Info", color = blue, fontSize = 14.sp, modifier = Modifier.padding(16.dp))
             InfoRow(Icons.Filled.Call, Color(0xFF4CAF50), "+7 (950) 671-58-04", "Tap to change phone number")
             InfoRow(Icons.Filled.AlternateEmail, Color(0xFFF5A623), "@Pogrebnyakryu", "Username")
@@ -418,13 +418,13 @@ fun EditInfoScreen(onBack: () -> Unit = {}) {
         Text("Only your contacts can see your birthday.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
         
         Spacer(Modifier.height(16.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
+        Column(Modifier.fillMaxWidth()) {
             InfoRow(Icons.Filled.Campaign, Color(0xFFF5A623), "Personal channel", trailing = "Add")
 
         }
         Text("Add a bot to answer messages on your behalf.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
         Spacer(Modifier.height(16.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
+        Column(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth().clickable { }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.PersonAdd, null, tint = blue, modifier = Modifier.size(26.dp))
                 Spacer(Modifier.width(16.dp))
@@ -489,7 +489,7 @@ fun ProfileSettingsScreen(
         Spacer(Modifier.height(4.dp))
         Text(if (phone.isBlank()) "@$username" else "$phone · @$username", color = gray, fontSize = 16.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         Spacer(Modifier.height(20.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
+        Column(Modifier.fillMaxWidth()) {
             SettingsRow(Icons.Filled.Person, Color(0xFF339DFF), "Account", "Number, Username, Bio", onClick = onAccount)
             SettingsRow(Icons.Filled.Chat, Color(0xFFF5A623), "Chat Settings", "Wallpaper, Night Mode, Animations")
             SettingsRow(Icons.Filled.VpnKey, Color(0xFF4CAF50), "Privacy & Security", "Last Seen, Devices, Passkeys")
@@ -501,7 +501,7 @@ fun ProfileSettingsScreen(
             SettingsRow(Icons.Filled.Language, Color(0xFF9C5FD4), "Language", "English")
         }
         Spacer(Modifier.height(12.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
+        Column(Modifier.fillMaxWidth()) {
             SettingsRow(Icons.Filled.DarkMode, Color(0xFF7C4DFF), "Night Mode", "System default")
             SettingsRow(Icons.Filled.PersonAdd, Color(0xFF9C5FD4), "Invite Friends", "Share Feder with others")
         }
