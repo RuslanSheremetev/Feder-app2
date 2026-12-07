@@ -488,7 +488,7 @@ fun ProfileSettingsScreen(
         Spacer(Modifier.height(12.dp))
         Text(displayName, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         Spacer(Modifier.height(4.dp))
-        Text("$phone · @$username", color = gray, fontSize = 16.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        Text(if (phone.isBlank()) "@$username" else "$phone · @$username", color = gray, fontSize = 16.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         Spacer(Modifier.height(20.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card)) {
             SettingsRow(Icons.Filled.Person, Color(0xFF339DFF), "Account", "Number, Username, Bio", onClick = onAccount)
