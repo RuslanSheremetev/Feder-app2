@@ -2564,7 +2564,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 }
                             )
                         }
-                        IconButton(onClick = { /* лупа остаётся */ }) {
+                        IconButton(onClick = { forwardSearchMode = false; forwardSearch = "" }) {
                             Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                     } else {
