@@ -477,18 +477,8 @@ fun ProfileSettingsScreen(
                 }
         else -> "http://2.26.71.102:8010$avatarUrl"
     }
-    Column(Modifier.fillMaxSize().background(Color(0xFF131313)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(CircleShape).background(card).clickable { onBack() }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(22.dp))
-            }
-            Spacer(Modifier.weight(1f))
-            Row(Modifier.clip(RoundedCornerShape(50)).background(card).padding(10.dp)) {
-                Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
-                Spacer(Modifier.width(16.dp))
-                Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.size(24.dp))
-            }
-        }
+    Box(Modifier.fillMaxSize().background(Color(0xFF131313))) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp).padding(top = 64.dp, bottom = 8.dp)) {
         Spacer(Modifier.height(16.dp))
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(Modifier.size(120.dp)) {
@@ -520,6 +510,18 @@ fun ProfileSettingsScreen(
             SettingsRow(Icons.Filled.PersonAdd, Color(0xFF9C5FD4), "Invite Friends", "Share Feder with others")
         }
         Spacer(Modifier.height(24.dp))
+        }
+        Row(Modifier.fillMaxWidth().align(Alignment.TopCenter).zIndex(10f).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clip(CircleShape).background(card).clickable { onBack() }, contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.clip(RoundedCornerShape(50)).background(card).padding(10.dp)) {
+                Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(16.dp))
+                Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.size(24.dp))
+            }
+        }
     }
 }
 

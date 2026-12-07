@@ -1550,7 +1550,7 @@ fun FederApp() {
                             onBack = { viewModel.selectedTab = 0 }
                         )
                     } else if (targetTab == 3) {
-                        ProfileSettingsScreen(onBack = { viewModel.selectedTab = 0 }, onAccount = { viewModel.selectedTab = 2 }, avatarUrl = viewModel.chats.find { it.username == viewModel.currentUsername }?.avatarUrl, displayName = viewModel.chats.find { it.username == viewModel.currentUsername }?.name ?: "Demo", phone = "", username = viewModel.currentUsername.ifEmpty { "demo" })
+                        ProfileSettingsScreen(onBack = { viewModel.selectedTab = 0 }, onAccount = { viewModel.selectedTab = 2 }, avatarUrl = viewModel.myAvatarUrl, displayName = viewModel.chats.find { it.username == viewModel.currentUsername }?.name ?: viewModel.currentUsername.ifEmpty { "Demo" }, phone = viewModel.myPhone ?: "", username = viewModel.currentUsername.ifEmpty { "demo" })
                     } else {
                     if (viewModel.isRefreshing) {
                         androidx.compose.material3.CircularProgressIndicator(
