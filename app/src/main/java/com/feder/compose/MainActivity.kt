@@ -843,18 +843,24 @@ fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android
                     sendLogToServer("GroupAvatar: start upload, uri=$avatarUri")
                     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
                         try {
-                            sendLogToServer("GroupAvatar: opening stream...")
-                            val stream = context?.contentResolver?.openInputStream(avatarUri)
-                            sendLogToServer("GroupAvatar: stream opened, size=${stream?.available() ?: 0}")
-                            if (stream == null) {
-                                sendLogToServer("GroupAvatar: ERROR stream is null!")
-                                return@launch
-                            }
-                            sendLogToServer("GroupAvatar: calling uploadPhoto (sync)...")
+                            sendLogToServer("GroupAvatar: decoding+compressing bitmap...")
                             val uploaded = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                FederFileUploader.uploadPhoto(stream, "group_avatar_${name}.jpg", token, name)
+                                val src = context?.contentResolver?.openInputStream(avatarUri)
+                                if (src == null) { sendLogToServer("GroupAvatar: ERROR stream is null!"); return@withContext null }
+                                val orig = android.graphics.BitmapFactory.decodeStream(src)
+                                src.close()
+                                if (orig == null) { sendLogToServer("GroupAvatar: ERROR decode null"); return@withContext null }
+                                val max = 512
+                                val scale = minOf(1f, max.toFloat() / maxOf(orig.width, orig.height))
+                                val bmp = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(orig, (orig.width*scale).toInt().coerceAtLeast(1), (orig.height*scale).toInt().coerceAtLeast(1), true) else orig
+                                val bos = java.io.ByteArrayOutputStream()
+                                bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, bos)
+                                if (bmp != orig) bmp.recycle()
+                                orig.recycle()
+                                val bytes = bos.toByteArray()
+                                sendLogToServer("GroupAvatar: compressed size=${bytes.size}")
+                                FederFileUploader.uploadPhoto(java.io.ByteArrayInputStream(bytes), "group_avatar_${name}.jpg", token, name)
                             }
-                            stream.close()
                             sendLogToServer("GroupAvatar: uploadPhoto returned=$uploaded")
                             if (uploaded != null) {
                                 val fullUrl = when {
