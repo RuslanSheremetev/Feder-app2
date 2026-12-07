@@ -483,9 +483,6 @@ fun ProfileSettingsScreen(
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(Modifier.size(120.dp)) {
                 AsyncImage(model = avatarFullUrl, contentDescription = null, modifier = Modifier.size(120.dp).clip(CircleShape), contentScale = ContentScale.Crop)
-                Box(Modifier.size(40.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Color(0xFF339DFF)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.PhotoCamera, null, tint = Color.White, modifier = Modifier.size(20.dp))
-                }
             }
         }
         Spacer(Modifier.height(12.dp))
