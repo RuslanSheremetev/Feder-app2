@@ -126,9 +126,9 @@ fun SettingsScreen(onBack: () -> Unit = {}, isDarkMode: Boolean = true, onToggle
 fun SettingsCard(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit = {}) {
     Surface(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable(onClick = onClick), shape = RoundedCornerShape(12.dp), color = SurfaceContainerLow) {
         Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).background(PrimaryContainer.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) { Icon(icon, title, tint = Primary, modifier = Modifier.size(24.dp)) }
+            Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(PrimaryContainer.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) { Icon(icon, title, tint = Primary, modifier = Modifier.size(20.dp)) }
             Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) { Text(title, color = OnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold); Text(subtitle, color = Secondary, fontSize = 11.sp) }
+            Column(Modifier.weight(1f)) { Text(title, color = OnSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold); Text(subtitle, color = Secondary, fontSize = 13.sp) }
             Icon(Icons.Filled.ChevronRight, "next", tint = OutlineVariant, modifier = Modifier.size(20.dp))
         }
     }
