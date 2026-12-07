@@ -1909,10 +1909,20 @@ if (chat.isGroup) {
                             }
 
                             if (showDeleteDialog) {
+                                val deleteTitle = when {
+                                    chat.username.startsWith("channel:") -> "Delete channel?"
+                                    chat.isGroup || chat.username.startsWith("group:") -> "Delete group?"
+                                    else -> "Delete chat?"
+                                }
+                                val deleteText = when {
+                                    chat.username.startsWith("channel:") -> "Delete this channel?"
+                                    chat.isGroup || chat.username.startsWith("group:") -> "Delete this group?"
+                                    else -> "Delete this chat?"
+                                }
                                 AlertDialog(
                                     onDismissRequest = { showDeleteDialog = false },
-                                    title = { Text("Delete chat?") },
-                                    text = { Text("Delete this chat?") },
+                                    title = { Text(deleteTitle) },
+                                    text = { Text(deleteText) },
                                     confirmButton = {
                                         TextButton(onClick = {
                                             viewModel.deleteChat(chat.username)
