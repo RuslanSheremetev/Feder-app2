@@ -216,7 +216,7 @@ fun MyProfileScreen(
                 Column(Modifier.padding(16.dp)) {
                     if (phone.isNotEmpty()) {
                         ProfileInfoRow(value = phone, label = "Mobile")
-                        val shownBio = bio.ifBlank { if (username == "demo") "Feder dev demo bio 🛠️" else "" }
+                        val shownBio = bio.ifBlank { if (username == "demo") "Feder dev" else "" }
                         if (shownBio.isNotBlank()) {
                             Text(shownBio, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
                             Text("Bio", color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
