@@ -1377,7 +1377,7 @@ fun FederApp() {
                 viewModel.showAddMembers != null ||
                 viewModel.showNewGroup || viewModel.showNewChannel ||
                 viewModel.showSavedProfile
-            if (!hideTopBar) {
+            AnimatedVisibility(visible = !hideTopBar, enter = fadeIn(tween(200)) + expandVertically(tween(200)), exit = fadeOut(tween(200)) + shrinkVertically(tween(200))) {
             Box(
                 modifier = Modifier.fillMaxWidth().statusBarsPadding().background(Surface).padding(horizontal = if (viewModel.selectedTab == 1 && viewModel.isSearchVisible) 4.dp else 16.dp, vertical = 6.dp)
             ) {
@@ -1506,8 +1506,6 @@ fun FederApp() {
                 }
             }
             }
-            } else {
-                Box(Modifier.height(0.dp))
             }
         },
     ) { padding ->
@@ -1526,13 +1524,7 @@ fun FederApp() {
                     AnimatedContent(
                         targetState = viewModel.selectedTab,
                         transitionSpec = {
-                            if (targetState > initialState) {
-                                (slideInHorizontally(animationSpec = tween(280)) { it } + fadeIn(tween(280)))
-                                    .togetherWith(slideOutHorizontally(animationSpec = tween(280)) { -it / 4 } + fadeOut(tween(280)))
-                            } else {
-                                (slideInHorizontally(animationSpec = tween(280)) { -it } + fadeIn(tween(280)))
-                                    .togetherWith(slideOutHorizontally(animationSpec = tween(280)) { it / 4 } + fadeOut(tween(280)))
-                            }
+                            fadeIn(animationSpec = tween(220)) togetherWith fadeOut(animationSpec = tween(220))
                         },
                         label = "tab_slide"
                     ) { targetTab ->
