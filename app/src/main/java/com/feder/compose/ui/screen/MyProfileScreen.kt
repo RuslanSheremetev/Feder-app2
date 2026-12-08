@@ -473,6 +473,7 @@ fun ProfileSettingsScreen(
     val gray = Color(0xFF7D8B99)
     val searchVisible = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val searchQuery = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    val topPad = androidx.compose.animation.core.animateDpAsState(targetValue = if (searchVisible.value) 76.dp else 24.dp, label = "settingsTopPad")
     val q = searchQuery.value.trim().lowercase()
     fun vis(t: String, s: String) = q.isEmpty() || t.lowercase().contains(q) || s.lowercase().contains(q)
     val avatarFullUrl = when {
@@ -487,7 +488,7 @@ fun ProfileSettingsScreen(
         else -> "http://2.26.71.102:8010$avatarUrl"
     }
     Box(Modifier.fillMaxSize().background(Color(0xFF131313))) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp).padding(top = 24.dp, bottom = 8.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp).padding(top = topPad.value, bottom = 8.dp)) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(Modifier.size(120.dp)) {
                 AsyncImage(model = avatarFullUrl, contentDescription = null, modifier = Modifier.size(120.dp).clip(CircleShape), contentScale = ContentScale.Crop)
