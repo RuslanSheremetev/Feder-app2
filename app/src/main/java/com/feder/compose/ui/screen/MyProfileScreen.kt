@@ -474,7 +474,7 @@ fun ProfileSettingsScreen(
     val gray = Color(0xFF7D8B99)
     val searchVisible = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val searchQuery = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
-    val topPad = androidx.compose.animation.core.animateDpAsState(targetValue = if (searchVisible.value) 76.dp else 24.dp, label = "settingsTopPad")
+    val topPad = androidx.compose.animation.core.animateDpAsState(targetValue = if (searchVisible.value) 76.dp else 44.dp, label = "settingsTopPad")
     val q = searchQuery.value.trim().lowercase()
     fun vis(t: String, s: String) = q.isEmpty() || t.lowercase().contains(q) || s.lowercase().contains(q)
     val avatarFullUrl = when {
