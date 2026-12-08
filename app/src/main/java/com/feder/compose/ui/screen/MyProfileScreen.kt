@@ -55,6 +55,7 @@ fun MyProfileScreen(
     username: String = "demo",
     displayName: String = "Demo User",
     phone: String = "",
+    bio: String = "",
     avatarUrl: String? = null,
     onEditInfo: () -> Unit = {},
     onSetPhoto: (java.io.InputStream) -> Unit = {},
@@ -215,6 +216,10 @@ fun MyProfileScreen(
                 Column(Modifier.padding(16.dp)) {
                     if (phone.isNotEmpty()) {
                         ProfileInfoRow(value = phone, label = "Mobile")
+                        if (bio.isNotBlank()) {
+                            Text(bio, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+                            Text("Bio", color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp, bottom = 10.dp))
+                        }
                     }
                     ProfileInfoRow(value = "@$username", label = "Username")
                 }
