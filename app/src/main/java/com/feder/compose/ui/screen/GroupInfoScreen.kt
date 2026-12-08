@@ -385,6 +385,7 @@ fun GroupInfoScreen(
                                 .align(Alignment.TopCenter)
                                 .offset(y = 60.dp)
                                 .size(avatarSz)
+                                .clickable { pickAvatar.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                                 .clip(CircleShape)
                                 .alpha(avatarA)
                         ) {

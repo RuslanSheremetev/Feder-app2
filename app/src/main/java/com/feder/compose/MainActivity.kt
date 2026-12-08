@@ -920,6 +920,7 @@ fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android
                                 val code = resp.code
                                 resp.close()
                                 sendLogToServer("GroupAvatar: set_avatar response code=$code")
+                                chats.replaceAll { if (it.username == name) it.copy(avatarUrl = fullUrl) else it }
                             }
                         } catch (e: Exception) {
                             sendLogToServer("GroupAvatar: upload failed: ${e.message}")
@@ -1211,6 +1212,7 @@ fun FederApp() {
                         onNext = { name, isPrivate, avatarUri ->
                             viewModel.showNewChannel = false
                             viewModel.channelStep = 0
+                            sendLogToServer("ChannelCreate: name=$name avatarUri=$avatarUri")
                             viewModel.createGroupViaOkHttp("channel:$name", viewModel.pendingGroupMembers.map { it.username }, avatarUri, context = appCtxForChannel) { groupId ->
                                 val uname = "channel:$name"
                                 val addLocal = {
