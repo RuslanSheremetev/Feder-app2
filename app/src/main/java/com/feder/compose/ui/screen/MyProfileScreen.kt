@@ -482,7 +482,7 @@ fun ProfileSettingsScreen(
         else -> "http://2.26.71.102:8010$avatarUrl"
     }
     Box(Modifier.fillMaxSize().background(Color(0xFF131313))) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp).padding(top = 40.dp, bottom = 8.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp).padding(top = 24.dp, bottom = 8.dp)) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(Modifier.size(120.dp)) {
                 AsyncImage(model = avatarFullUrl, contentDescription = null, modifier = Modifier.size(120.dp).clip(CircleShape), contentScale = ContentScale.Crop)
@@ -492,7 +492,7 @@ fun ProfileSettingsScreen(
         Text(displayName, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         Spacer(Modifier.height(4.dp))
         Text(if (phone.isBlank()) "@$username" else "$phone · @$username", color = gray, fontSize = 16.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(12.dp))
         Column(Modifier.fillMaxWidth()) {
             if (vis("Account", "Number, Username, Bio")) SettingsRow(Icons.Filled.Person, Color(0xFF339DFF), "Account", "Number, Username, Bio", onClick = onAccount)
             if (vis("Chat Settings", "Wallpaper, Night Mode, Animations")) SettingsRow(Icons.Filled.Chat, Color(0xFFF5A623), "Chat Settings", "Wallpaper, Night Mode, Animations")
@@ -554,7 +554,7 @@ fun ProfileSettingsScreen(
 
 @Composable
 private fun SettingsRow(icon: androidx.compose.ui.graphics.vector.ImageVector, iconBg: Color, title: String, subtitle: String, onClick: () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().clickable { onClick() }.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable { onClick() }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(iconBg), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
         }
