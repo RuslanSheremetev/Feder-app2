@@ -810,6 +810,39 @@ fun uploadAvatar(input: java.io.InputStream) {
         }
     }
 
+fun setGroupAvatarViaOkHttp(name: String, avatarUri: android.net.Uri, context: android.content.Context) {
+    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+        try {
+            sendLogToServer("GroupAvatar: change start, name=$name")
+            val uploaded = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val src = context.contentResolver.openInputStream(avatarUri) ?: return@withContext null
+                val orig = android.graphics.BitmapFactory.decodeStream(src); src.close()
+                if (orig == null) return@withContext null
+                val max = 512
+                val scale = minOf(1f, max.toFloat() / maxOf(orig.width, orig.height))
+                val bmp = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(orig, (orig.width*scale).toInt().coerceAtLeast(1), (orig.height*scale).toInt().coerceAtLeast(1), true) else orig
+                val bos = java.io.ByteArrayOutputStream()
+                bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, bos)
+                if (bmp != orig) bmp.recycle(); orig.recycle()
+                FederFileUploader.uploadPhoto(java.io.ByteArrayInputStream(bos.toByteArray()), "group_avatar_${name}.jpg", token, name)
+            }
+            sendLogToServer("GroupAvatar: change uploaded=$uploaded")
+            if (uploaded != null) {
+                val fullUrl = when {
+                    uploaded.startsWith("http") -> uploaded
+                    uploaded.startsWith("/") -> "http://2.26.71.102:8012$uploaded"
+                    else -> "http://2.26.71.102:8012/uploads/$uploaded"
+                }
+                val json = org.json.JSONObject().apply { put("name", name); put("user", currentUsername.ifEmpty { "demo" }); put("avatar_url", fullUrl) }
+                val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/group/set_avatar").addHeader("Authorization", "Bearer $token").post(json.toString().toRequestBody("application/json".toMediaType())).build()
+                val resp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { client.newCall(req).execute() }
+                sendLogToServer("GroupAvatar: change set_avatar code=${resp.code}"); resp.close()
+                chats.replaceAll { if (it.username == name) it.copy(avatarUrl = fullUrl) else it }
+            }
+        } catch (e: Exception) { sendLogToServer("GroupAvatar: change failed: ${e.message}") }
+    }
+}
+
 fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android.net.Uri? = null, context: android.content.Context? = null, onCreated: ((Int?) -> Unit)? = null) {
     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
         try {
@@ -1117,6 +1150,7 @@ fun FederApp() {
                 }
                 viewModel.showGroupInfo != null -> {
                     GroupInfoScreen(
+                            onSetAvatar = { uri -> viewModel.setGroupAvatarViaOkHttp(viewModel.showGroupInfo ?: "", uri, androidx.compose.ui.platform.LocalContext.current.applicationContext) },
                         groupName = viewModel.showGroupInfo!!.removePrefix("channel:").removePrefix("group:"),
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         token = viewModel.token,
