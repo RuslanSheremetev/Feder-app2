@@ -66,6 +66,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -1784,7 +1785,7 @@ fun FederApp() {
                             }) {
                                     if (chat.username == "saved_messages" || chat.name == "Saved Messages") {
                                         // Saved Messages: синий круг с белой закладкой
-                                        Box(Modifier.size(56.dp).clip(CircleShape).background(Color(0xFF339DFF)), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.size(56.dp).clip(CircleShape).background(Brush.horizontalGradient(listOf(Color(0xFF5EA8FF), Color(0xFF339DFF)))), contentAlignment = Alignment.Center) {
                                             Icon(Icons.Filled.Bookmark, "saved", tint = Color.White, modifier = Modifier.size(28.dp))
                                         }
                                     } else if (!chat.avatarUrl.isNullOrEmpty()) {
