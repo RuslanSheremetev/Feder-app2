@@ -35,6 +35,29 @@ val FederChatsIcon: ImageVector by lazy {
             lineTo(21f, 11.5f)
             close()
         }
+    }.build()
+}
+
+val FederContactsIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "FederContacts",
+        defaultWidth = 24.dp, defaultHeight = 24.dp,
+        viewportWidth = 24f, viewportHeight = 24f
+    ).apply {
+        path(
+            fill = null,
+            stroke = SolidColor(Color.White),
+            strokeLineWidth = 1.8f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round
+        ) {
+            moveTo(16f, 8f)
+            curveTo(16f, 10.21f, 14.21f, 12f, 12f, 12f)
+            curveTo(9.79f, 12f, 8f, 10.21f, 8f, 8f)
+            curveTo(8f, 5.79f, 9.79f, 4f, 12f, 4f)
+            curveTo(14.21f, 4f, 16f, 5.79f, 16f, 8f)
+            close()
+        }
         path(
             fill = null,
             stroke = SolidColor(Color.White),
