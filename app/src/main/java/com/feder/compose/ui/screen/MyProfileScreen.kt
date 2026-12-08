@@ -143,7 +143,7 @@ fun MyProfileScreen(
         ) {
             Spacer(Modifier.height(8.dp))
             // ─── Аватар + имя + статус ───
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(6.dp))
             Box(
                 Modifier.size(120.dp),
                 contentAlignment = Alignment.BottomEnd
@@ -159,7 +159,7 @@ fun MyProfileScreen(
                 )
 
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(6.dp))
             Text(displayName, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -168,7 +168,7 @@ fun MyProfileScreen(
                 Text("online", color = Accent, fontSize = 14.sp)
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(6.dp))
 
             // ─── 3 кнопки: Set Photo / Edit Info / Settings ───
             Row(
@@ -205,7 +205,7 @@ fun MyProfileScreen(
                 )
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(6.dp))
 
             // ─── Инфо-карточка ───
             Surface(
@@ -218,7 +218,7 @@ fun MyProfileScreen(
                         ProfileInfoRow(value = phone, label = "Mobile")
                         val shownBio = bio.ifBlank { if (username == "demo") "Feder dev demo bio 🛠️" else "" }
                         if (shownBio.isNotBlank()) {
-                            Text(shownBio, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(vertical = 10.dp))
+                            Text(shownBio, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
                             Text("Bio", color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
                         }
                     }
@@ -226,7 +226,7 @@ fun MyProfileScreen(
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(6.dp))
 
             // ─── Табы Posts / Archived Posts ───
             Row(
@@ -275,7 +275,7 @@ fun MyProfileScreen(
                 shadowElevation = 6.dp
             ) {
                 Row(
-                    Modifier.padding(horizontal = 24.dp, vertical = 14.dp),
+                    Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Filled.PhotoCamera, "Add", tint = Color.White, modifier = Modifier.size(20.dp))
@@ -284,7 +284,7 @@ fun MyProfileScreen(
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(6.dp))
         }
 
         // ─── Top bar: QR слева, More справа ───
@@ -381,7 +381,7 @@ private fun ProfileActionButton(
 
 @Composable
 private fun ProfileInfoRow(value: String, label: String) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(value, color = TextMain, fontSize = 16.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.height(4.dp))
         Text(label, color = TextSub, fontSize = 13.sp)
