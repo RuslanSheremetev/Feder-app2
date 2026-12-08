@@ -447,17 +447,17 @@ fun EditInfoScreen(onBack: () -> Unit = {}) {
 }
 
 @Composable
-private fun InfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, iconBg: Color, title: String, subtitle: String? = null, trailing: String? = null) {
-    Row(Modifier.fillMaxWidth().clickable { }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(iconBg), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+private fun InfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, iconBg: Color, title: String, subtitle: String, onClick: () -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().clickable { onClick() }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(iconBg), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
         }
         Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontSize = 17.sp)
-            if (subtitle != null) Text(subtitle, color = Color(0xFF7D8B99), fontSize = 14.sp)
+        Column {
+            Text(title, color = Color.White, fontSize = 18.sp)
+            Spacer(Modifier.height(2.dp))
+            Text(subtitle, color = Color(0xFF7D8B99), fontSize = 14.sp)
         }
-        if (trailing != null) Text(trailing, color = Color(0xFF5EB5F7), fontSize = 17.sp)
     }
 }
 
