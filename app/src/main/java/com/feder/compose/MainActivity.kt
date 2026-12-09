@@ -837,7 +837,7 @@ fun setGroupAvatarViaOkHttp(name: String, avatarUri: android.net.Uri, context: a
                 val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/group/set_avatar").addHeader("Authorization", "Bearer $token").post(json.toString().toRequestBody("application/json".toMediaType())).build()
                 val resp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { client.newCall(req).execute() }
                 sendLogToServer("GroupAvatar: change set_avatar code=${resp.code}"); resp.close()
-                chats.replaceAll { if (it.username == name) it.copy(avatarUrl = fullUrl) else it }
+                for (ci in chats.indices) { if (chats[ci].username == name) chats[ci] = chats[ci].copy(avatarUrl = fullUrl) }
             }
         } catch (e: Exception) { sendLogToServer("GroupAvatar: change failed: ${e.message}") }
     }
@@ -920,7 +920,7 @@ fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android
                                 val code = resp.code
                                 resp.close()
                                 sendLogToServer("GroupAvatar: set_avatar response code=$code")
-                                chats.replaceAll { if (it.username == name) it.copy(avatarUrl = fullUrl) else it }
+                                for (ci in chats.indices) { if (chats[ci].username == name) chats[ci] = chats[ci].copy(avatarUrl = fullUrl) }
                             }
                         } catch (e: Exception) {
                             sendLogToServer("GroupAvatar: upload failed: ${e.message}")
@@ -1150,8 +1150,9 @@ fun FederApp() {
                     )
                 }
                 viewModel.showGroupInfo != null -> {
+                    val ctxForGroupAvatar = androidx.compose.ui.platform.LocalContext.current.applicationContext
                     GroupInfoScreen(
-                            onSetAvatar = { uri -> viewModel.setGroupAvatarViaOkHttp(viewModel.showGroupInfo ?: "", uri, androidx.compose.ui.platform.LocalContext.current.applicationContext) },
+                            onSetAvatar = { uri -> viewModel.setGroupAvatarViaOkHttp(viewModel.showGroupInfo ?: "", uri, ctxForGroupAvatar) },
                         groupName = viewModel.showGroupInfo!!.removePrefix("channel:").removePrefix("group:"),
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         token = viewModel.token,
@@ -1212,7 +1213,7 @@ fun FederApp() {
                         onNext = { name, isPrivate, avatarUri ->
                             viewModel.showNewChannel = false
                             viewModel.channelStep = 0
-                            sendLogToServer("ChannelCreate: name=$name avatarUri=$avatarUri")
+                            viewModel.sendLogToServer("ChannelCreate: name=$name avatarUri=$avatarUri")
                             viewModel.createGroupViaOkHttp("channel:$name", viewModel.pendingGroupMembers.map { it.username }, avatarUri, context = appCtxForChannel) { groupId ->
                                 val uname = "channel:$name"
                                 val addLocal = {
