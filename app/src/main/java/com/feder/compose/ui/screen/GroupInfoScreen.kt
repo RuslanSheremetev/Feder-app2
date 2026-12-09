@@ -57,7 +57,7 @@ fun GroupInfoScreen(
     myUsername: String,
     token: String,
     onBack: () -> Unit,
-    onMembersChanged: () -> Unit = {}
+    onMembersChanged: () -> Unit = {},
     onAddMembers: () -> Unit = {},
     onMemberClick: (String) -> Unit = {},
     onMemberLongClick: (String) -> Unit = {},
@@ -70,7 +70,8 @@ fun GroupInfoScreen(
     onVideoCall: () -> Unit = {},
     groupMembersCache: MutableMap<String, List<String>>? = null,
     groupInfoCache: MutableMap<String, org.json.JSONObject>? = null
-, onSetAvatar: (android.net.Uri) -> Unit = {}) {
+, onSetAvatar: (android.net.Uri) -> Unit = {}
+) {
     val pickAvatar = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) onSetAvatar(uri) }
     // === GROUPINFO_CACHE_V1 ===
     // Сначала берём из кэша (мгновенно), потом обновляем с сервера
