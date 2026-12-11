@@ -248,7 +248,7 @@ fun MyProfileScreen(
                                     Text(shownBio, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
                                     Text("Bio", color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
                                 }
-                                DropdownMenu(expanded = menuBio, onDismissRequest = { menuBio = false }) {
+                                DropdownMenu(expanded = menuBio, onDismissRequest = { menuBio = false }, modifier = Modifier.clip(RoundedCornerShape(16.dp))) {
                                     DropdownMenuItem(text = { Text("Copy", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null, tint = Color.White) }, onClick = { clip.setText(AnnotatedString(shownBio)); menuBio = false })
                                     DropdownMenuItem(text = { Text("Edit bio", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.Edit, null, tint = Color.White) }, onClick = { menuBio = false; showEditInfo = true })
                                 }
@@ -421,7 +421,7 @@ private fun ProfileInfoRow(value: String, label: String, editLabel: String = "Ed
             Text(value, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
             Text(label, color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.clip(RoundedCornerShape(16.dp))) {
             DropdownMenuItem(text = { Text("Copy", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null, tint = Color.White) }, onClick = { clip.setText(AnnotatedString(value)); expanded = false })
             if (onEdit != null) DropdownMenuItem(text = { Text(editLabel, color = Color.White) }, leadingIcon = { Icon(editIcon, null, tint = Color.White) }, onClick = { expanded = false; onEdit() })
         }
