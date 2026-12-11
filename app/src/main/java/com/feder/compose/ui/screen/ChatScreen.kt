@@ -884,39 +884,39 @@ var showMoreMenu by remember { mutableStateOf(false) }
                     }
                 }
             if (msg.imageUrls.isEmpty() && msg.imageUrl == null) {
-                Column(Modifier.padding(horizontal = 6.dp, vertical = 3.dp).fillMaxWidth()) {
+                Row(
+                    Modifier.padding(horizontal = 6.dp, vertical = 3.dp).fillMaxWidth(),
+                    verticalAlignment = Alignment.Bottom
+                ) {
                     if (text.isNotEmpty()) {
                         Text(
                             text,
                             color = if (isMine) Color.White else OnSurface,
                             fontSize = 14.sp,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.weight(1f, fill = false)
                         )
+                    } else {
+                        Spacer(Modifier.weight(1f))
                     }
                     // Скрыть время, если есть link preview (оно уже внутри карточки)
                     val hasLinkPreview = linkPreviewRepo != null && extractFirstUrl(text) != null
                     if (time.isNotEmpty() && msg.reactions.isEmpty() && !hasLinkPreview && msg.forwardedFrom.isNullOrEmpty()) {
-                        Row(
-                            Modifier.fillMaxWidth().offset(y = 2.dp),
-                            horizontalArrangement = Arrangement.End,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(time, color = if (isMine) Color.White.copy(alpha = 0.7f) else OnSurfaceVariant, fontSize = 10.sp, maxLines = 1, softWrap = false)
-                            if (isMine) {
-                                Spacer(Modifier.width(2.dp))
-                                val checkText = when (msg.status) {
-                                    "pending" -> "✓"
-                                    "sent" -> "✓"
-                                    "received" -> "✓"
-                                    "read" -> "✓✓"
-                                    else -> "✓"
-                                }
-                                val checkColor = when (msg.status) {
-                                    "read" -> Color(0xFF4CAF50)
-                                    else -> Color.White.copy(alpha = 0.7f)
-                                }
-                                Icon(imageVector = if (checkText.contains("✓✓")) Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(time, color = if (isMine) Color.White.copy(alpha = 0.7f) else OnSurfaceVariant, fontSize = 10.sp, maxLines = 1, softWrap = false, modifier = Modifier.align(Alignment.Bottom).offset(y = 2.dp))
+                        if (isMine) {
+                            Spacer(Modifier.width(2.dp))
+                            val checkText = when (msg.status) {
+                                "pending" -> "✓"
+                                "sent" -> "✓"
+                                "received" -> "✓"
+                                "read" -> "✓✓"
+                                else -> "✓"
                             }
+                            val checkColor = when (msg.status) {
+                                "read" -> Color(0xFF4CAF50)
+                                else -> Color.White.copy(alpha = 0.7f)
+                            }
+                            Icon(imageVector = if (checkText.contains("✓✓")) Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp).align(Alignment.Bottom).offset(y = 2.dp))
                         }
                     }
                 }
