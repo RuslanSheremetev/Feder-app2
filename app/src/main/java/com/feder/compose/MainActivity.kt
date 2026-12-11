@@ -662,7 +662,19 @@ logWs("ProfileMedia: URLS=${urls.size}")
         }
     }
 
-    fun loadMyProfile() {
+    fun updateProfileField(field: String, value: String) {
+    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+        try {
+            val json = org.json.JSONObject().apply { put("user", currentUsername.ifEmpty { "demo" }); put(field, value) }
+            val req = okhttp3.Request.Builder().url("$server/api/user/update").addHeader("Authorization", "Bearer $token").put(json.toString().toRequestBody("application/json".toMediaType())).build()
+            val resp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { client.newCall(req).execute() }
+            resp.close()
+            loadMyProfile(); loadChats()
+        } catch (e: Exception) { android.util.Log.e("FederVM", "updateProfileField: ${e.message}") }
+    }
+}
+
+fun loadMyProfile() {
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
             try {
                 val request = okhttp3.Request.Builder()
@@ -1580,6 +1592,7 @@ fun FederApp() {
                             onSetPhoto = { input -> viewModel.uploadAvatar(input) },
                             onEditInfo = { },
                             onSubScreenChanged = { profileSubOpen = it },
+                            onSaveField = { f, v -> viewModel.updateProfileField(f, v) },
                             onSettings = { viewModel.selectedTab = 3 },
                             onAddPost = { },
                             onBack = { viewModel.selectedTab = 0 }

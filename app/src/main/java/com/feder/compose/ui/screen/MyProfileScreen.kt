@@ -20,6 +20,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.*
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.SimCard
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -63,12 +72,25 @@ fun MyProfileScreen(
     onAddPost: () -> Unit = {},
     onBack: () -> Unit = {}
 , onSubScreenChanged: (Boolean) -> Unit = {}
+, onSaveField: (String, String) -> Unit = { _, _ -> }
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val avatarContext = androidx.compose.ui.platform.LocalContext.current
     var showPhotoSheet by remember { mutableStateOf(false) }
     val sheetCtx = LocalContext.current
     var showEditInfo by remember { mutableStateOf(false) }
+    var menuBio by remember { mutableStateOf(false) }
+    var editField by remember { mutableStateOf("") }
+    var editText by remember { mutableStateOf("") }
+    var showFieldDialog by remember { mutableStateOf(false) }
+    val clip = LocalClipboardManager.current
+    if (showFieldDialog) {
+        AlertDialog(onDismissRequest = { showFieldDialog = false },
+            confirmButton = { TextButton(onClick = { onSaveField(editField, editText); showFieldDialog = false }) { Text("Save") } },
+            dismissButton = { TextButton(onClick = { showFieldDialog = false }) { Text("Cancel") } },
+            title = { Text(if (editField == "phone") "Replace number" else "Change username") },
+            text = { TextField(value = editText, onValueChange = { editText = it }, singleLine = true) })
+    }
     var showSettings by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(RequestPermission()) { granted ->
         if (granted) showPhotoSheet = true
@@ -218,14 +240,22 @@ fun MyProfileScreen(
             ) {
                 Column(Modifier.padding(16.dp)) {
                     if (phone.isNotEmpty()) {
-                        ProfileInfoRow(value = phone, label = "Mobile")
+                        ProfileInfoRow(value = phone, label = "Mobile", editLabel = "Replace number", editIcon = Icons.Filled.SimCard, onEdit = { editField = "phone"; editText = phone; showFieldDialog = true })
                         val shownBio = bio.ifBlank { if (username == "demo") "Feder dev" else "" }
                         if (shownBio.isNotBlank()) {
-                            Text(shownBio, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
-                            Text("Bio", color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
+                            Box {
+                                Column(Modifier.fillMaxWidth().clickable { menuBio = true }) {
+                                    Text(shownBio, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
+                                    Text("Bio", color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
+                                }
+                                DropdownMenu(expanded = menuBio, onDismissRequest = { menuBio = false }) {
+                                    DropdownMenuItem(text = { Text("Copy", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null, tint = Color.White) }, onClick = { clip.setText(AnnotatedString(shownBio)); menuBio = false })
+                                    DropdownMenuItem(text = { Text("Edit bio", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.Edit, null, tint = Color.White) }, onClick = { menuBio = false; showEditInfo = true })
+                                }
+                            }
                         }
                     }
-                    ProfileInfoRow(value = "@$username", label = "Username")
+                    ProfileInfoRow(value = "@$username", label = "Username", editLabel = "Change username", onEdit = { editField = "username"; editText = username; showFieldDialog = true })
                 }
             }
 
@@ -383,11 +413,18 @@ private fun ProfileActionButton(
 }
 
 @Composable
-private fun ProfileInfoRow(value: String, label: String) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        Text(value, color = TextMain, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.height(4.dp))
-        Text(label, color = TextSub, fontSize = 13.sp)
+private fun ProfileInfoRow(value: String, label: String, editLabel: String = "Edit", editIcon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Filled.Edit, onEdit: (() -> Unit)? = null) {
+    var expanded by remember { mutableStateOf(false) }
+    val clip = LocalClipboardManager.current
+    Box {
+        Column(Modifier.fillMaxWidth().clickable { expanded = true }) {
+            Text(value, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
+            Text(label, color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(text = { Text("Copy", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null, tint = Color.White) }, onClick = { clip.setText(AnnotatedString(value)); expanded = false })
+            if (onEdit != null) DropdownMenuItem(text = { Text(editLabel, color = Color.White) }, leadingIcon = { Icon(editIcon, null, tint = Color.White) }, onClick = { expanded = false; onEdit() })
+        }
     }
 }
 
