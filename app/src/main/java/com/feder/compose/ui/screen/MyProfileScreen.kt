@@ -248,7 +248,7 @@ fun MyProfileScreen(
                                     Text(shownBio, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
                                     Text("Bio", color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
                                 }
-                                DropdownMenu(expanded = menuBio, onDismissRequest = { menuBio = false }, modifier = Modifier.clip(RoundedCornerShape(16.dp))) {
+                                RowMenu(expanded = menuBio, onDismiss = { menuBio = false }) {
                                     DropdownMenuItem(text = { Text("Copy", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null, tint = Color.White) }, onClick = { clip.setText(AnnotatedString(shownBio)); menuBio = false })
                                     DropdownMenuItem(text = { Text("Edit bio", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.Edit, null, tint = Color.White) }, onClick = { menuBio = false; showEditInfo = true })
                                 }
@@ -413,6 +413,28 @@ private fun ProfileActionButton(
 }
 
 @Composable
+
+@Composable
+private fun RowMenu(expanded: Boolean, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    if (expanded) {
+        androidx.compose.ui.window.Popup(
+            alignment = Alignment.BottomStart,
+            offset = androidx.compose.ui.unit.IntOffset(0, 4),
+            onDismissRequest = onDismiss,
+            properties = androidx.compose.ui.window.PopupProperties(focusable = true)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = Color(0xFF1E262E),
+                shadowElevation = 12.dp,
+                tonalElevation = 0.dp
+            ) {
+                Column(Modifier.widthIn(min = 220.dp).padding(vertical = 8.dp)) { content() }
+            }
+        }
+    }
+}
+
 private fun ProfileInfoRow(value: String, label: String, editLabel: String = "Edit", editIcon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Filled.Edit, onEdit: (() -> Unit)? = null) {
     var expanded by remember { mutableStateOf(false) }
     val clip = LocalClipboardManager.current
@@ -421,7 +443,7 @@ private fun ProfileInfoRow(value: String, label: String, editLabel: String = "Ed
             Text(value, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
             Text(label, color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.clip(RoundedCornerShape(16.dp))) {
+        RowMenu(expanded = expanded, onDismiss = { expanded = false }) {
             DropdownMenuItem(text = { Text("Copy", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null, tint = Color.White) }, onClick = { clip.setText(AnnotatedString(value)); expanded = false })
             if (onEdit != null) DropdownMenuItem(text = { Text(editLabel, color = Color.White) }, leadingIcon = { Icon(editIcon, null, tint = Color.White) }, onClick = { expanded = false; onEdit() })
         }
