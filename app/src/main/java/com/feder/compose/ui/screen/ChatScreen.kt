@@ -806,11 +806,11 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                                 Spacer(Modifier.width(1.dp))
                                                 val checkText = when (msg.status) {
                                                     "read" -> "✓✓"
-                                                    "received" -> "✓✓"
+                                                    "received" -> "✓"
                                                     else -> "✓"
                                                 }
                                                 val checkColor = Color.White
-                                                DrawCheck(double = checkText.contains("✓✓"), tint = checkColor, size = 12.dp, modifier = Modifier.alignByBaseline().offset(y = 4.dp))
+                                                DrawCheck(double = checkText.contains("✓✓"), tint = checkColor, size = 12.dp, modifier = Modifier.alignByBaseline().offset(y = 8.dp))
                                             }
                                         }
                                     }
@@ -872,11 +872,11 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                         Spacer(Modifier.width(1.dp))
                                         val checkText = when (msg.status) {
                                             "read" -> "✓✓"
-                                            "received" -> "✓✓"
+                                            "received" -> "✓"
                                             else -> "✓"
                                         }
                                         val checkColor = Color.White
-                                        DrawCheck(double = checkText.contains("✓✓"), tint = checkColor, size = 12.dp, modifier = Modifier.alignByBaseline().offset(y = 4.dp))
+                                        DrawCheck(double = checkText.contains("✓✓"), tint = checkColor, size = 12.dp, modifier = Modifier.alignByBaseline().offset(y = 8.dp))
                                     }
                                 }
                             }
@@ -908,7 +908,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                             val checkText = when (msg.status) {
                                 "pending" -> "✓"
                                 "sent" -> "✓"
-                                "received" -> "✓✓"
+                                "received" -> "✓"
                                 "read" -> "✓✓"
                                 else -> "✓"
                             }
@@ -957,12 +957,12 @@ var showMoreMenu by remember { mutableStateOf(false) }
                             val checkText = when (msg.status) {
                                 "pending" -> "✓"
                                 "sent" -> "✓"
-                                "received" -> "✓✓"
+                                "received" -> "✓"
                                 "read" -> "✓✓"
                                 else -> "✓"
                             }
                             val checkColor = Color.White
-                            DrawCheck(double = checkText.contains("✓✓"), tint = checkColor, size = 12.dp, modifier = Modifier.alignByBaseline().offset(y = 4.dp))
+                            DrawCheck(double = checkText.contains("✓✓"), tint = checkColor, size = 12.dp, modifier = Modifier.alignByBaseline().offset(y = 8.dp))
                         }
                     }
                 }
