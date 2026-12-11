@@ -837,7 +837,7 @@ fun setGroupAvatarViaOkHttp(name: String, avatarUri: android.net.Uri, context: a
                 val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/group/set_avatar").addHeader("Authorization", "Bearer $token").post(json.toString().toRequestBody("application/json".toMediaType())).build()
                 val resp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { client.newCall(req).execute() }
                 sendLogToServer("GroupAvatar: change set_avatar code=${resp.code}"); resp.close()
-                for (ci in chats.indices) { if (chats[ci].username == name) chats[ci] = chats[ci].copy(avatarUrl = fullUrl) }
+                chats = chats.map { if (it.username == name) it.copy(avatarUrl = fullUrl) else it }
             }
         } catch (e: Exception) { sendLogToServer("GroupAvatar: change failed: ${e.message}") }
     }
@@ -920,7 +920,7 @@ fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android
                                 val code = resp.code
                                 resp.close()
                                 sendLogToServer("GroupAvatar: set_avatar response code=$code")
-                                for (ci in chats.indices) { if (chats[ci].username == name) chats[ci] = chats[ci].copy(avatarUrl = fullUrl) }
+                                chats = chats.map { if (it.username == name) it.copy(avatarUrl = fullUrl) else it }
                             }
                         } catch (e: Exception) {
                             sendLogToServer("GroupAvatar: upload failed: ${e.message}")
