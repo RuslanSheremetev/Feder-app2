@@ -413,8 +413,6 @@ private fun ProfileActionButton(
 }
 
 @Composable
-
-@Composable
 private fun RowMenu(expanded: Boolean, onDismiss: () -> Unit, content: @Composable () -> Unit) {
     if (expanded) {
         androidx.compose.ui.window.Popup(
@@ -435,6 +433,7 @@ private fun RowMenu(expanded: Boolean, onDismiss: () -> Unit, content: @Composab
     }
 }
 
+@Composable
 private fun ProfileInfoRow(value: String, label: String, editLabel: String = "Edit", editIcon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Filled.Edit, onEdit: (() -> Unit)? = null) {
     var expanded by remember { mutableStateOf(false) }
     val clip = LocalClipboardManager.current
