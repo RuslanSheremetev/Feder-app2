@@ -398,7 +398,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
     val gray = Color(0xFF7D8B99)
     var bioText by remember { mutableStateOf(bioValue) }
     Column(Modifier.fillMaxSize().background(Color(0xFF131313)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clickable { onBack() }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(22.dp))
             }
@@ -406,9 +406,9 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
             Text("Account", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             Spacer(Modifier.width(56.dp))
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(4.dp))
         Column(Modifier.fillMaxWidth()) {
-            Text("Your name", color = blue, fontSize = 14.sp, modifier = Modifier.padding(16.dp))
+            Text("Your name", color = blue, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
             Text(displayName.ifEmpty { "Demo" }, color = Color.White, fontSize = 20.sp, maxLines = 1, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
         }
         Spacer(Modifier.height(12.dp))
