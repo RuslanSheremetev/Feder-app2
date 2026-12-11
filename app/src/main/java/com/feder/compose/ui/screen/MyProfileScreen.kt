@@ -412,7 +412,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}) {
             Text("Погребняк", color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
         }
         Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(card).padding(16.dp)) {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).padding(16.dp)) {
             Text("Bio", color = gray, fontSize = 20.sp, modifier = Modifier.weight(1f))
             Text("70", color = gray, fontSize = 20.sp)
         }
