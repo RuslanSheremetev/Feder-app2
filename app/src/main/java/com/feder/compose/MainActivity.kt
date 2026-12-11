@@ -1024,6 +1024,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun FederApp() {
+    var profileSubOpen by remember { mutableStateOf(false) }
     val viewModel: ChatViewModel = viewModel()
     val context = LocalContext.current
     LaunchedEffect(Unit) {
@@ -2000,7 +2001,6 @@ if (chat.isGroup) {
 
             }
             // Bottom menu overlay (скрываем на настройках и вложенных экранах)
-            var profileSubOpen by remember { mutableStateOf(false) }
             val hideBottomBar = viewModel.selectedTab == 3 || profileSubOpen ||
                 viewModel.selectedProfile != null ||
                 viewModel.showGroupInfo != null ||
