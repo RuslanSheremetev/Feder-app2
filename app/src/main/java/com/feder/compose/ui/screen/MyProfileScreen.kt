@@ -109,7 +109,7 @@ fun MyProfileScreen(
     androidx.compose.runtime.LaunchedEffect(showEditInfo, showSettings) { onSubScreenChanged(showEditInfo || showSettings) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onSubScreenChanged(false) } }
     if (showEditInfo) {
-        EditInfoScreen(onBack = { showEditInfo = false })
+        EditInfoScreen(onBack = { showEditInfo = false }, displayName = displayName, phone = phone, username = username, bioValue = bio)
         return
     }
     val tabs = listOf("Posts", "Archived Posts")
@@ -392,7 +392,7 @@ private fun ProfileInfoRow(value: String, label: String) {
 }
 
 @Composable
-fun EditInfoScreen(onBack: () -> Unit = {}) {
+fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: String = "", username: String = "", bioValue: String = "") {
     val card = Color(0xFF1F1F1F)
     val blue = Color(0xFF5EB5F7)
     val gray = Color(0xFF7D8B99)
@@ -408,8 +408,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}) {
         Spacer(Modifier.height(12.dp))
         Column(Modifier.fillMaxWidth()) {
             Text("Your name", color = blue, fontSize = 14.sp, modifier = Modifier.padding(16.dp))
-            Text("Руслан", color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
-            Text("Погребняк", color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+            Text(displayName.ifEmpty { "Demo" }, color = Color.White, fontSize = 20.sp, maxLines = 1, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).padding(16.dp)) {
@@ -420,8 +419,8 @@ fun EditInfoScreen(onBack: () -> Unit = {}) {
         Spacer(Modifier.height(16.dp))
         Column(Modifier.fillMaxWidth()) {
             Text("Your Info", color = blue, fontSize = 14.sp, modifier = Modifier.padding(16.dp))
-            InfoRow(Icons.Filled.Call, Color(0xFF4CAF50), "+7 (950) 671-58-04", "Tap to change phone number")
-            InfoRow(Icons.Filled.AlternateEmail, Color(0xFFF5A623), "@Pogrebnyakryu", "Username")
+            InfoRow(Icons.Filled.Call, Color(0xFF4CAF50), phone.ifEmpty { "Add phone" }, "Tap to change phone number")
+            InfoRow(Icons.Filled.AlternateEmail, Color(0xFFF5A623), "@$username", "Username")
             InfoRow(Icons.Filled.Cake, Color(0xFF339DFF), "Add Birthday")
         }
         Text("Only your contacts can see your birthday.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
