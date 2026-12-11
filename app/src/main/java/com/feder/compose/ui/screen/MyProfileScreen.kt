@@ -62,12 +62,15 @@ fun MyProfileScreen(
     onSettings: () -> Unit = {},
     onAddPost: () -> Unit = {},
     onBack: () -> Unit = {}
+, onSubScreenChanged: (Boolean) -> Unit = {}
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val avatarContext = androidx.compose.ui.platform.LocalContext.current
     var showPhotoSheet by remember { mutableStateOf(false) }
     val sheetCtx = LocalContext.current
     var showEditInfo by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(showEditInfo, showSettings) { onSubScreenChanged(showEditInfo || showSettings) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onSubScreenChanged(false) } }
     var showSettings by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(RequestPermission()) { granted ->
         if (granted) showPhotoSheet = true

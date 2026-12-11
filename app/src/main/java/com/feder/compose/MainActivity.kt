@@ -1578,6 +1578,7 @@ fun FederApp() {
                             avatarUrl = viewModel.myAvatarUrl,
                             onSetPhoto = { input -> viewModel.uploadAvatar(input) },
                             onEditInfo = { },
+                            onSubScreenChanged = { profileSubOpen = it },
                             onSettings = { viewModel.selectedTab = 3 },
                             onAddPost = { },
                             onBack = { viewModel.selectedTab = 0 }
@@ -1999,7 +2000,8 @@ if (chat.isGroup) {
 
             }
             // Bottom menu overlay (скрываем на настройках и вложенных экранах)
-            val hideBottomBar = viewModel.selectedTab == 3 ||
+            var profileSubOpen by remember { mutableStateOf(false) }
+            val hideBottomBar = viewModel.selectedTab == 3 || profileSubOpen ||
                 viewModel.selectedProfile != null ||
                 viewModel.showGroupInfo != null ||
                 viewModel.showAddMembers != null ||
