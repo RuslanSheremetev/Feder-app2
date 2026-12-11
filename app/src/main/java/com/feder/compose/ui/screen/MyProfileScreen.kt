@@ -396,6 +396,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
     val card = Color(0xFF1F1F1F)
     val blue = Color(0xFF5EB5F7)
     val gray = Color(0xFF7D8B99)
+    var bioText by remember { mutableStateOf(bioValue) }
     Column(Modifier.fillMaxSize().background(Color(0xFF131313)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clickable { onBack() }, contentAlignment = Alignment.Center) {
@@ -411,11 +412,27 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
             Text(displayName.ifEmpty { "Demo" }, color = Color.White, fontSize = 20.sp, maxLines = 1, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
         }
         Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).padding(16.dp)) {
-            Text("Bio", color = gray, fontSize = 20.sp, modifier = Modifier.weight(1f))
-            Text("70", color = gray, fontSize = 20.sp)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.text.BasicTextField(
+                value = bioText,
+                onValueChange = { if (it.length <= 70) bioText = it },
+                textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 20.sp),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF5EB5F7)),
+                decorationBox = { inner ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) {
+                            if (bioText.isEmpty()) Text("Bio", color = gray, fontSize = 20.sp)
+                            inner()
+                        }
+                        Text("${70 - bioText.length}", color = gray, fontSize = 20.sp)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
         }
+        if (bioText.isBlank()) {
         Text("A few words about you.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+        }
         Spacer(Modifier.height(16.dp))
         Column(Modifier.fillMaxWidth()) {
             Text("Your Info", color = blue, fontSize = 14.sp, modifier = Modifier.padding(16.dp))
