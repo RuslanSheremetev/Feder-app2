@@ -449,6 +449,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
             Text(displayName.ifEmpty { "Demo" }, color = Color.White, fontSize = 20.sp, maxLines = 1, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
         }
         Spacer(Modifier.height(12.dp))
+        Text("Bio", color = blue, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.text.BasicTextField(
                 value = bioText,
@@ -458,7 +459,6 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
                 decorationBox = { inner ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f)) {
-                            if (bioText.isEmpty()) Text("Bio", color = gray, fontSize = 20.sp)
                             inner()
                         }
                         Text("${70 - bioText.length}", color = gray, fontSize = 20.sp)
