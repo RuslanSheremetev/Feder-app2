@@ -427,7 +427,7 @@ private fun RowMenu(expanded: Boolean, onDismiss: () -> Unit, content: @Composab
                 shadowElevation = 12.dp,
                 tonalElevation = 0.dp
             ) {
-                Column(Modifier.widthIn(min = 220.dp).padding(vertical = 8.dp)) { content() }
+                Column(Modifier.width(240.dp).padding(vertical = 8.dp)) { content() }
             }
         }
     }
