@@ -810,7 +810,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                                     else -> "✓"
                                                 }
                                                 val checkColor = Color.White
-                                                DrawCheck(double = checkText.contains("✓✓"), tint = checkColor, size = 12.dp, modifier = Modifier.alignByBaseline().offset(y = 8.dp))
+                                                Icon(imageVector = if (checkText.contains("✓✓")) Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp).alignByBaseline().offset(y = 8.dp))
                                             }
                                         }
                                     }
@@ -876,7 +876,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                             else -> "✓"
                                         }
                                         val checkColor = Color.White
-                                        DrawCheck(double = checkText.contains("✓✓"), tint = checkColor, size = 12.dp, modifier = Modifier.alignByBaseline().offset(y = 8.dp))
+                                        Icon(imageVector = if (checkText.contains("✓✓")) Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp).alignByBaseline().offset(y = 8.dp))
                                     }
                                 }
                             }
@@ -916,7 +916,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                 "read" -> Color(0xFF4CAF50)
                                 else -> Color.White.copy(alpha = 0.7f)
                             }
-                            DrawCheck(double = checkText.contains("✓✓"), tint = checkColor, size = 12.dp, modifier = Modifier.align(Alignment.Bottom).offset(y = (-1).dp))
+                            Icon(imageVector = if (checkText.contains("✓✓")) Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp).align(Alignment.Bottom).offset(y = (-1).dp))
                         }
                     }
                 }
@@ -962,7 +962,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                 else -> "✓"
                             }
                             val checkColor = Color.White
-                            DrawCheck(double = checkText.contains("✓✓"), tint = checkColor, size = 12.dp, modifier = Modifier.alignByBaseline().offset(y = 8.dp))
+                            Icon(imageVector = if (checkText.contains("✓✓")) Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp).alignByBaseline().offset(y = 8.dp))
                         }
                     }
                 }
