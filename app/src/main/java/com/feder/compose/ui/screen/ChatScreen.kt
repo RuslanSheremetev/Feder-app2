@@ -4064,58 +4064,7 @@ fun ReactionPill(r: Reaction, allChats: List<ChatItem> = emptyList(), myUsername
 
 
 
-@Composable
-fun Icon(imageVector = if (msg.status == "read") Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp)) {
-    androidx.compose.foundation.layout.Box(modifier = modifier) {
-        // Невидимый Text только чтобы дать Box baseline для alignByBaseline.
-        // Цвет прозрачный, размер совпадает с размером шрифта времени (11.sp).
-        Text(
-            text = "A",
-            color = androidx.compose.ui.graphics.Color.Transparent,
-            fontSize = 11.sp,
-            modifier = Modifier.align(androidx.compose.ui.Alignment.CenterStart)
-        )
-        androidx.compose.foundation.Canvas(
-            modifier = Modifier
-                .size(size)
-                .align(androidx.compose.ui.Alignment.Center)
-        ) {
-            val w = this.size.width
-            val h = this.size.height
-            val stroke = 2.0f
-            drawLine(
-                color = tint,
-                start = androidx.compose.ui.geometry.Offset(w * 0.13f, h * 0.52f),
-                end = androidx.compose.ui.geometry.Offset(w * 0.4f, h * 0.78f),
-                strokeWidth = stroke,
-                cap = androidx.compose.ui.graphics.StrokeCap.Round
-            )
-            drawLine(
-                color = tint,
-                start = androidx.compose.ui.geometry.Offset(w * 0.4f, h * 0.78f),
-                end = androidx.compose.ui.geometry.Offset(w * 0.87f, h * 0.2f),
-                strokeWidth = stroke,
-                cap = androidx.compose.ui.graphics.StrokeCap.Round
-            )
-            if (double) {
-                drawLine(
-                    color = tint,
-                    start = androidx.compose.ui.geometry.Offset(w * 0.4f, h * 0.52f),
-                    end = androidx.compose.ui.geometry.Offset(w * 0.66f, h * 0.78f),
-                    strokeWidth = stroke,
-                    cap = androidx.compose.ui.graphics.StrokeCap.Round
-                )
-                drawLine(
-                    color = tint,
-                    start = androidx.compose.ui.geometry.Offset(w * 0.66f, h * 0.78f),
-                    end = androidx.compose.ui.geometry.Offset(w * 1.13f, h * 0.2f),
-                    strokeWidth = stroke,
-                    cap = androidx.compose.ui.graphics.StrokeCap.Round
-                )
-            }
-        }
-    }
-}
+
 
 
 private fun pluralMessages(n: Int): String {

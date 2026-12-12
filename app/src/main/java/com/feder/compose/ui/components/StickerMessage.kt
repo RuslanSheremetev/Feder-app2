@@ -1,5 +1,10 @@
 package com.feder.compose.ui.components
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -13,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.feder.compose.ui.screen.DrawCheck
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -85,11 +89,7 @@ fun StickerMessage(
                                 "read" -> Color(0xFF4CAF50)
                                 else -> Color.White.copy(alpha = 0.7f)
                             }
-                            DrawCheck(
-                                double = (status == "read" || status == "received"),
-                                tint = checkColor,
-                                size = 12.dp
-                            )
+                            Icon(imageVector = if ((status == "read" || status == "received")) Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
