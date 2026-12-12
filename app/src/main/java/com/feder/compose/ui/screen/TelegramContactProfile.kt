@@ -1,5 +1,6 @@
 package com.feder.compose.ui.screen
 
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.Call
 import com.feder.compose.ui.components.FederChatsIcon
@@ -93,7 +94,7 @@ fun TelegramContactProfile(
     }
 
     androidx.compose.foundation.layout.Box(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+        modifier = Modifier.fillMaxSize().swipeBack { onBack() }.background(MaterialTheme.colorScheme.background)
     ) {
 
         // ─── Top bar ───

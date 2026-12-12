@@ -60,6 +60,15 @@ private val Online        = Color(0xFF41B35D)
 private val Blue          = Color(0xFF339DFF)
 
 @OptIn(ExperimentalMaterial3Api::class)
+private fun Modifier.swipeBack(onBack: () -> Unit): Modifier = this.pointerInput(Unit) {
+    var acc = 0f
+    androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+        onDragStart = { acc = 0f },
+        onHorizontalDrag = { _, dx -> acc += dx; if (acc > 240f) { onBack(); acc = -1e6f } },
+        onDragEnd = { acc = 0f }
+    )
+}
+
 @Composable
 fun MyProfileScreen(
     username: String = "demo",
@@ -468,7 +477,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
                     focusedIndicatorColor = blue, unfocusedIndicatorColor = blue.copy(alpha = 0.4f),
                     cursorColor = blue, focusedTextColor = Color.White, unfocusedTextColor = Color.White)) })
     }
-    Column(Modifier.fillMaxSize().background(Color(0xFF131313)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().swipeBack { onBack() }.swipeBack { onBack() }.background(Color(0xFF131313)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clickable { onBack() }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(22.dp))
@@ -562,7 +571,7 @@ fun ProfileSettingsScreen(
                 }
         else -> "http://2.26.71.102:8010$avatarUrl"
     }
-    Box(Modifier.fillMaxSize().background(Color(0xFF131313))) {
+    Box(Modifier.fillMaxSize().swipeBack { onBack() }.swipeBack { onBack() }.background(Color(0xFF131313))) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp).padding(top = topPad.value, bottom = 8.dp)) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(Modifier.size(120.dp)) {
