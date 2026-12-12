@@ -238,7 +238,7 @@ fun GroupInfoScreen(
     }
 
     androidx.compose.foundation.layout.Box(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF0E1621))
+        modifier = Modifier.fillMaxSize().background(Color(0xFF131313))
     ) {
         // TopAppBar
 // === HEADER_PILL_V2 (анимированный) ===
@@ -499,7 +499,7 @@ fun GroupInfoScreen(
                             ) {
                                 Text(
                                     label,
-                                    color = if (active) Color(0xFF00325A) else Color(0xFFC0C7D4),
+                                    color = if (active) Color(0xFF131313) else Color(0xFFC0C7D4),
                                     fontSize = 14.sp,
                                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -529,7 +529,7 @@ fun GroupInfoScreen(
                                         else -> "http://2.26.71.102:8012/uploads/" + url
                                     }
                                     Box(
-                                        Modifier.aspectRatio(1f).clip(RoundedCornerShape(6.dp)).background(Color(0xFF0E1621))
+                                        Modifier.aspectRatio(1f).clip(RoundedCornerShape(6.dp)).background(Color(0xFF131313))
                                     ) {
                                         AsyncImage(
                                             model = ImageRequest.Builder(LocalContext.current).data(full).crossfade(true).build(),
