@@ -4065,12 +4065,7 @@ fun ReactionPill(r: Reaction, allChats: List<ChatItem> = emptyList(), myUsername
 
 
 @Composable
-fun DrawCheck(
-    double: Boolean,
-    tint: androidx.compose.ui.graphics.Color,
-    size: androidx.compose.ui.unit.Dp = 14.dp,
-    modifier: Modifier = Modifier
-) {
+fun Icon(imageVector = if (msg.status == "read") Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp)) {
     androidx.compose.foundation.layout.Box(modifier = modifier) {
         // Невидимый Text только чтобы дать Box baseline для alignByBaseline.
         // Цвет прозрачный, размер совпадает с размером шрифта времени (11.sp).
