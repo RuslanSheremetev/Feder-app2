@@ -2327,7 +2327,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 highlightedMessageId = pinnedMessage!!.id
                             }
                             },
-                        color = androidx.compose.ui.graphics.Color(0xFF1C2733)
+                        color = if (isMine) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f) else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
                     ) {
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Box(Modifier.width(3.dp).height(28.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp)).background(Primary))
