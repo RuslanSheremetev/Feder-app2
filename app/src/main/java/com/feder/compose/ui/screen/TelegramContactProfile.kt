@@ -105,7 +105,7 @@ fun TelegramContactProfile(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF1F1F1F))
+                    .background(Color.Transparent))
                     .clickable { onBack() },
                 contentAlignment = Alignment.Center
             ) {
@@ -118,7 +118,7 @@ fun TelegramContactProfile(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF1F1F1F))
+                        .background(Color.Transparent))
                         .clickable { showMoreMenu = true },
                     contentAlignment = Alignment.Center
                 ) {
