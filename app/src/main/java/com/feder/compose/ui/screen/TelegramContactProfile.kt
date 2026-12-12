@@ -66,6 +66,7 @@ fun TelegramContactProfile(
 ) {
     var cPhone by remember { mutableStateOf("") }
     var cBio by remember { mutableStateOf("") }
+    var cBirthday by remember { mutableStateOf("") }
     androidx.compose.runtime.LaunchedEffect(contactUsername) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             try {
@@ -74,7 +75,7 @@ fun TelegramContactProfile(
                 val body = resp.body?.string(); resp.close()
                 if (body != null) {
                     val j = org.json.JSONObject(body)
-                    cPhone = j.optString("phone", ""); cBio = j.optString("bio", "")
+                    cPhone = j.optString("phone", ""); cBio = j.optString("bio", ""); cBirthday = j.optString("birthday", "")
                 }
             } catch (_: Exception) {}
         }
@@ -229,14 +230,6 @@ fun TelegramContactProfile(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF339DFF))
             ) {
-                if (cPhone.isNotEmpty()) {
-                    Text(cPhone, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
-                    Text("Mobile", color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
-                }
-                if (cBio.isNotEmpty()) {
-                    Text(cBio, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
-                    Text("Bio", color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
-                }
                 Text("Share Contact", color = androidx.compose.ui.graphics.Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
             }
 
@@ -249,6 +242,22 @@ fun TelegramContactProfile(
                 color = Color(0xFF1F1F1F)
             ) {
                 Column(Modifier.padding(16.dp)) {
+                    if (cPhone.isNotEmpty()) {
+                        Text(cPhone, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+                        Text("Mobile", color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+                    }
+                    if (cBio.isNotEmpty()) {
+                        Text(cBio, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+                        Text("Bio", color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+                    }
+                    if (cBirthday.isNotEmpty()) {
+                        Text(cBirthday, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+                        Text("Birthday", color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+                    }
+                    if (cBirthday.isNotEmpty()) {
+                        Text(cBirthday, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+                        Text("Birthday", color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+                    }
                     if (phone.isNotEmpty()) {
                         InfoRow(value = phone, label = "Mobile")
                     }
