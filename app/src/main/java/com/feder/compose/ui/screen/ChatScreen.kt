@@ -809,7 +809,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                                     "received" -> "✓"
                                                     else -> "✓"
                                                 }
-                                                val checkColor = Color.White
+                                                val checkColor = when (msg.status) { "read" -> Color(0xFF4CAF50); else -> Color.White }
                                                 Icon(imageVector = if (checkText.contains("✓✓")) Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp))
                                             }
                                         }
@@ -875,7 +875,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                             "received" -> "✓"
                                             else -> "✓"
                                         }
-                                        val checkColor = Color.White
+                                        val checkColor = when (msg.status) { "read" -> Color(0xFF4CAF50); else -> Color.White }
                                         Icon(imageVector = if (checkText.contains("✓✓")) Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp))
                                     }
                                 }
@@ -963,7 +963,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                 "read" -> "✓✓"
                                 else -> "✓"
                             }
-                            val checkColor = Color.White
+                            val checkColor = when (msg.status) { "read" -> Color(0xFF4CAF50); else -> Color.White }
                             Icon(imageVector = if (checkText.contains("✓✓")) Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp))
                         }
                     }
