@@ -490,11 +490,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
             Text("Account", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             Spacer(Modifier.width(56.dp))
         }
-        Spacer(Modifier.height(4.dp))
-        Column(Modifier.fillMaxWidth()) {
-        }
-        Spacer(Modifier.height(12.dp))
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(8.dp))
         Column(Modifier.fillMaxWidth()) {
             Text("Your Info", color = blue, fontSize = 14.sp, modifier = Modifier.padding(16.dp))
             InfoRow(Icons.Filled.Call, Color(0xFF4CAF50), phone.ifEmpty { "Add phone" }, "Tap to change phone number")
