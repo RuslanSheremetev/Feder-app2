@@ -89,7 +89,7 @@ fun MyProfileScreen(
             confirmButton = { TextButton(onClick = { onSaveField(editField, editText); showFieldDialog = false }) { Text("Save") } },
             dismissButton = { TextButton(onClick = { showFieldDialog = false }) { Text("Cancel") } },
             title = { Text(if (editField == "phone") "Replace number" else "Change username") },
-            text = { TextField(value = editText, onValueChange = { editText = it }, singleLine = true) })
+            text = { TextField(value = editText, onValueChange = { editText = it }, singleLine = true, colors = androidx.compose.material3.TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, disabledContainerColor = Color.Transparent, focusedIndicatorColor = Color(0xFF5EB5F7), unfocusedIndicatorColor = Color(0xFF5EB5F7).copy(alpha = 0.4f), cursorColor = Color(0xFF5EB5F7), focusedTextColor = Color.White, unfocusedTextColor = Color.White)) })
     }
     var showSettings by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(showEditInfo, showSettings) { onSubScreenChanged(showEditInfo || showSettings) }
