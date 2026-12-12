@@ -1,5 +1,7 @@
 package com.feder.compose.ui.screen
 
+import androidx.compose.material.icons.outlined.Videocam
+import androidx.compose.material.icons.outlined.Call
 import com.feder.compose.ui.components.FederChatsIcon
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -206,13 +208,13 @@ fun TelegramContactProfile(
                     onClick = onMuteToggle
                 )
                 ActionButton(
-                    icon = Icons.Filled.Call,
+                    icon = Icons.Outlined.Call,
                     label = "Call",
                     modifier = Modifier.weight(1f),
                     onClick = onCall
                 )
                 ActionButton(
-                    icon = Icons.Filled.Videocam,
+                    icon = Icons.Outlined.Videocam,
                     label = "Video",
                     modifier = Modifier.weight(1f),
                     onClick = onVideo
