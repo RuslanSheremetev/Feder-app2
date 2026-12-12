@@ -1,4 +1,5 @@
 package com.feder.compose.ui.screen
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.material.icons.filled.Info
 import com.feder.compose.ui.components.MediaPickSheet
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -60,11 +61,14 @@ private val Online        = Color(0xFF41B35D)
 private val Blue          = Color(0xFF339DFF)
 
 @OptIn(ExperimentalMaterial3Api::class)
-private fun Modifier.swipeBack(onBack: () -> Unit): Modifier = this.pointerInput(Unit) {
+internal fun Modifier.swipeBack(onBack: () -> Unit): Modifier = this.pointerInput(Unit) {
     var acc = 0f
-    androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+    detectHorizontalDragGestures(
         onDragStart = { acc = 0f },
-        onHorizontalDrag = { _, dx -> acc += dx; if (acc > 240f) { onBack(); acc = -1e6f } },
+        onHorizontalDrag = { change: androidx.compose.ui.input.pointer.PointerInputChange, dx: Float ->
+            acc += dx
+            if (acc > 240f) { onBack(); acc = -1e6f }
+        },
         onDragEnd = { acc = 0f }
     )
 }
