@@ -1,5 +1,6 @@
 package com.feder.compose.ui.screen
 
+import com.feder.compose.ui.components.FederChatsIcon
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -193,7 +194,7 @@ fun TelegramContactProfile(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ActionButton(
-                    icon = Icons.Filled.ChatBubble,
+                    icon = FederChatsIcon,
                     label = "Message",
                     modifier = Modifier.weight(1f),
                     onClick = onMessage
