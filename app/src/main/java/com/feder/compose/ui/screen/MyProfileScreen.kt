@@ -492,8 +492,6 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
         }
         Spacer(Modifier.height(4.dp))
         Column(Modifier.fillMaxWidth()) {
-            Text("Your name", color = blue, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
-            Text(displayName.ifEmpty { "Demo" }, color = Color.White, fontSize = 20.sp, maxLines = 1, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
         }
         Spacer(Modifier.height(12.dp))
         Spacer(Modifier.height(16.dp))
