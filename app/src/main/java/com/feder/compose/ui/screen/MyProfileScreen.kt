@@ -1,4 +1,5 @@
 package com.feder.compose.ui.screen
+import androidx.compose.material.icons.filled.Info
 import com.feder.compose.ui.components.MediaPickSheet
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -454,7 +455,19 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
     val card = Color(0xFF1F1F1F)
     val blue = Color(0xFF5EB5F7)
     val gray = Color(0xFF7D8B99)
-    var bioText by remember { mutableStateOf(bioValue) }
+    var bioDraft by remember { mutableStateOf(bioValue) }
+    var showBioDialog by remember { mutableStateOf(false) }
+    if (showBioDialog) {
+        AlertDialog(onDismissRequest = { showBioDialog = false },
+            confirmButton = { TextButton(onClick = { onSaveField("bio", bioDraft); showBioDialog = false }) { Text("Save") } },
+            dismissButton = { TextButton(onClick = { showBioDialog = false }) { Text("Cancel") } },
+            title = { Text("Bio") },
+            text = { TextField(value = bioDraft, onValueChange = { if (it.length <= 70) bioDraft = it },
+                colors = androidx.compose.material3.TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, disabledContainerColor = Color.Transparent,
+                    focusedIndicatorColor = blue, unfocusedIndicatorColor = blue.copy(alpha = 0.4f),
+                    cursorColor = blue, focusedTextColor = Color.White, unfocusedTextColor = Color.White)) })
+    }
     Column(Modifier.fillMaxSize().background(Color(0xFF131313)).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clickable { onBack() }, contentAlignment = Alignment.Center) {
@@ -470,32 +483,21 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
             Text(displayName.ifEmpty { "Demo" }, color = Color.White, fontSize = 20.sp, maxLines = 1, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
         }
         Spacer(Modifier.height(12.dp))
-        Text("Bio", color = blue, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.foundation.text.BasicTextField(
-                value = bioText,
-                onValueChange = { if (it.length <= 70) bioText = it },
-                textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 20.sp),
-                cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(0xFF5EB5F7)),
-                decorationBox = { inner ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) {
-                            inner()
-                        }
-                        Text("${70 - bioText.length}", color = gray, fontSize = 20.sp)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-        if (bioText.isBlank()) {
-        Text("A few words about you.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
-        }
         Spacer(Modifier.height(16.dp))
         Column(Modifier.fillMaxWidth()) {
             Text("Your Info", color = blue, fontSize = 14.sp, modifier = Modifier.padding(16.dp))
             InfoRow(Icons.Filled.Call, Color(0xFF4CAF50), phone.ifEmpty { "Add phone" }, "Tap to change phone number")
             InfoRow(Icons.Filled.AlternateEmail, Color(0xFFF5A623), "@$username", "Username")
+            Row(Modifier.fillMaxWidth().clickable { bioDraft = bioValue; showBioDialog = true }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF26A69A)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Info, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text(bioValue.ifEmpty { "Add bio" }, color = Color.White, fontSize = 17.sp)
+                    Text("Bio", color = gray, fontSize = 14.sp)
+                }
+            }
             InfoRow(Icons.Filled.Cake, Color(0xFF339DFF), "Add Birthday")
         }
         Text("Only your contacts can see your birthday.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
