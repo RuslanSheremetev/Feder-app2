@@ -902,21 +902,23 @@ var showMoreMenu by remember { mutableStateOf(false) }
                     val hasLinkPreview = linkPreviewRepo != null && extractFirstUrl(text) != null
                     if (time.isNotEmpty() && msg.reactions.isEmpty() && !hasLinkPreview && msg.forwardedFrom.isNullOrEmpty()) {
                         Spacer(Modifier.width(6.dp))
-                        Text(time, color = if (isMine) Color.White.copy(alpha = 0.7f) else OnSurfaceVariant, fontSize = 10.sp, maxLines = 1, softWrap = false, modifier = Modifier.align(Alignment.Bottom).offset(y = 2.dp))
-                        if (isMine) {
-                            Spacer(Modifier.width(2.dp))
-                            val checkText = when (msg.status) {
-                                "pending" -> "✓"
-                                "sent" -> "✓"
-                                "received" -> "✓"
-                                "read" -> "✓✓"
-                                else -> "✓"
+                        Row(modifier = Modifier.align(Alignment.Bottom).offset(y = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(time, color = if (isMine) Color.White.copy(alpha = 0.7f) else OnSurfaceVariant, fontSize = 10.sp, maxLines = 1, softWrap = false)
+                            if (isMine) {
+                                Spacer(Modifier.width(2.dp))
+                                val checkText = when (msg.status) {
+                                    "pending" -> "✓"
+                                    "sent" -> "✓"
+                                    "received" -> "✓"
+                                    "read" -> "✓✓"
+                                    else -> "✓"
+                                }
+                                val checkColor = when (msg.status) {
+                                    "read" -> Color(0xFF4CAF50)
+                                    else -> Color.White.copy(alpha = 0.7f)
+                                }
+                                Icon(imageVector = if (checkText.contains("✓✓")) Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp))
                             }
-                            val checkColor = when (msg.status) {
-                                "read" -> Color(0xFF4CAF50)
-                                else -> Color.White.copy(alpha = 0.7f)
-                            }
-                            Icon(imageVector = if (checkText.contains("✓✓")) Icons.Filled.DoneAll else Icons.Filled.Done, contentDescription = null, tint = checkColor, modifier = Modifier.size(16.dp).align(Alignment.Bottom).offset(y = 2.dp))
                         }
                     }
                 }
