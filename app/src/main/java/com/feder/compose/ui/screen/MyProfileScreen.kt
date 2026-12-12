@@ -132,7 +132,7 @@ fun MyProfileScreen(
         MediaPickSheet(onDismiss = { showPhotoSheet = false }, onPick = { uri -> sheetCtx.contentResolver.openInputStream(uri)?.let { onSetPhoto(it) }; showPhotoSheet = false })
     }
     if (showEditInfo) {
-        EditInfoScreen(onBack = { showEditInfo = false }, displayName = displayName, phone = phone, username = username, bioValue = bio)
+        EditInfoScreen(onBack = { showEditInfo = false }, displayName = displayName, phone = phone, username = username, bioValue = bio, onSaveField = onSaveField)
         return
     }
     val tabs = listOf("Posts", "Archived Posts")
@@ -451,7 +451,7 @@ private fun ProfileInfoRow(value: String, label: String, editLabel: String = "Ed
 }
 
 @Composable
-fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: String = "", username: String = "", bioValue: String = "") {
+fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: String = "", username: String = "", bioValue: String = "", onSaveField: (String, String) -> Unit = { _, _ -> }) {
     val card = Color(0xFF1F1F1F)
     val blue = Color(0xFF5EB5F7)
     val gray = Color(0xFF7D8B99)
@@ -510,11 +510,6 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
         Text("Add a bot to answer messages on your behalf.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
         Spacer(Modifier.height(16.dp))
         Column(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth().clickable { }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.PersonAdd, null, tint = blue, modifier = Modifier.size(26.dp))
-                Spacer(Modifier.width(16.dp))
-                Text("Add Account", color = blue, fontSize = 17.sp)
-            }
             Row(Modifier.fillMaxWidth().clickable { }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Logout, null, tint = Color(0xFFE57373), modifier = Modifier.size(26.dp))
                 Spacer(Modifier.width(16.dp))
