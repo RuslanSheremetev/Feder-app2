@@ -245,8 +245,8 @@ fun MyProfileScreen(
                         if (shownBio.isNotBlank()) {
                             Box {
                                 Column(Modifier.fillMaxWidth().clickable { menuBio = true }) {
-                                    Text(shownBio, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
-                                    Text("Bio", color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
+                                    Text(shownBio, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+                                    Text("Bio", color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
                                 }
                                 RowMenu(expanded = menuBio, onDismiss = { menuBio = false }) {
                                     DropdownMenuItem(text = { Text("Copy", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null, tint = Color.White) }, onClick = { clip.setText(AnnotatedString(shownBio)); menuBio = false })
@@ -439,8 +439,8 @@ private fun ProfileInfoRow(value: String, label: String, editLabel: String = "Ed
     val clip = LocalClipboardManager.current
     Box {
         Column(Modifier.fillMaxWidth().clickable { expanded = true }) {
-            Text(value, color = Color.White, fontSize = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
-            Text(label, color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(bottom = 10.dp))
+            Text(value, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+            Text(label, color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
         }
         RowMenu(expanded = expanded, onDismiss = { expanded = false }) {
             DropdownMenuItem(text = { Text("Copy", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null, tint = Color.White) }, onClick = { clip.setText(AnnotatedString(value)); expanded = false })
