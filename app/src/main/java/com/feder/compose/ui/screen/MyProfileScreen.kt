@@ -499,7 +499,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
             Text("Your Info", color = blue, fontSize = 14.sp, modifier = Modifier.padding(16.dp))
             InfoRow(Icons.Filled.Call, Color(0xFF4CAF50), phone.ifEmpty { "Add phone" }, "Tap to change phone number")
             InfoRow(Icons.Filled.AlternateEmail, Color(0xFFF5A623), "@$username", "Username")
-            Row(Modifier.fillMaxWidth().clickable { bioDraft = bioValue; showBioDialog = true }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clickable { bioDraft = bioValue; showBioDialog = true }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF26A69A)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.Info, null, tint = Color.White, modifier = Modifier.size(24.dp))
                 }
