@@ -302,8 +302,6 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
-                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
-                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         // Chat History
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable {
@@ -320,8 +318,6 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
-                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
-                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         // Topics
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
@@ -363,8 +359,6 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
-                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
-                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         // Welcome Message
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable {
@@ -381,8 +375,6 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
-                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
-                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         // Permissions (счётчик)
                         val enabledCount = permissions.values.count { it }
                         Row(
@@ -398,7 +390,6 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
-                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         // Invite Links
                         Row(modifier = Modifier.fillMaxWidth().clickable { }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.Link, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
@@ -406,7 +397,6 @@ fun GroupEditScreen(
                             Text("Invite Links", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
                             Text("1", color = Color(0xFF339DFF), fontSize = 16.sp)
                         }
-                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         // Administrators
                         Row(modifier = Modifier.fillMaxWidth().clickable { }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.Shield, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
@@ -414,7 +404,6 @@ fun GroupEditScreen(
                             Text("Administrators", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
                             Text("1", color = Color(0xFF339DFF), fontSize = 16.sp)
                         }
-                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         // Members
                         Row(modifier = Modifier.fillMaxWidth().clickable { }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.People, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
