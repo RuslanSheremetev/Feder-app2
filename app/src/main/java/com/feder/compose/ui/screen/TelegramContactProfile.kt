@@ -1,5 +1,9 @@
 package com.feder.compose.ui.screen
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.horizontalScroll
 import com.feder.compose.ui.components.PhotoViewer
 import androidx.compose.foundation.background
@@ -57,6 +61,22 @@ fun TelegramContactProfile(
     onShareContact: () -> Unit = {},
     onMuteToggle: () -> Unit = {}
 ) {
+    var cPhone by remember { mutableStateOf("") }
+    var cBio by remember { mutableStateOf("") }
+    androidx.compose.runtime.LaunchedEffect(contactUsername) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/user/$contactUsername").addHeader("Authorization", "Bearer $token").build()
+                val resp = okhttp3.OkHttpClient().newCall(req).execute()
+                val body = resp.body?.string(); resp.close()
+                if (body != null) {
+                    val j = org.json.JSONObject(body)
+                    cPhone = j.optString("phone", ""); cBio = j.optString("bio", "")
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
     var selectedTab by remember { mutableIntStateOf(0) }
     var photoViewerIndex by remember { mutableStateOf<Int?>(null) }
     val tabs = listOf("Media", "Files", "Links", "Music", "Polls")
@@ -206,6 +226,14 @@ fun TelegramContactProfile(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF339DFF))
             ) {
+                if (cPhone.isNotEmpty()) {
+                    Text(cPhone, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+                    Text("Mobile", color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+                }
+                if (cBio.isNotEmpty()) {
+                    Text(cBio, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
+                    Text("Bio", color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+                }
                 Text("Share Contact", color = androidx.compose.ui.graphics.Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
             }
 
