@@ -1,5 +1,6 @@
 package com.feder.compose.ui.screen
 
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -284,15 +285,15 @@ fun GroupEditScreen(
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(vertical = 8.dp)) {
                         // Group Type
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable {
                                 groupType = if (groupType == "private") "public" else "private"
-                            }.padding(vertical = 8.dp),
+                            }.padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Filled.People, contentDescription = null, tint = Color(0xFF339DFF), modifier = Modifier.size(24.dp))
+                            Icon(Icons.Outlined.People, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
                             Spacer(Modifier.width(16.dp))
                             Text("Group Type", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
                             Text(
@@ -301,14 +302,16 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
+                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
+                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         // Chat History
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable {
                                 chatHistory = if (chatHistory == "visible") "hidden" else "visible"
-                            }.padding(vertical = 8.dp),
+                            }.padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Filled.Chat, contentDescription = null, tint = Color(0xFF339DFF), modifier = Modifier.size(24.dp))
+                            Icon(Icons.Outlined.Chat, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
                             Spacer(Modifier.width(16.dp))
                             Text("Chat History", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
                             Text(
@@ -317,12 +320,14 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
+                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
+                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         // Topics
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Filled.List, contentDescription = null, tint = Color(0xFF339DFF), modifier = Modifier.size(24.dp))
+                            Icon(Icons.Outlined.FormatListBulleted, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
                             Spacer(Modifier.width(16.dp))
                             Text("Topics", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
                             Switch(
@@ -341,15 +346,15 @@ fun GroupEditScreen(
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(vertical = 8.dp)) {
                         // Reactions
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable {
                                 reactions = if (reactions == "all") "none" else "all"
-                            }.padding(vertical = 8.dp),
+                            }.padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Filled.FavoriteBorder, contentDescription = null, tint = Color(0xFF339DFF), modifier = Modifier.size(24.dp))
+                            Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
                             Spacer(Modifier.width(16.dp))
                             Text("Reactions", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
                             Text(
@@ -358,14 +363,16 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
+                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
+                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         // Welcome Message
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable {
                                 welcomeMessage = if (welcomeMessage.isEmpty()) "Welcome!" else ""
-                            }.padding(vertical = 8.dp),
+                            }.padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Filled.WavingHand, contentDescription = null, tint = Color(0xFF339DFF), modifier = Modifier.size(24.dp))
+                            Icon(Icons.Outlined.WavingHand, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
                             Spacer(Modifier.width(16.dp))
                             Text("Welcome Message", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
                             Text(
@@ -374,13 +381,15 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
+                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
+                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         // Permissions (счётчик)
                         val enabledCount = permissions.values.count { it }
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Filled.Key, contentDescription = null, tint = Color(0xFF339DFF), modifier = Modifier.size(24.dp))
+                            Icon(Icons.Outlined.Key, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
                             Spacer(Modifier.width(16.dp))
                             Text("Permissions", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
                             Text(
@@ -389,9 +398,54 @@ fun GroupEditScreen(
                                 fontSize = 16.sp
                             )
                         }
+                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
+                        // Invite Links
+                        Row(modifier = Modifier.fillMaxWidth().clickable { }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.Link, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
+                            Spacer(Modifier.width(16.dp))
+                            Text("Invite Links", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                            Text("1", color = Color(0xFF339DFF), fontSize = 16.sp)
+                        }
+                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
+                        // Administrators
+                        Row(modifier = Modifier.fillMaxWidth().clickable { }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.Shield, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
+                            Spacer(Modifier.width(16.dp))
+                            Text("Administrators", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                            Text("1", color = Color(0xFF339DFF), fontSize = 16.sp)
+                        }
+                        HorizontalDivider(color = Color(0xFF2A3441), thickness = 0.5.dp, modifier = Modifier.padding(horizontal = 16.dp))
+                        // Members
+                        Row(modifier = Modifier.fillMaxWidth().clickable { }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.People, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
+                            Spacer(Modifier.width(16.dp))
+                            Text("Members", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                            Text("${members.size}", color = Color(0xFF339DFF), fontSize = 16.sp)
+                        }
+
                     }
                 }
             }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)), shape = RoundedCornerShape(12.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth().clickable { }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.People, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.width(16.dp))
+                        Text("Add Group to a Community", color = Color(0xFF339DFF), fontSize = 16.sp)
+                    }
+                }
+            }
+            item {
+                Text("Make your group part of a community with multiple related chats.", color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(horizontal = 4.dp))
+            }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)), shape = RoundedCornerShape(12.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth().clickable { }.padding(16.dp)) {
+                        Text("Delete and leave group", color = Color(0xFFE57373), fontSize = 16.sp)
+                    }
+                }
+            }
+
         }
     }
 }
