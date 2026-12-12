@@ -92,6 +92,8 @@ fun MyProfileScreen(
             text = { TextField(value = editText, onValueChange = { editText = it }, singleLine = true) })
     }
     var showSettings by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(showEditInfo, showSettings) { onSubScreenChanged(showEditInfo || showSettings) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onSubScreenChanged(false) } }
     val permissionLauncher = rememberLauncherForActivityResult(RequestPermission()) { granted ->
         if (granted) showPhotoSheet = true
     }
@@ -128,8 +130,6 @@ fun MyProfileScreen(
     if (showPhotoSheet) {
         MediaPickSheet(onDismiss = { showPhotoSheet = false }, onPick = { uri -> sheetCtx.contentResolver.openInputStream(uri)?.let { onSetPhoto(it) }; showPhotoSheet = false })
     }
-    androidx.compose.runtime.LaunchedEffect(showEditInfo, showSettings) { onSubScreenChanged(showEditInfo || showSettings) }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onSubScreenChanged(false) } }
     if (showEditInfo) {
         EditInfoScreen(onBack = { showEditInfo = false }, displayName = displayName, phone = phone, username = username, bioValue = bio)
         return
