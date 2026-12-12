@@ -168,7 +168,7 @@ fun GroupDetailsScreen(
             LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                 items(members) { c ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         val avatar = c.avatarUrl
@@ -177,21 +177,22 @@ fun GroupDetailsScreen(
                             AsyncImage(
                                 model = ImageRequest.Builder(ctx).data(url).crossfade(false).build(),
                                 contentDescription = c.name,
-                                modifier = Modifier.size(44.dp).clip(CircleShape),
+                                modifier = Modifier.size(56.dp).clip(CircleShape),
                                 contentScale = androidx.compose.ui.layout.ContentScale.Crop
                             )
                         } else {
-                            Box(Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+                            Box(Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
                                 contentAlignment = Alignment.Center) {
                                 Text(c.name.firstOrNull()?.uppercase() ?: "?",
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                    fontWeight = FontWeight.Bold, fontSize = 22.sp)
                             }
                         }
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text(c.name, fontSize = 17.sp, fontWeight = FontWeight.Medium, color = Color.White)
-                            Text("bot", fontSize = 14.sp, color = Color(0xFF8A919E))
+                            Text(c.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                            Text(c.lastMessage?.ifEmpty { null } ?: if (c.online) "online" else "offline",
+                            fontSize = 14.sp, color = Color(0xFF8A919E), maxLines = 1)
                         }
                     }
                 }
