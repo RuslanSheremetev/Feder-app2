@@ -1,5 +1,6 @@
 package com.feder.compose.ui.screen
 
+import androidx.compose.material.icons.filled.*
 import com.feder.compose.ui.components.MediaPickSheet
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -42,6 +43,13 @@ fun GroupDetailsScreen(
     onBack: () -> Unit,
     onCreate: (name: String, members: List<String>, avatarUri: android.net.Uri?) -> Unit
 ) {
+    var gType by remember { mutableStateOf("Private") }
+    var gHistory by remember { mutableStateOf("Visible") }
+    var gTopics by remember { mutableStateOf(false) }
+    var gReactions by remember { mutableStateOf("All") }
+    var gWelcome by remember { mutableStateOf(false) }
+    var gPerms by remember { mutableStateOf(5) }
+
     var groupName by remember { mutableStateOf("") }
     val ctx = LocalContext.current
     val canCreate = groupName.isNotBlank()
@@ -132,6 +140,23 @@ fun GroupDetailsScreen(
                     Text("Off", color = Color(0xFF339DFF), fontSize = 16.sp)
                 }
             }
+        Spacer(Modifier.height(12.dp))
+        Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFF1F1F1F), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            Column(Modifier.padding(vertical = 8.dp)) {
+                NewGroupSettingRow(Icons.Filled.Group, "Group Type", gType) { gType = if (gType == "Private") "Public" else "Private" }
+                NewGroupSettingRow(Icons.Filled.Chat, "Chat History", gHistory) { gHistory = if (gHistory == "Visible") "Hidden" else "Visible" }
+                Row(Modifier.fillMaxWidth().clickable { gTopics = !gTopics }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.FormatListBulleted, null, tint = Color(0xFF5EB5F7), modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(16.dp))
+                    Text("Topics", color = Color.White, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                    androidx.compose.material3.Switch(checked = gTopics, onCheckedChange = { gTopics = it })
+                }
+                NewGroupSettingRow(Icons.Filled.FavoriteBorder, "Reactions", gReactions) { gReactions = when (gReactions) { "All" -> "Some"; "Some" -> "None"; else -> "All" } }
+                NewGroupSettingRow(Icons.Filled.WavingHand, "Welcome Message", if (gWelcome) "On" else "Off") { gWelcome = !gWelcome }
+                NewGroupSettingRow(Icons.Filled.VpnKey, "Permissions", "$gPerms/7") { gPerms = if (gPerms == 5) 7 else 5 }
+            }
+        }
+
             Text("Automatically delete messages in this group for everyone after a period of time.",
                 color = Color(0xFF8A919E), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 32.dp, vertical = 4.dp))
 
@@ -173,5 +198,15 @@ fun GroupDetailsScreen(
             }
         }
 
+    }
+}
+
+@Composable
+private fun NewGroupSettingRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable { onClick() }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = Color(0xFF5EB5F7), modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(16.dp))
+        Text(label, color = Color.White, fontSize = 17.sp, modifier = Modifier.weight(1f))
+        Text(value, color = Color(0xFF5EB5F7), fontSize = 17.sp)
     }
 }

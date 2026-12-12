@@ -268,33 +268,10 @@ fun GroupEditScreen(
                             // Name + Description справа
                             Column(modifier = Modifier.weight(1f)) {
                                 // Имя
-                                OutlinedTextField(
-                                    value = editName,
-                                    onValueChange = { editName = it },
-                                    label = { Text("Name", color = Color.Gray) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedBorderColor = Color(0xFF339DFF),
-                                        unfocusedBorderColor = Color(0xFF333333),
-                                        focusedTextColor = Color.White,
-                                        unfocusedTextColor = Color.White
-                                    )
-                                )
+                                TextField(value = editName, onValueChange = { editName = it }, label = { Text("Name", color = Color.Gray) }, modifier = Modifier.fillMaxWidth(), colors = androidx.compose.material3.TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, disabledContainerColor = Color.Transparent, focusedIndicatorColor = Color(0xFF5EB5F7), unfocusedIndicatorColor = Color(0xFF5EB5F7).copy(alpha = 0.4f), cursorColor = Color(0xFF5EB5F7), focusedTextColor = Color.White, unfocusedTextColor = Color.White))
                                 Spacer(Modifier.height(8.dp))
                                 // Description
-                                OutlinedTextField(
-                                    value = description,
-                                    onValueChange = { description = it },
-                                    label = { Text("Description (optional)", color = Color.Gray) },
-                                    modifier = Modifier.fillMaxWidth().height(100.dp),
-                                    maxLines = 4,
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedBorderColor = Color(0xFF339DFF),
-                                        unfocusedBorderColor = Color(0xFF333333),
-                                        focusedTextColor = Color.White,
-                                        unfocusedTextColor = Color.White
-                                    )
-                                )
+                                TextField(value = description, onValueChange = { description = it }, label = { Text("Description (optional)", color = Color.Gray) }, modifier = Modifier.fillMaxWidth().height(100.dp), maxLines = 4, colors = androidx.compose.material3.TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, disabledContainerColor = Color.Transparent, focusedIndicatorColor = Color(0xFF5EB5F7), unfocusedIndicatorColor = Color(0xFF5EB5F7).copy(alpha = 0.4f), cursorColor = Color(0xFF5EB5F7), focusedTextColor = Color.White, unfocusedTextColor = Color.White))
                             }
                         }
                     }
