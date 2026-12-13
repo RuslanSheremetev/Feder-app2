@@ -1,5 +1,6 @@
 package com.feder.compose.ui.screen
 
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.icons.filled.*
 import com.feder.compose.ui.components.MediaPickSheet
 import androidx.activity.result.PickVisualMediaRequest
@@ -165,35 +166,29 @@ fun GroupDetailsScreen(
                 color = Color(0xFF339DFF), fontSize = 14.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp))
 
-            LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            LazyRow(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(members) { c ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Row(modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
                         val avatar = c.avatarUrl
-                        if (avatar != null && avatar.isNotEmpty()) {
-                            val url = if (avatar.startsWith("http")) avatar else "http://2.26.71.102:8010$avatar"
-                            AsyncImage(
-                                model = ImageRequest.Builder(ctx).data(url).crossfade(false).build(),
-                                contentDescription = c.name,
-                                modifier = Modifier.size(56.dp).clip(CircleShape),
-                                contentScale = androidx.compose.ui.layout.ContentScale.Crop
-                            )
-                        } else {
-                            Box(Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
-                                contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center) {
+                            if (avatar != null && avatar.isNotEmpty()) {
+                                val url = if (avatar.startsWith("http")) avatar else "http://2.26.71.102:8010$avatar"
+                                AsyncImage(
+                                    model = ImageRequest.Builder(ctx).data(url).crossfade(false).build(),
+                                    contentDescription = c.name,
+                                    modifier = Modifier.fillMaxSize().clip(CircleShape),
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                                )
+                            } else {
                                 Text(c.name.firstOrNull()?.uppercase() ?: "?",
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                                    fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             }
                         }
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(c.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-                            Text(c.lastMessage?.ifEmpty { null } ?: if (c.online) "online" else "offline",
-                            fontSize = 14.sp, color = Color(0xFF8A919E), maxLines = 1)
-                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text(c.name, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.White)
                     }
                 }
             }
