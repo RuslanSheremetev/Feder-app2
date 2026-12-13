@@ -86,10 +86,10 @@ fun GroupDetailsScreen(
 
             // Аватарка + поле имени
             Box(
-                modifier = Modifier.fillMaxWidth().padding(16.dp)
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(Color.Transparent)
-                    .padding(16.dp)
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Аватарка-заглушка
