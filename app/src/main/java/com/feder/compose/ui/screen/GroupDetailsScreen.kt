@@ -88,7 +88,7 @@ fun GroupDetailsScreen(
             Box(
                 modifier = Modifier.fillMaxWidth().padding(16.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF2A2A2A))
+                    .background(Color.Transparent)
                     .padding(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -131,7 +131,7 @@ fun GroupDetailsScreen(
             Box(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF2A2A2A))
+                    .background(Color.Transparent)
                     .padding(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -142,7 +142,7 @@ fun GroupDetailsScreen(
                 }
             }
         Spacer(Modifier.height(12.dp))
-        Surface(shape = RoundedCornerShape(16.dp), color = Color(0xFF1F1F1F), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        Surface(shape = RoundedCornerShape(16.dp), color = Color.Transparent, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             Column(Modifier.padding(vertical = 8.dp)) {
                 NewGroupSettingRow(Icons.Filled.Group, "Group Type", gType) { gType = if (gType == "Private") "Public" else "Private" }
                 NewGroupSettingRow(Icons.Filled.Chat, "Chat History", gHistory) { gHistory = if (gHistory == "Visible") "Hidden" else "Visible" }
