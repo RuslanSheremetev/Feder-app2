@@ -1911,7 +1911,7 @@ if (chat.isGroup) {
                                                     modifier = Modifier
                                                         .size(20.dp)
                                                         .clip(RoundedCornerShape(4.dp))
-                                                        .background(Color(0xFF2A2A2A)),
+                                                        .background(Color.Transparent),
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     AsyncImage(
