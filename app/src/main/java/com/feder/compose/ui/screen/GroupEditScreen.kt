@@ -234,7 +234,7 @@ fun GroupEditScreen(
             // Секция 1: Аватар + Имя + Description
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -282,7 +282,7 @@ fun GroupEditScreen(
             // Секция 2: Group Type, Chat History, Topics
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Column(modifier = Modifier.padding(vertical = 8.dp)) {
@@ -339,7 +339,7 @@ fun GroupEditScreen(
             // Секция 3: Reactions, Welcome, Permissions
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Column(modifier = Modifier.padding(vertical = 8.dp)) {
@@ -416,7 +416,7 @@ fun GroupEditScreen(
                 }
             }
             item {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)), shape = RoundedCornerShape(12.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = RoundedCornerShape(12.dp)) {
                     Row(modifier = Modifier.fillMaxWidth().clickable { }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.People, contentDescription = null, tint = Color(0xFF7D8B99), modifier = Modifier.size(24.dp))
                         Spacer(Modifier.width(16.dp))
@@ -428,7 +428,7 @@ fun GroupEditScreen(
                 Text("Make your group part of a community with multiple related chats.", color = Color(0xFF7D8B99), fontSize = 14.sp, modifier = Modifier.padding(horizontal = 4.dp))
             }
             item {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)), shape = RoundedCornerShape(12.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = RoundedCornerShape(12.dp)) {
                     Row(modifier = Modifier.fillMaxWidth().clickable { }.padding(16.dp)) {
                         Text("Delete and leave group", color = Color(0xFFE57373), fontSize = 16.sp)
                     }
