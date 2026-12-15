@@ -47,7 +47,7 @@ fun MediaPickSheet(onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
         }
     }
     val sheetState = rememberModalBottomSheetState()
-    val expanded by remember { derivedStateOf { sheetState.currentValue == SheetValue.Expanded } }
+    val expanded by remember { derivedStateOf { sheetState.targetValue == SheetValue.Expanded } }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFF1C1B1B), sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             LazyVerticalGrid(
