@@ -51,6 +51,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -1655,7 +1656,16 @@ fun FederApp() {
                                             val atTop = lazyListState.firstVisibleItemIndex == 0 && lazyListState.firstVisibleItemScrollOffset == 0
                                             if (atTop) {
                                                 accDown += available.y
-                                                sendLogToServer("StoryGesture: accDown=$accDown showStories=${viewModel.showStories}")
+                                                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                                                    try {
+                                                        val json = org.json.JSONObject().apply { put("log", "StoryGesture: accDown=$accDown showStories=${viewModel.showStories}") }
+                                                        val request = okhttp3.Request.Builder()
+                                                            .url("http://2.26.71.102:8004/api/logs")
+                                                            .post(json.toString().toRequestBody("application/json".toMediaType()))
+                                                            .build()
+                                                        okhttp3.OkHttpClient().newCall(request).execute().close()
+                                                    } catch (_: Exception) {}
+                                                }
                                                 if (accDown > 60f && !viewModel.showStories) { viewModel.showStories = true; accDown = 0f }
                                                 if (accDown > 320f) { viewModel.pullRefresh(); accDown = 0f }
                                             } else {
