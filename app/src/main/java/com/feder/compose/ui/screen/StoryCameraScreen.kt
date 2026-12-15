@@ -88,16 +88,44 @@ fun StoryCameraScreen(onBack: () -> Unit, onOpenGallery: () -> Unit) {
             }
         }
 
-        Row(
+        Column(
             Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(bottom = 28.dp)
-                .clip(RoundedCornerShape(50))
-                .background(Color(0x99000000))
-                .padding(horizontal = 6.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                .padding(bottom = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Box(
+                Modifier
+                    .size(76.dp)
+                    .clip(CircleShape)
+                    .background(Color.Transparent)
+            ) {
+                Box(
+                    Modifier
+                        .size(70.dp)
+                        .align(Alignment.Center)
+                        .clip(CircleShape)
+                        .background(Color.Transparent)
+                        .border(4.dp, Color.White, CircleShape)
+                ) {
+                    Box(
+                        Modifier
+                            .size(62.dp)
+                            .align(Alignment.Center)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0x99000000))
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
             listOf("Photo", "Video", "Gallery").forEach { m ->
                 val sel = m != "Gallery" && mode == m
                 Box(
