@@ -1877,7 +1877,7 @@ fun FederApp() {
                                                 .build(),
                                             contentDescription = chat.name,
                                             contentScale = ContentScale.Crop,
-                                            modifier = Modifier.size(56.dp).clip(CircleShape).background(Color.Transparent)
+                                            modifier = Modifier.size(56.dp).clip(CircleShape).background(Color(0xFF1E1E1E))
                                         )
                                     } else {
 if (chat.isGroup) {
@@ -1933,7 +1933,7 @@ if (chat.isGroup) {
                                                     modifier = Modifier
                                                         .size(20.dp)
                                                         .clip(RoundedCornerShape(4.dp))
-                                                        .background(Color.Transparent),
+                                                        .background(Color(0xFF1E1E1E)),
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     AsyncImage(
@@ -2044,7 +2044,7 @@ if (chat.isGroup) {
                 viewModel.showSavedProfile
             if (!hideBottomBar)
             Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 8.dp)) {
-                Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = Color.Transparent, shadowElevation = 14.dp, tonalElevation = 0.dp, border = BorderStroke(0.3.dp, Color(0xFF404752).copy(alpha = 0.12f))) {
+                Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = Color(0xFF1E1E1E), shadowElevation = 14.dp, tonalElevation = 0.dp, border = BorderStroke(0.3.dp, Color(0xFF404752).copy(alpha = 0.12f))) {
                     Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         listOf("Chats" to FederChatsIcon, "Contacts" to FederContactsIcon, "Profile" to Icons.Outlined.Person, "Settings" to Icons.Filled.Settings).forEachIndexed { i, (label, icon) ->
                             val selected = viewModel.selectedTab == i
