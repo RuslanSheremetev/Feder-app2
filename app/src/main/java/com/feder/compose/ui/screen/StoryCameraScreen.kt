@@ -27,24 +27,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import android.content.pm.PackageManager
 
 @Composable
 fun StoryCameraScreen(onBack: () -> Unit, onOpenGallery: () -> Unit) {
     val context = LocalContext.current
     var hasCam by remember { mutableStateOf(false) }
-    val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        hasCam = granted
-        android.util.Log.d("StoryCamera", "permission result: $granted")
-    }
-    LaunchedEffect(Unit) {
-        val already = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-        android.util.Log.d("StoryCamera", "already has camera: $already")
-        hasCam = already
-        if (!already) {
-            perm.launch(Manifest.permission.CAMERA)
-        }
-    }
+    val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasCam = it }
+    LaunchedEffect(Unit) { perm.launch(Manifest.permission.CAMERA) }
     var mode by remember { mutableStateOf("Photo") }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -96,17 +85,13 @@ fun StoryCameraScreen(onBack: () -> Unit, onOpenGallery: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
-                Modifier
-                    .size(76.dp)
-                    .clip(CircleShape)
-                    .background(Color.Transparent)
+                Modifier.size(76.dp).clip(CircleShape)
             ) {
                 Box(
                     Modifier
                         .size(70.dp)
                         .align(Alignment.Center)
                         .clip(CircleShape)
-                        .background(Color.Transparent)
                         .border(4.dp, Color.White, CircleShape)
                 ) {
                     Box(
@@ -126,18 +111,19 @@ fun StoryCameraScreen(onBack: () -> Unit, onOpenGallery: () -> Unit) {
                     .padding(horizontal = 6.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-            listOf("Photo", "Video", "Gallery").forEach { m ->
-                val sel = m != "Gallery" && mode == m
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(if (sel) Color(0xFF2A2A2A) else Color.Transparent)
-                        .clickable {
-                            if (m == "Gallery") onOpenGallery() else mode = m
-                        }
-                        .padding(horizontal = 20.dp, vertical = 10.dp)
-                ) {
-                    Text(m, color = if (sel) Color.White else Color(0xFF9A9A9A), fontSize = 14.sp)
+                listOf("Photo", "Video", "Gallery").forEach { m ->
+                    val sel = m != "Gallery" && mode == m
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(if (sel) Color(0xFF2A2A2A) else Color.Transparent)
+                            .clickable {
+                                if (m == "Gallery") onOpenGallery() else mode = m
+                            }
+                            .padding(horizontal = 20.dp, vertical = 10.dp)
+                    ) {
+                        Text(m, color = if (sel) Color.White else Color(0xFF9A9A9A), fontSize = 14.sp)
+                    }
                 }
             }
         }
