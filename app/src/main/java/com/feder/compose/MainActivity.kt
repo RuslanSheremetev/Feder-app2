@@ -2217,7 +2217,6 @@ if (chat.isGroup) {
                     }
                 }
         }
-            }
 
 }
     
