@@ -1636,8 +1636,13 @@ fun FederApp() {
                             .nestedScroll(
                                 connection = object : NestedScrollConnection {
                                     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                                        if (available.y < -100f && source == NestedScrollSource.Drag) {
-                                            viewModel.showStories = true; if (available.y < -300f) viewModel.pullRefresh()
+                                        if (source == NestedScrollSource.Drag) {
+                                            if (available.y > 120f) {
+                                                viewModel.showStories = true
+                                            } else if (available.y < -120f) {
+                                                viewModel.showStories = false
+                                                if (available.y < -300f) viewModel.pullRefresh()
+                                            }
                                         }
                                         return Offset.Zero
                                     }
@@ -1652,8 +1657,8 @@ fun FederApp() {
             item {
             AnimatedVisibility(
                 visible = viewModel.showStories && viewModel.selectedTab == 0,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
+                enter = fadeIn(tween(220)) + expandVertically(tween(280)),
+                exit = fadeOut(tween(160)) + shrinkVertically(tween(240))
             ) {
                 Column {
 
