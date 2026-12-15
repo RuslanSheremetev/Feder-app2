@@ -1648,9 +1648,24 @@ fun FederApp() {
                                     var accUp = 0f
                                     var accDown = 0f
                                     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                                        if (source == NestedScrollSource.Drag && available.y < 0f) {
-                                            accUp += available.y
-                                            if (accUp < -150f) { viewModel.showStories = false; accUp = 0f }
+                                        if (source == NestedScrollSource.Drag) {
+                                            val atTop = lazyListState.firstVisibleItemIndex == 0 && lazyListState.firstVisibleItemScrollOffset == 0
+                                            if (available.y < 0f) {
+                                                accUp += available.y
+                                                accDown = 0f
+                                                if (accUp < -150f) { viewModel.showStories = false; accUp = 0f }
+                                            } else if (atTop && available.y > 0f) {
+                                                accDown += available.y
+                                                accUp = 0f
+                                                if (accDown > 80f) { viewModel.showStories = true; accDown = 0f }
+                                                if (accDown > 300f) { viewModel.pullRefresh(); accDown = 0f }
+                                            } else {
+                                                accDown = 0f
+                                            }
+                                        }
+                                        return Offset.Zero
+                                    }
+                                }
                                         } else {
                                             accUp = 0f
                                         }
