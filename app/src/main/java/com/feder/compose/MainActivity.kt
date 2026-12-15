@@ -1666,7 +1666,7 @@ fun FederApp() {
                                                         okhttp3.OkHttpClient().newCall(request).execute().close()
                                                     } catch (_: Exception) {}
                                                 }
-                                                if (accDown > 60f && !viewModel.showStories) { viewModel.showStories = true; accDown = 0f }
+                                                if (accDown > 30f && !viewModel.showStories) { viewModel.showStories = true; accDown = 0f }
                                                 if (accDown > 320f) { viewModel.pullRefresh(); accDown = 0f }
                                             } else {
                                                 accDown = 0f
