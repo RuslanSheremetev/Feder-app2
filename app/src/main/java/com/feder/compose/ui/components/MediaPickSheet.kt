@@ -4,24 +4,22 @@ import android.net.Uri
 import android.provider.MediaStore
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -46,12 +44,12 @@ fun MediaPickSheet(onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
             } catch (_: Exception) {}
         }
     }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFF1C1B1B), sheetState = sheetState, dragHandle = {}) {
-        Box(Modifier.fillMaxWidth().fillMaxHeight()) {
+    var full by remember { mutableStateOf(false) }
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFF1C1B1B), dragHandle = {}) {
+        Box(Modifier.fillMaxWidth()) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
-                modifier = Modifier.fillMaxWidth().fillMaxHeight(),
+                modifier = if (full) Modifier.fillMaxWidth().fillMaxHeight() else Modifier.fillMaxWidth().height(340.dp),
                 horizontalArrangement = Arrangement.spacedBy(0.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
                 contentPadding = PaddingValues(0.dp)
@@ -64,7 +62,6 @@ fun MediaPickSheet(onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
                     )
                 }
             }
-            
             Box(
                 Modifier
                     .align(Alignment.TopCenter)
@@ -73,6 +70,12 @@ fun MediaPickSheet(onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
                     .height(4.dp)
                     .clip(RoundedCornerShape(2.dp))
                     .background(Color(0xFF6B6B6B))
+                    .pointerInput(Unit) {
+                        detectVerticalDragGestures { _, dy ->
+                            if (dy < -6) full = true else if (dy > 6) full = false
+                        }
+                    }
+                    .clickable { full = !full }
             )
         }
     }
