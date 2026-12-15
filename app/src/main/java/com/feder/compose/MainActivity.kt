@@ -1092,10 +1092,12 @@ fun FederApp() {
     var storySheetFull by remember { mutableStateOf(false) }
     val storyCtx = LocalContext.current
     if (showStoryCamera) {
-        StoryCameraScreen(
-            onBack = { showStoryCamera = false },
-            onOpenGallery = { showStoryCamera = false; storySheetFull = true; showStorySheet = true }
-        )
+        Box(Modifier.fillMaxSize().zIndex(1f)) {
+            StoryCameraScreen(
+                onBack = { showStoryCamera = false },
+                onOpenGallery = { showStoryCamera = false; storySheetFull = true; showStorySheet = true }
+            )
+        }
     }
     if (showStorySheet) {
         MediaPickSheet(
