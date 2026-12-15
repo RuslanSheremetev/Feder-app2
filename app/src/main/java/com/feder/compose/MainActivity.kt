@@ -1648,21 +1648,21 @@ fun FederApp() {
                                     var accDown = 0f
                                     var accUp = 0f
                                     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                                        if (source != NestedScrollSource.Drag) return Offset.Zero
-                                        if (available.y < 0f) {
-                                            accDown = 0f
-                                            accUp += available.y
-                                            if (accUp < -120f) { viewModel.showStories = false; accUp = 0f }
-                                        } else if (available.y > 0f) {
+                                        if (available.y > 0f) {
                                             accUp = 0f
                                             val atTop = true
                                             if (atTop) {
                                                 accDown += available.y
-                                                if (accDown > 80f) { viewModel.showStories = true; accDown = 0f }
+                                                android.util.Log.d("StoryGesture", "down accDown=$accDown showStories=" + viewModel.showStories)
+                                                if (accDown > 60f && !viewModel.showStories) { viewModel.showStories = true; accDown = 0f }
                                                 if (accDown > 320f) { viewModel.pullRefresh(); accDown = 0f }
                                             } else {
                                                 accDown = 0f
                                             }
+                                        } else if (available.y < 0f) {
+                                            accDown = 0f
+                                            accUp += available.y
+                                            if (accUp < -120f && viewModel.showStories) { viewModel.showStories = false; accUp = 0f }
                                         }
                                         return Offset.Zero
                                     }
