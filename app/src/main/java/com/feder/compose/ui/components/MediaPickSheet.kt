@@ -47,7 +47,7 @@ fun MediaPickSheet(onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
         }
     }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFF1C1B1B)) {
-        Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Top) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
                 modifier = Modifier.fillMaxWidth().height(340.dp),
