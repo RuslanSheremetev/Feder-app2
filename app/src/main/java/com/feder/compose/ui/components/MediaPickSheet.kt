@@ -26,7 +26,7 @@ import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MediaPickSheet(onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
+fun MediaPickSheet(onDismiss: () -> Unit, onPick: (Uri) -> Unit, initialFull: Boolean = false) {
     val ctx = LocalContext.current
     val photos = remember { mutableStateListOf<Uri>() }
     LaunchedEffect(Unit) {
@@ -44,7 +44,7 @@ fun MediaPickSheet(onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
             } catch (_: Exception) {}
         }
     }
-    var full by remember { mutableStateOf(false) }
+    var full by remember { mutableStateOf(initialFull) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFF1C1B1B), dragHandle = {}) {
         Box(Modifier.fillMaxWidth()) {
             LazyVerticalGrid(
