@@ -47,11 +47,11 @@ fun MediaPickSheet(onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
         }
     }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFF1C1B1B), sheetState = sheetState) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight(), verticalArrangement = Arrangement.Top) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFF1C1B1B), sheetState = sheetState, dragHandle = {}) {
+        Box(Modifier.fillMaxWidth().fillMaxHeight()) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier.fillMaxWidth().fillMaxHeight(),
                 horizontalArrangement = Arrangement.spacedBy(0.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
                 contentPadding = PaddingValues(0.dp)
@@ -65,6 +65,15 @@ fun MediaPickSheet(onDismiss: () -> Unit, onPick: (Uri) -> Unit) {
                 }
             }
             
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 10.dp)
+                    .width(36.dp)
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(Color(0xFF6B6B6B))
+            )
         }
     }
 }
