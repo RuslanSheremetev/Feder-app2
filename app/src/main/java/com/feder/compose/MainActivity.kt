@@ -1640,7 +1640,9 @@ fun FederApp() {
                             strokeWidth = 2.dp
                         )
                     }
+                    val lazyListState = rememberLazyListState()
                     LazyColumn(
+                        state = lazyListState,
                         modifier = Modifier
                             .fillMaxSize()
                             .nestedScroll(
@@ -1653,7 +1655,7 @@ fun FederApp() {
                                             val atTop = true
                                             if (atTop) {
                                                 accDown += available.y
-                                                android.util.Log.d("StoryGesture", "down accDown=$accDown showStories=" + viewModel.showStories)
+                                                sendLogToServer("StoryGesture: accDown=$accDown showStories=${viewModel.showStories}")
                                                 if (accDown > 60f && !viewModel.showStories) { viewModel.showStories = true; accDown = 0f }
                                                 if (accDown > 320f) { viewModel.pullRefresh(); accDown = 0f }
                                             } else {
