@@ -1671,6 +1671,8 @@ fun FederApp() {
                                                 }
                                                 if (accDown > 30f && !viewModel.showStories) { viewModel.showStories = true; accDown = 0f }
                                                 if (accDown > 320f) { viewModel.pullRefresh(); accDown = 0f }
+                                            } else {
+                                                accDown = 0f
                                             }
                                         } else if (available.y < -0.5f) {
                                             accDown = 0f
