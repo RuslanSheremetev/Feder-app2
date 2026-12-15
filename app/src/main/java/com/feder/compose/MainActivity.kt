@@ -9,6 +9,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.feder.compose.stories.StoryApi
 import com.feder.compose.stories.StoryPicker
+import com.feder.compose.ui.screen.StoryCameraScreen
 import com.feder.compose.ui.components.MediaPickSheet
 import com.feder.compose.stories.StoryViewer
 import androidx.compose.runtime.*
@@ -1086,10 +1087,19 @@ fun FederApp() {
     }
 
     var showStorySheet by remember { mutableStateOf(false) }
+    var showStoryCamera by remember { mutableStateOf(false) }
+    var storySheetFull by remember { mutableStateOf(false) }
     val storyCtx = LocalContext.current
+    if (showStoryCamera) {
+        StoryCameraScreen(
+            onBack = { showStoryCamera = false },
+            onOpenGallery = { showStoryCamera = false; storySheetFull = true; showStorySheet = true }
+        )
+    }
     if (showStorySheet) {
         MediaPickSheet(
-            onDismiss = { showStorySheet = false; viewModel.isUploadingStory = false },
+            initialFull = storySheetFull,
+            onDismiss = { showStorySheet = false; storySheetFull = false; viewModel.isUploadingStory = false },
             onPick = { uri ->
                 showStorySheet = false
                 viewModel.isUploadingStory = true
@@ -1635,14 +1645,24 @@ fun FederApp() {
                             .fillMaxSize()
                             .nestedScroll(
                                 connection = object : NestedScrollConnection {
+                                    var accUp = 0f
+                                    var accDown = 0f
                                     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                                        if (source == NestedScrollSource.Drag) {
-                                            if (available.y > 120f) {
-                                                viewModel.showStories = true
-                                            } else if (available.y < -120f) {
-                                                viewModel.showStories = false
-                                                if (available.y < -300f) viewModel.pullRefresh()
-                                            }
+                                        if (source == NestedScrollSource.Drag && available.y < 0f) {
+                                            accUp += available.y
+                                            if (accUp < -150f) { viewModel.showStories = false; accUp = 0f }
+                                        } else {
+                                            accUp = 0f
+                                        }
+                                        return Offset.Zero
+                                    }
+                                    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                                        if (source == NestedScrollSource.Drag && available.y > 0f) {
+                                            accDown += available.y
+                                            if (accDown > 150f) { viewModel.showStories = true; accDown = 0f }
+                                            if (accDown > 350f) { viewModel.pullRefresh(); accDown = 0f }
+                                        } else {
+                                            accDown = 0f
                                         }
                                         return Offset.Zero
                                     }
@@ -1694,7 +1714,7 @@ fun FederApp() {
                                                 .clip(CircleShape)
                                                 .background(MaterialTheme.colorScheme.primary)
                                                 .border(2.dp, Color(0xFF000000), CircleShape)
-                                                .clickable { showStorySheet = true },
+                                                .clickable { showStoryCamera = true },
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(Icons.Filled.Add, null, tint = Color.White, modifier = Modifier.size(14.dp))
@@ -1771,7 +1791,7 @@ fun FederApp() {
                                                 .clip(CircleShape)
                                                 .background(MaterialTheme.colorScheme.primary)
                                                 .border(2.dp, Color(0xFF000000), CircleShape)
-                                                .clickable { showStorySheet = true },
+                                                .clickable { showStoryCamera = true },
                                             contentAlignment = Alignment.Center
                                         ) {
                                             if (viewModel.isUploadingStory) {
