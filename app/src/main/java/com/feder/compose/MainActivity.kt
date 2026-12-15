@@ -2218,7 +2218,6 @@ if (chat.isGroup) {
                 }
         }
 
-}
     
 
     // Story Viewer overlay
@@ -2231,7 +2230,6 @@ if (chat.isGroup) {
             onClose = { viewModel.storyUserIndex = -1 }
         )
     }
-}
 @Composable
 fun MenuRow(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     Row(
