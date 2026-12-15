@@ -1645,24 +1645,24 @@ fun FederApp() {
                             .fillMaxSize()
                             .nestedScroll(
                                 connection = object : NestedScrollConnection {
-                                    var accUp = 0f
                                     var accDown = 0f
+                                    var accUp = 0f
                                     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                                        if (source == NestedScrollSource.Drag && available.y < 0f) {
-                                            accUp += available.y
-                                            if (accUp < -150f) { viewModel.showStories = false; accUp = 0f }
-                                        } else {
-                                            accUp = 0f
-                                        }
-                                        return Offset.Zero
-                                    }
-                                    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                                        if (source == NestedScrollSource.Drag && available.y > 0f) {
-                                            accDown += available.y
-                                            if (accDown > 150f) { viewModel.showStories = true; accDown = 0f }
-                                            if (accDown > 350f) { viewModel.pullRefresh(); accDown = 0f }
-                                        } else {
+                                        if (source != NestedScrollSource.Drag) return Offset.Zero
+                                        if (available.y < 0f) {
                                             accDown = 0f
+                                            accUp += available.y
+                                            if (accUp < -120f) { viewModel.showStories = false; accUp = 0f }
+                                        } else if (available.y > 0f) {
+                                            accUp = 0f
+                                            val atTop = true
+                                            if (atTop) {
+                                                accDown += available.y
+                                                if (accDown > 80f) { viewModel.showStories = true; accDown = 0f }
+                                                if (accDown > 320f) { viewModel.pullRefresh(); accDown = 0f }
+                                            } else {
+                                                accDown = 0f
+                                            }
                                         }
                                         return Offset.Zero
                                     }
