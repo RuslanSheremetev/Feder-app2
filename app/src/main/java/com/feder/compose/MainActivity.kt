@@ -1651,11 +1651,14 @@ fun FederApp() {
                                     var accDown = 0f
                                     var accUp = 0f
                                     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                                        if (available.y > 0f) {
-                                            accUp = 0f
+                                        return Offset.Zero
+                                    }
+                                    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                                        if (available.y > 0.5f) {
                                             val atTop = lazyListState.firstVisibleItemIndex == 0 && lazyListState.firstVisibleItemScrollOffset == 0
                                             if (atTop) {
                                                 accDown += available.y
+                                                accUp = 0f
                                                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                                                     try {
                                                         val json = org.json.JSONObject().apply { put("log", "StoryGesture: accDown=$accDown showStories=${viewModel.showStories}") }
@@ -1668,10 +1671,8 @@ fun FederApp() {
                                                 }
                                                 if (accDown > 30f && !viewModel.showStories) { viewModel.showStories = true; accDown = 0f }
                                                 if (accDown > 320f) { viewModel.pullRefresh(); accDown = 0f }
-                                            } else {
-                                                accDown = 0f
                                             }
-                                        } else if (available.y < 0f) {
+                                        } else if (available.y < -0.5f) {
                                             accDown = 0f
                                             accUp += available.y
                                             if (accUp < -120f && viewModel.showStories) { viewModel.showStories = false; accUp = 0f }
