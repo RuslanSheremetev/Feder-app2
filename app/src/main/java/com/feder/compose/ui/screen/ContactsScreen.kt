@@ -352,8 +352,8 @@ private fun ContactsRow(contact: ChatItem, onClick: () -> Unit = {}) {
             Text(
                 contact.name,
                 color = ContactsTextMain,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Medium,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1
             )
             Spacer(Modifier.height(2.dp))
