@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.horizontalScroll
 import com.feder.compose.ui.components.PhotoViewer
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -282,8 +283,8 @@ fun TelegramContactProfile(
                     val active = selectedTab == idx
                     Surface(
                         shape = RoundedCornerShape(20.dp),
-                        color = if (active) Color(0xFFA1C9FF) else Color(0xFF1F1F1F),
-                        modifier = Modifier.clickable { selectedTab = idx }
+                        color = if (active) Color(0xFFA1C9FF) else Color(0x99000000),
+                        modifier = Modifier.border(1.dp, Color(0x40FFFFFF), RoundedCornerShape(20.dp)).clickable { selectedTab = idx }
                     ) {
                         Text(
                             title,
