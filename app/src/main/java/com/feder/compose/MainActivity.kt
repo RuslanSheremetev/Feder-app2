@@ -1652,7 +1652,7 @@ fun FederApp() {
                                     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                                         if (available.y > 0f) {
                                             accUp = 0f
-                                            val atTop = true
+                                            val atTop = lazyListState.firstVisibleItemIndex == 0 && lazyListState.firstVisibleItemScrollOffset == 0
                                             if (atTop) {
                                                 accDown += available.y
                                                 sendLogToServer("StoryGesture: accDown=$accDown showStories=${viewModel.showStories}")
