@@ -1661,29 +1661,43 @@ fun FederApp() {
                             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            // My Story
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.clickable {
-                                    showStorySheet = true
-                                }
-                            ) {
-                                Box(
-                                    modifier = Modifier.size(68.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).border(2.dp, MaterialTheme.colorScheme.surfaceContainer, CircleShape),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (viewModel.isUploadingStory) {
-                                        androidx.compose.material3.CircularProgressIndicator(
-                                            modifier = Modifier.size(32.dp),
-                                            color = MaterialTheme.colorScheme.primary,
-                                            strokeWidth = 3.dp
-                                        )
-                                    } else {
-                                        Icon(Icons.Filled.Add, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
+                            // My Story fallback: своя аватарка с бейджем, если меня нет в feed
+                            val me = viewModel.currentUsername.ifEmpty { "demo" }
+                            if (viewModel.storiesFeed.none { it.username == me }) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Box {
+                                        Box(
+                                            modifier = Modifier.size(68.dp).clip(CircleShape).border(2.dp, Color(0xFF555555), CircleShape),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            val myAv = viewModel.myAvatarUrl
+                                            if (myAv != null) {
+                                                AsyncImage(
+                                                    model = if (myAv.startsWith("http")) myAv else "http://2.26.71.102:8010$myAv",
+                                                    contentDescription = me,
+                                                    modifier = Modifier.size(60.dp).clip(CircleShape),
+                                                    contentScale = ContentScale.Crop
+                                                )
+                                            } else {
+                                                Icon(Icons.Filled.Person, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(30.dp))
+                                            }
+                                        }
+                                        Box(
+                                            modifier = Modifier
+                                                .align(Alignment.BottomEnd)
+                                                .size(22.dp)
+                                                .clip(CircleShape)
+                                                .background(MaterialTheme.colorScheme.primary)
+                                                .border(2.dp, Color(0xFF000000), CircleShape)
+                                                .clickable { showStorySheet = true },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(Icons.Filled.Add, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                                        }
                                     }
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(me, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                Spacer(Modifier.height(4.dp))
-                                Text("My story", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             // Contact stories (из API) — STAGGER_STORIES_V1
                             viewModel.storiesFeed.forEachIndexed { idx, user ->
@@ -1728,6 +1742,7 @@ fun FederApp() {
                                         .scale(staggerScale)
                                         .clickable { viewModel.storyUserIndex = idx }
                                 ) {
+                                    Box {
                                     Box(
                                         modifier = Modifier.size(68.dp).clip(CircleShape).border(2.dp, ringColor, CircleShape),
                                         contentAlignment = Alignment.Center
@@ -1742,6 +1757,25 @@ fun FederApp() {
                                             modifier = Modifier.size(60.dp).clip(CircleShape),
                                             contentScale = ContentScale.Crop
                                         )
+                                    }
+                                    if (user.username == viewModel.currentUsername.ifEmpty { "demo" }) {
+                                        Box(
+                                            modifier = Modifier
+                                                .align(Alignment.BottomEnd)
+                                                .size(22.dp)
+                                                .clip(CircleShape)
+                                                .background(MaterialTheme.colorScheme.primary)
+                                                .border(2.dp, Color(0xFF000000), CircleShape)
+                                                .clickable { showStorySheet = true },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            if (viewModel.isUploadingStory) {
+                                                androidx.compose.material3.CircularProgressIndicator(modifier = Modifier.size(12.dp), color = Color.White, strokeWidth = 2.dp)
+                                            } else {
+                                                Icon(Icons.Filled.Add, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                                            }
+                                        }
+                                    }
                                     }
                                     Spacer(Modifier.height(4.dp))
                                     Text(user.username, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
