@@ -32,8 +32,18 @@ import androidx.core.content.ContextCompat
 fun StoryCameraScreen(onBack: () -> Unit, onOpenGallery: () -> Unit) {
     val context = LocalContext.current
     var hasCam by remember { mutableStateOf(false) }
-    val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasCam = it }
-    LaunchedEffect(Unit) { perm.launch(Manifest.permission.CAMERA) }
+    val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        hasCam = granted
+        android.util.Log.d("StoryCamera", "permission result: $granted")
+    }
+    LaunchedEffect(Unit) {
+        val already = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        android.util.Log.d("StoryCamera", "already has camera: $already")
+        hasCam = already
+        if (!already) {
+            perm.launch(Manifest.permission.CAMERA)
+        }
+    }
     var mode by remember { mutableStateOf("Photo") }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
