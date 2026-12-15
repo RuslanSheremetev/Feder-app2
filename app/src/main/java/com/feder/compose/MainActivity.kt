@@ -9,6 +9,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.feder.compose.stories.StoryApi
 import com.feder.compose.stories.StoryPicker
+import com.feder.compose.ui.components.MediaPickSheet
 import com.feder.compose.stories.StoryViewer
 import androidx.compose.runtime.*
 import androidx.compose.animation.core.animateFloatAsState
@@ -1084,6 +1085,28 @@ fun FederApp() {
         }
     }
 
+    var showStorySheet by remember { mutableStateOf(false) }
+    val storyCtx = LocalContext.current
+    if (showStorySheet) {
+        MediaPickSheet(
+            onDismiss = { showStorySheet = false; viewModel.isUploadingStory = false },
+            onPick = { uri ->
+                showStorySheet = false
+                viewModel.isUploadingStory = true
+                kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    val result = StoryPicker.uploadUri(storyCtx, uri, viewModel.currentUsername.ifEmpty { "demo" }, viewModel.token)
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                        viewModel.isUploadingStory = false
+                        if (result is StoryPicker.Result.Success) {
+                            viewModel.storiesFeed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                StoryApi.fetchFeed("demo", viewModel.token)
+                            }
+                        }
+                    }
+                }
+            }
+        )
+    }
     val storyPicker = StoryPicker.rememberStoryPicker(
         user = viewModel.currentUsername.ifEmpty { "demo" },
         token = viewModel.token,
@@ -1642,8 +1665,7 @@ fun FederApp() {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier.clickable {
-                                    viewModel.isUploadingStory = true
-                                    storyPicker.launch()
+                                    showStorySheet = true
                                 }
                             ) {
                                 Box(
