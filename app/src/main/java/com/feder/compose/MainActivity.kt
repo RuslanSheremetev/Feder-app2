@@ -1819,7 +1819,7 @@ fun FederApp() {
             // Stories Block
             item {
             AnimatedVisibility(
-                visible = viewModel.showStories && viewModel.selectedTab == 0,
+                visible = (viewModel.showStories || viewModel.isChatSelectionMode) && viewModel.selectedTab == 0,
                 enter = fadeIn(tween(220)) + expandVertically(tween(280)),
                 exit = fadeOut(tween(160)) + shrinkVertically(tween(240))
             ) {
