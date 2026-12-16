@@ -1428,7 +1428,27 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             posY = entity.posY ?: 0f,
                             messageType = entity.messageType,
                             stickerId = entity.stickerId,
-                            stickerText = entity.stickerText
+                            stickerText = entity.stickerText,
+                            reactions = try {
+                                val json = entity.reactionsJson
+                                if (!json.isNullOrBlank()) {
+                                    val arr = org.json.JSONArray(json)
+                                    val list = mutableListOf<Reaction>()
+                                    for (i in 0 until arr.length()) {
+                                        val o = arr.getJSONObject(i)
+                                        val users = mutableListOf<String>()
+                                        val ua = o.optJSONArray("users")
+                                        if (ua != null) for (j in 0 until ua.length()) users.add(ua.getString(j))
+                                        list.add(Reaction(
+                                            emoji = o.optString("emoji", ""),
+                                            count = o.optInt("count", 0),
+                                            users = users,
+                                            me = users.contains(myUsername)
+                                        ))
+                                    }
+                                    list
+                                } else emptyList()
+                            } catch (e: Exception) { emptyList() }
                         )
                     }
                     withContext(Dispatchers.Main) {
@@ -1736,6 +1756,36 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         }
                         m.copy(reactions = list)
                     } else m
+                }
+                // Сохраняем reactions в Room
+                withContext(Dispatchers.IO) {
+                    updated.forEach { m ->
+                        if (m.reactions.isNotEmpty()) {
+                            try {
+                                val arr = org.json.JSONArray()
+                                m.reactions.forEach { r ->
+                                    val o = org.json.JSONObject()
+                                    o.put("emoji", r.emoji)
+                                    o.put("count", r.count)
+                                    val ua = org.json.JSONArray()
+                                    r.users.forEach { ua.put(it) }
+                                    o.put("users", ua)
+                                    arr.put(o)
+                                }
+                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(
+                                    id = m.id,
+                                    fromUser = m.from,
+                                    toUser = m.to,
+                                    text = m.text,
+                                    timeVal = m.timeVal,
+                                    imageUrls = m.imageUrls.joinToString(","),
+                                    messageType = m.messageType,
+                                    isRead = m.status == "read",
+                                    reactionsJson = arr.toString()
+                                ))
+                            } catch (_: Exception) {}
+                        }
+                    }
                 }
                 withContext(Dispatchers.Main) { messages = updated }
             } catch (e: Exception) {
