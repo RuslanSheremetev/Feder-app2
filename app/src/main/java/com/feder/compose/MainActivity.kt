@@ -163,6 +163,9 @@ fun formatChatTime(timeVal: Long, timestamp: String?): String {
                 } catch (e: Exception) {}
             }
         }
+        if (epoch <= 0L && !timestamp.isNullOrBlank()) {
+            epoch = timestamp.trim().toLongOrNull() ?: 0L
+        }
         val hhmm = {
             if (!timestamp.isNullOrBlank()) {
                 val parts = timestamp.split(" ", "T")
@@ -171,7 +174,7 @@ fun formatChatTime(timeVal: Long, timestamp: String?): String {
         }
         if (epoch <= 0L) return hhmm()
         val cal = java.util.Calendar.getInstance().apply { timeInMillis = epoch * 1000L }
-        if (cal.get(java.util.Calendar.YEAR) < 2000) return hhmm()
+        if (cal.get(java.util.Calendar.YEAR) < 2000) return java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date(epoch * 1000L))
         val msgDate = java.util.Date(epoch * 1000L)
         val calMsg = java.util.Calendar.getInstance().apply { time = msgDate }
         val calToday = java.util.Calendar.getInstance()
