@@ -711,7 +711,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                                     chats = chats.map { existing ->
                                         val fresh = httpMap[existing.username]
                                         if (fresh != null && fresh.timeVal > 0) {
-                                            existing.copy(timeVal = fresh.timeVal, timestamp = fresh.timestamp, lastMessage = fresh.lastMessage.ifEmpty { existing.lastMessage })
+                                            existing.copy(timeVal = fresh.timeVal, timestamp = fresh.timestamp, lastMessage = (fresh.lastMessage ?: "").ifEmpty { existing.lastMessage })
                                         } else existing
                                     }
                                     // Добавляем новые чаты которых нет в WS
