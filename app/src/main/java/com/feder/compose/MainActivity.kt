@@ -1713,6 +1713,19 @@ fun FederApp() {
                                             }
                                             return available
                                         }
+                                        if (!viewModel.showStories && available.y > 0.5f) {
+                                            val atTop = lazyListState.firstVisibleItemIndex == 0 && lazyListState.firstVisibleItemScrollOffset == 0
+                                            if (atTop) {
+                                                accDown += available.y
+                                                accUp = 0f
+                                                if (accDown > 30f) {
+                                                    view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                                                    viewModel.showStories = true
+                                                    accDown = 0f
+                                                }
+                                                return available
+                                            }
+                                        }
                                         return Offset.Zero
                                     }
                                     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
