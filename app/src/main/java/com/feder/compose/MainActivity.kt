@@ -2161,7 +2161,7 @@ if (chat.isGroup) {
                                             }
                                             if (displayText.isNotEmpty()) {
                                                 Text(
-                                                    displayText.take(28),
+                                                    displayText,
                                                     color = if (chat.unread > 0) OnSurface else Secondary,
                                                     fontSize = 14.sp,
                                                     maxLines = 1,
