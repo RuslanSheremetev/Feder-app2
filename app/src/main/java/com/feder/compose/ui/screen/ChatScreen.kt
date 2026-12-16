@@ -3671,9 +3671,9 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             }
                         }
                     }
-                    // Панель записи — компактная, справа
-                    Row(modifier = Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
-                        Surface(shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
+                    // Панель записи — во всю ширину как input bar
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(modifier = Modifier.weight(1f), shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                             Row(Modifier.padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 // Красная точка (пульсирует)
                                 Box(Modifier.size(10.dp).clip(CircleShape).background(Color.Red.copy(alpha = audioGlowAlpha)))
@@ -3870,6 +3870,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                                 // Drag up > 80px → auto lock
                                                 if (totalDy < -80f && !recordLocked) {
                                                     recordLocked = true
+                                                    recordOffsetX = 0f
                                                     recHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                                                 }
                                             }
@@ -3883,7 +3884,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                             // ОТПУСТИЛИ
                                             val elapsed = System.currentTimeMillis() - startTime
                                             android.util.Log.d("ChatScreen", "RELEASE isRec=${isRecordingState.value} isLong=$isLong elapsed=$elapsed offset=$recordOffsetX")
-                                            if (isRecordingState.value) {
+                                            if (isRecordingState.value && !recordLocked) {
                                                 // Мы записывали — отправить или отменить
                                                 if (recordOffsetX < -100f) {
                                                     audioRecorder.cancel()
@@ -3937,7 +3938,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                                     if (inputText.isNotEmpty() || selectedPhotos.isNotEmpty()) {
                                                         sendMessage()
                                                     }
-                                                } else if (isLong) {
+                                                } else if (isLong && !isRecordingState.value) {
                                                     // Long-press, но запись ещё не стартовала.
                                                     // Отменяем: помечаем что нужно остановить сразу после старта
                                                     recordReleasedBeforeStart = true
