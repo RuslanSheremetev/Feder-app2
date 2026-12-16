@@ -147,6 +147,35 @@ data class ChatItem(
     @SerializedName("type") val chatType: String? = null
 )
 
+
+fun formatChatTime(timeVal: Long): String {
+    try {
+        val now = System.currentTimeMillis() / 1000
+        val diff = now - timeVal
+        val dayMillis = 24 * 60 * 60L
+        
+        val sdf = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US)
+        val dayFormat = java.text.SimpleDateFormat("EEE", java.util.Locale.US)
+        val dateFormat = java.text.SimpleDateFormat("MMM dd", java.util.Locale.US)
+        
+        val msgDate = java.util.Date(timeVal * 1000)
+        val today = java.util.Date(now * 1000)
+        
+        val calMsg = java.util.Calendar.getInstance().apply { time = msgDate }
+        val calToday = java.util.Calendar.getInstance().apply { time = today }
+        
+        val diffDays = ((calToday.timeInMillis - calMsg.timeInMillis) / (1000 * 60 * 60 * 24)).toInt()
+        
+        return when {
+            diffDays == 0 -> sdf.format(msgDate)
+            diffDays in 1..6 -> dayFormat.format(msgDate)
+            else -> dateFormat.format(msgDate)
+        }
+    } catch (e: Exception) {
+        return ""
+    }
+}
+
 fun formatTimestamp(timestamp: String?): String {
     if (timestamp.isNullOrEmpty()) return ""
     return try {
@@ -1874,7 +1903,7 @@ fun FederApp() {
     if (chat.avatarColor.isNotEmpty() && chat.avatarColor.startsWith("#")) Color(android.graphics.Color.parseColor(chat.avatarColor)) else Primary 
 } catch (e: Exception) { Primary }
                             val lastMsg = chat.lastMessage ?: ""
-                            val time = chat.timestamp ?: ""
+                            val time = formatChatTime(chat.timeVal)
                             
                             var showDeleteDialog by remember { mutableStateOf(false) }
                             val dismissState = rememberSwipeToDismissBoxState(
