@@ -82,7 +82,7 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
     // Waveform полоски (как при записи)
     val bars = remember(file.name) {
         val rnd = java.util.Random(file.name.hashCode().toLong())
-        List(40) { 3 + rnd.nextInt(20) }
+        List(40) { 2 + rnd.nextInt(10) }
     }
     val waveColor = Color.White.copy(alpha = 0.9f)
     val shownMs = if (playing) posMs else durMs
@@ -116,7 +116,7 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
             modifier = Modifier.weight(1f)
         ) {
             Box(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
             ) {
                 // Waveform на всю ширину
                 Row(
@@ -127,7 +127,7 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
                     bars.forEach { h ->
                         Box(
                             Modifier
-                                .width(3.dp)
+                                .width(2.dp)
                                 .height(h.dp)
                                 .clip(RoundedCornerShape(1.dp))
                                 .background(waveColor)
@@ -141,19 +141,19 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Box(
-                        modifier = Modifier.size(24.dp).clip(CircleShape)
+                        modifier = Modifier.size(20.dp).clip(CircleShape)
                             .background(Color.White.copy(alpha = 0.3f))
                             .clickable { playing = !playing },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                            "play", tint = Color.White, modifier = Modifier.size(14.dp)
+                            "play", tint = Color.White, modifier = Modifier.size(12.dp)
                         )
                     }
                     Text(
                         "%d:%02d".format(shownMs / 60000, (shownMs / 1000) % 60),
-                        color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium
+                        color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium
                     )
                 }
             }
