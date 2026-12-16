@@ -148,8 +148,16 @@ data class ChatItem(
 )
 
 
-fun formatChatTime(timeVal: Long): String {
+fun formatChatTime(timeVal: Long, timestamp: String? = null): String {
     try {
+        var epoch = timeVal
+        if (epoch <= 0L && !timestamp.isNullOrBlank()) {
+            epoch = try {
+                java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
+                    .parse(timestamp)?.time?.div(1000) ?: 0L
+            } catch (e: Exception) { 0L }
+        }
+        if (epoch <= 0L) return ""
         val now = System.currentTimeMillis() / 1000
         val diff = now - timeVal
         val dayMillis = 24 * 60 * 60L
@@ -158,7 +166,7 @@ fun formatChatTime(timeVal: Long): String {
         val dayFormat = java.text.SimpleDateFormat("EEE", java.util.Locale.US)
         val dateFormat = java.text.SimpleDateFormat("MMM dd", java.util.Locale.US)
         
-        val msgDate = java.util.Date(timeVal * 1000)
+        val msgDate = java.util.Date(epoch * 1000)
         val today = java.util.Date(now * 1000)
         
         val calMsg = java.util.Calendar.getInstance().apply { time = msgDate }
@@ -1903,7 +1911,7 @@ fun FederApp() {
     if (chat.avatarColor.isNotEmpty() && chat.avatarColor.startsWith("#")) Color(android.graphics.Color.parseColor(chat.avatarColor)) else Primary 
 } catch (e: Exception) { Primary }
                             val lastMsg = chat.lastMessage ?: ""
-                            val time = formatChatTime(chat.timeVal)
+                            val time = formatChatTime(chat.timeVal, chat.timestamp)
                             
                             var showDeleteDialog by remember { mutableStateOf(false) }
                             val dismissState = rememberSwipeToDismissBoxState(
@@ -2020,7 +2028,7 @@ if (chat.isGroup) {
                                                     )
                                                     Spacer(Modifier.width(2.dp))
                                                 }
-                                                Text(formatTimestamp(time), color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp)
+                                                Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp, maxLines = 1, softWrap = false)
                                             }
                                         }
                                     }
