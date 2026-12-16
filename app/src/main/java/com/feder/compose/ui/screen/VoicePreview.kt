@@ -79,19 +79,17 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
         }
     }
 
-    // Waveform полоски (как при записи)
     val bars = remember(file.name) {
         val rnd = java.util.Random(file.name.hashCode().toLong())
         List(40) { 2 + rnd.nextInt(10) }
     }
-    val waveColor = Color.White.copy(alpha = 0.9f)
     val shownMs = if (playing) posMs else durMs
 
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 🗑 Удалить
+        // trash
         Box(
             modifier = Modifier.size(44.dp).clip(CircleShape).clickable {
                 player?.release()
@@ -100,29 +98,25 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
             },
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                Icons.Filled.Delete, "delete",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
-            )
+            Icon(Icons.Filled.Delete, "delete", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
         }
 
         Spacer(Modifier.width(8.dp))
 
-        // Узкая капсула как текстовое сообщение
+        // капсула: волна на всю ширину, play ровно по центру поверх волны
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier.weight(1f)
         ) {
             Box(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                modifier = Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 14.dp)
             ) {
-                // Waveform на всю ширину
+                // волна
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().align(Alignment.CenterStart)
                 ) {
                     bars.forEach { h ->
                         Box(
@@ -130,38 +124,39 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
                                 .width(2.dp)
                                 .height(h.dp)
                                 .clip(RoundedCornerShape(1.dp))
-                                .background(waveColor)
+                                .background(Color.White.copy(alpha = 0.9f))
                         )
                     }
                 }
-                // Play по центру
+                // play — центр капсулы, поверх волны
                 Box(
-                    modifier = Modifier.align(Alignment.Center)
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .background(Color.White)
+                        .clickable { playing = !playing },
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier.size(28.dp).clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.4f))
-                            .clickable { playing = !playing },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                            "play", tint = Color.White, modifier = Modifier.size(16.dp)
-                        )
-                    }
+                    Icon(
+                        if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                        "play",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(17.dp)
+                    )
                 }
-                // Таймер справа внизу
+                // таймер — справа внизу
                 Text(
                     "%d:%02d".format(shownMs / 60000, (shownMs / 1000) % 60),
                     color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium,
-                    modifier = Modifier.align(Alignment.BottomEnd)
+                    modifier = Modifier.align(Alignment.CenterEnd)
                 )
             }
         }
 
         Spacer(Modifier.width(8.dp))
 
-        // ➤ Отправить
+        // send
         Box(
             modifier = Modifier.size(46.dp).clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary)
