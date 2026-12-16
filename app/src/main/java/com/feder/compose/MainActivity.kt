@@ -1654,7 +1654,8 @@ fun FederApp() {
                         }
                         Text("Settings", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally))
                     } else {
-                        if (viewModel.isChatSelectionMode) {
+                        var showMoreMenu by remember { mutableStateOf(false) }
+                    if (viewModel.isChatSelectionMode) {
                             Text("✕", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.clickable { viewModel.isChatSelectionMode = false; viewModel.selectedChats = emptySet() })
                             Spacer(Modifier.width(12.dp))
                             Text("${viewModel.selectedChats.size}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
@@ -1673,7 +1674,6 @@ fun FederApp() {
                         }
                     }
                 }
-                var showMoreMenu by remember { mutableStateOf(false) }
                 Box(Modifier.align(Alignment.CenterVertically)) {
                     if (viewModel.selectedTab != 1 && viewModel.selectedTab != 3) {
                         Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.padding(start = 16.dp, end = 6.dp).size(24.dp).clickable { showMoreMenu = true })
