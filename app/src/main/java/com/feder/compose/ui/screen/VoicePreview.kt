@@ -81,17 +81,16 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
 
     val bars = remember(file.name) {
         val rnd = java.util.Random(file.name.hashCode().toLong())
-        List(30) { 4 + rnd.nextInt(18) }
+        List(32) { 4 + rnd.nextInt(12) }
     }
-    val leftBars = bars.take(14)
-    val rightBars = bars.takeLast(14)
+    val leftBars = bars.take(16)
+    val rightBars = bars.takeLast(16)
     val waveColor = Color.White.copy(alpha = 0.85f)
     val shownMs = if (playing) posMs else durMs
 
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        verticalAlignment = Alignment.CenterVertically
     ) {
         // 🗑 Удалить
         Box(
@@ -105,44 +104,48 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
             Icon(
                 Icons.Filled.Delete, "delete",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(22.dp)
             )
         }
 
-        // Синяя капсула: waveform ▶ таймер waveform
+        Spacer(Modifier.weight(1f))
+
+        // Компактная капсула (не растягивается) с дорожкой внутри
         Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f)
+            shape = RoundedCornerShape(26.dp),
+            color = MaterialTheme.colorScheme.primary
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 WaveBars(leftBars, waveColor)
                 Box(
-                    modifier = Modifier.size(34.dp).clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.18f))
+                    modifier = Modifier.size(28.dp).clip(CircleShape)
+                        .background(Color.White)
                         .clickable { playing = !playing },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        "play", tint = Color.White, modifier = Modifier.size(20.dp)
+                        "play", tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
                     )
                 }
                 Text(
                     "%d:%02d".format(shownMs / 60000, (shownMs / 1000) % 60),
-                    color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium
+                    color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium
                 )
                 WaveBars(rightBars, waveColor)
             }
         }
 
+        Spacer(Modifier.weight(1f))
+
         // ➤ Отправить
         Box(
-            modifier = Modifier.size(48.dp).clip(CircleShape)
+            modifier = Modifier.size(46.dp).clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary)
                 .clickable {
                     player?.release()
@@ -150,7 +153,7 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
                 },
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Filled.Send, "send", tint = Color.White, modifier = Modifier.size(22.dp))
+            Icon(Icons.Filled.Send, "send", tint = Color.White, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -164,9 +167,9 @@ private fun WaveBars(bars: List<Int>, color: Color) {
         bars.forEach { h ->
             Box(
                 Modifier
-                    .width(3.dp)
+                    .width(2.dp)
                     .height(h.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(RoundedCornerShape(1.dp))
                     .background(color)
             )
         }
