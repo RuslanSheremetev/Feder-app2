@@ -1648,13 +1648,13 @@ fun FederApp() {
                         Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
                 } else {
+                var showMoreMenu by remember { mutableStateOf(false) }
                     if (viewModel.selectedTab == 3) {
                         IconButton(onClick = { viewModel.selectedTab = 0 }) {
                             Icon(Icons.Filled.ArrowBack, "back", tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                         Text("Settings", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally))
                     } else {
-                        var showMoreMenu by remember { mutableStateOf(false) }
                     if (viewModel.isChatSelectionMode) {
                             Text("✕", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.clickable { viewModel.isChatSelectionMode = false; viewModel.selectedChats = emptySet() })
                             Spacer(Modifier.width(12.dp))
