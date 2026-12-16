@@ -1092,6 +1092,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var recordTimeSec by remember { mutableStateOf(0) }
     var recordAmplitude by remember { mutableStateOf(0f) }
     var recordOffsetX by remember { mutableStateOf(0f) }
+    var recordDragY by remember { mutableStateOf(0f) }
     var recordReleasedBeforeStart by remember { mutableStateOf(false) }
     var voicePreviewFile by remember { mutableStateOf<java.io.File?>(null) }
     var lockedPreviewFile by remember { mutableStateOf<java.io.File?>(null) }
@@ -1113,6 +1114,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     isRecording = true
                     recordTimeSec = 0
                     recordOffsetX = 0f
+                    recordDragY = 0f
                 }
             }
         }
@@ -2094,6 +2096,19 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
         while (true) {
             val ev = awaitPointerEvent()
             val ch = ev.changes.firstOrNull() ?: continue
+            // Drag tracking: влево = cancel, вверх = lock
+            if (ch.pressed && isRecordingState.value && !recordLocked) {
+                val d = ch.positionChange()
+                recordOffsetX += d.x
+                recordDragY += d.y
+                if (recordDragY < -120f) {
+                    recordLocked = true
+                    recordOffsetX = 0f
+                    recordDragY = 0f
+                    recHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                }
+            }
+            if (!ch.pressed) recordDragY = 0f
             if (!ch.pressed && isRecordingState.value && !recordLocked) {
                 if (recordOffsetX < -100f) {
                     audioRecorder.cancel()
@@ -3662,12 +3677,15 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 // ═══ ПАНЕЛЬ ЗАПИСИ (Telegram-style) ═══
                 Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = 8.dp)) {
                     // Lock floating сверху справа (как в Telegram)
-                    if (!recordLocked) {
-                        Box(modifier = Modifier.align(Alignment.TopEnd).padding(end = 8.dp).offset(y = (-44).dp)) {
-                            Surface(shape = CircleShape, color = SurfaceContainerHigh, shadowElevation = 2.dp, modifier = Modifier.size(36.dp)) {
-                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                    Icon(Icons.Filled.LockOpen, "lock", tint = OnSurfaceVariant, modifier = Modifier.size(18.dp))
-                                }
+                    Box(modifier = Modifier.align(Alignment.TopEnd).padding(end = 8.dp).offset(y = (-44).dp).clickable {
+                        recordLocked = !recordLocked
+                        recordOffsetX = 0f
+                        recordDragY = 0f
+                        recHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                    }) {
+                        Surface(shape = CircleShape, color = if (recordLocked) Primary else SurfaceContainerHigh, shadowElevation = 2.dp, modifier = Modifier.size(36.dp)) {
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                                Icon(if (recordLocked) Icons.Filled.Lock else Icons.Filled.LockOpen, "lock", tint = if (recordLocked) Color.White else OnSurfaceVariant, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
