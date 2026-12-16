@@ -1702,6 +1702,15 @@ fun FederApp() {
                                     var accDown = 0f
                                     var accUp = 0f
                                     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                                        if (viewModel.showStories && available.y < -0.5f) {
+                                            accUp += available.y
+                                            if (accUp < -120f) {
+                                                view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                                                viewModel.showStories = false
+                                                accUp = 0f
+                                            }
+                                            return available
+                                        }
                                         return Offset.Zero
                                     }
                                     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
@@ -1728,7 +1737,7 @@ fun FederApp() {
                                         } else if (available.y < -0.5f) {
                                             accDown = 0f
                                             accUp += available.y
-                                            if (accUp < -120f && viewModel.showStories) { view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); viewModel.showStories = false; accUp = 0f }
+                                            // закрытие историй теперь в onPreScroll — работает в любой позиции списка
                                         }
                                         return Offset.Zero
                                     }
