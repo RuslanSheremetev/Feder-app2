@@ -148,47 +148,46 @@ data class ChatItem(
 )
 
 
-fun formatChatTime(timeVal: Long, timestamp: String? = null): String {
+fun formatChatTime(timeVal: Long, timestamp: String?): String {
     try {
-        var epoch = timeVal
+        var epoch = if (timeVal > 0L) timeVal else 0L
         if (epoch <= 0L && !timestamp.isNullOrBlank()) {
-            epoch = try {
-                java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
-                    .parse(timestamp)?.time?.div(1000) ?: 0L
-            } catch (e: Exception) { 0L }
+            val formats = listOf(
+                "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss",
+                "yyyy-MM-dd HH:mm", "yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd HH:mm:ss.SSS"
+            )
+            for (f in formats) {
+                try {
+                    val d = java.text.SimpleDateFormat(f, java.util.Locale.US).parse(timestamp)
+                    if (d != null) { epoch = d.time / 1000L; break }
+                } catch (e: Exception) {}
+            }
         }
-        if (epoch <= 0L) {
-            if (!timestamp.isNullOrBlank() && timestamp.contains(" ")) return timestamp.split(" ")[1].take(5)
-            return ""
+        val hhmm = {
+            if (!timestamp.isNullOrBlank()) {
+                val parts = timestamp.split(" ", "T")
+                if (parts.size >= 2) parts[1].take(5) else timestamp.takeLast(5)
+            } else ""
         }
-        val msgCal = java.util.Calendar.getInstance().apply { timeInMillis = epoch * 1000 }
-        if (msgCal.get(java.util.Calendar.YEAR) < 2000) {
-            if (!timestamp.isNullOrBlank() && timestamp.contains(" ")) return timestamp.split(" ")[1].take(5)
-            return ""
-        }
-        val now = System.currentTimeMillis() / 1000
-        val diff = now - timeVal
-        val dayMillis = 24 * 60 * 60L
-        
+        if (epoch <= 0L) return hhmm()
+        val cal = java.util.Calendar.getInstance().apply { timeInMillis = epoch * 1000L }
+        if (cal.get(java.util.Calendar.YEAR) < 2000) return hhmm()
+        val msgDate = java.util.Date(epoch * 1000L)
+        val calMsg = java.util.Calendar.getInstance().apply { time = msgDate }
+        val calToday = java.util.Calendar.getInstance()
+        val sameDay = calMsg.get(java.util.Calendar.YEAR) == calToday.get(java.util.Calendar.YEAR) &&
+                      calMsg.get(java.util.Calendar.DAY_OF_YEAR) == calToday.get(java.util.Calendar.DAY_OF_YEAR)
+        val diffDays = ((calToday.timeInMillis - calMsg.timeInMillis) / (1000L * 60 * 60 * 24)).toInt()
         val sdf = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US)
         val dayFormat = java.text.SimpleDateFormat("EEE", java.util.Locale.US)
         val dateFormat = java.text.SimpleDateFormat("MMM dd", java.util.Locale.US)
-        
-        val msgDate = java.util.Date(epoch * 1000)
-        val today = java.util.Date(now * 1000)
-        
-        val calMsg = java.util.Calendar.getInstance().apply { time = msgDate }
-        val calToday = java.util.Calendar.getInstance().apply { time = today }
-        
-        val diffDays = ((calToday.timeInMillis - calMsg.timeInMillis) / (1000 * 60 * 60 * 24)).toInt()
-        
         return when {
-            diffDays == 0 -> sdf.format(msgDate)
+            sameDay -> sdf.format(msgDate)
             diffDays in 1..6 -> dayFormat.format(msgDate)
             else -> dateFormat.format(msgDate)
         }
     } catch (e: Exception) {
-        return ""
+        return timestamp?.takeLast(5) ?: ""
     }
 }
 
