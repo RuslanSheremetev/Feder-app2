@@ -236,6 +236,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     var selectedChat by mutableStateOf<String?>(null)
+    var isChatSelectionMode by mutableStateOf(false)
+    var selectedChats by mutableStateOf<Set<String>>(emptySet())
     var selectedProfile by mutableStateOf<String?>(null)
     var profileMediaUrls by mutableStateOf<List<String>>(emptyList())
     var profileMessages by mutableStateOf<List<com.feder.compose.ui.screen.MsgItem>>(emptyList())
@@ -1650,12 +1652,22 @@ fun FederApp() {
                         }
                         Text("Settings", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally))
                     } else {
-                        Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(if (viewModel.selectedTab == 1) Alignment.CenterHorizontally else Alignment.Start).clickable { viewModel.showStories = false })
-                        IconButton(onClick = {
-                            viewModel.isSearchVisible = !viewModel.isSearchVisible
-                            if (!viewModel.isSearchVisible) viewModel.searchQuery = ""
-                        }) {
-                            Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                        if (viewModel.isChatSelectionMode) {
+                            Text("✕", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.clickable { viewModel.isChatSelectionMode = false; viewModel.selectedChats = emptySet() })
+                            Spacer(Modifier.width(12.dp))
+                            Text("${viewModel.selectedChats.size}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
+                            IconButton(onClick = { /* mute */ }) { Icon(Icons.Filled.VolumeOff, "mute", tint = Color.White, modifier = Modifier.size(24.dp)) }
+                            IconButton(onClick = { /* archive */ }) { Icon(Icons.Filled.Archive, "archive", tint = Color.White, modifier = Modifier.size(24.dp)) }
+                            IconButton(onClick = { /* delete */ }) { Icon(Icons.Filled.Delete, "delete", tint = Color.White, modifier = Modifier.size(24.dp)) }
+                            IconButton(onClick = { showMoreMenu = true }) { Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.size(24.dp)) }
+                        } else {
+                            Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(if (viewModel.selectedTab == 1) Alignment.CenterHorizontally else Alignment.Start).clickable { viewModel.showStories = false })
+                            IconButton(onClick = {
+                                viewModel.isSearchVisible = !viewModel.isSearchVisible
+                                if (!viewModel.isSearchVisible) viewModel.searchQuery = ""
+                            }) {
+                                Icon(Icons.Filled.Search, "search", tint = Color.White, modifier = Modifier.size(24.dp))
+                            }
                         }
                     }
                 }
@@ -1668,6 +1680,9 @@ fun FederApp() {
                         Popup(alignment = Alignment.TopEnd, onDismissRequest = { showMoreMenu = false }, properties = PopupProperties(focusable = true)) {
                             Surface(modifier = Modifier.padding(top = 8.dp, end = 16.dp).width(IntrinsicSize.Max), shape = RoundedCornerShape(16.dp), color = SurfaceContainerHigh, shadowElevation = 8.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                                    if (viewModel.isChatSelectionMode) {
+                                        Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* pin selected */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.PushPin, "Pin", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Pin ${viewModel.selectedChats.size} chats", color = OnSurface, fontSize = 14.sp) }
+                                    }
                                     Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; viewModel.showNewGroup = true }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.GroupAdd, "New Group", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("New Group", color = OnSurface, fontSize = 14.sp) }
                                     Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; viewModel.showNewChannel = true }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.Campaign, "New Channel", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("New Channel", color = OnSurface, fontSize = 14.sp) }
                                     Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.Lock, "New Secret Chat", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("New Secret Chat", color = OnSurface, fontSize = 14.sp) }
@@ -2034,7 +2049,24 @@ fun FederApp() {
                                 ) {
 
                             Row(
-                                modifier = Modifier.fillMaxWidth().background(Background).clickable { viewModel.selectedChat = chat.username; viewModel.markChatRead(chat.username) }.padding(horizontal = 16.dp, vertical = 12.dp),
+                                modifier = Modifier.fillMaxWidth().background(Background).combinedClickable(
+                                    onClick = {
+                                        if (viewModel.isChatSelectionMode) {
+                                            val cur = viewModel.selectedChats.toMutableSet()
+                                            if (chat.username in cur) cur.remove(chat.username) else cur.add(chat.username)
+                                            viewModel.selectedChats = cur
+                                            if (cur.isEmpty()) viewModel.isChatSelectionMode = false
+                                        } else {
+                                            viewModel.selectedChat = chat.username
+                                            viewModel.markChatRead(chat.username)
+                                        }
+                                    },
+                                    onLongClick = {
+                                        viewModel.isChatSelectionMode = true
+                                        viewModel.selectedChats = setOf(chat.username)
+                                        android.view.HapticFeedbackConstants?.let {}
+                                    }
+                                ).padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 // Аватар + онлайн-точка
@@ -2074,7 +2106,11 @@ if (chat.isGroup) {
 }
 
                                     }
-                                    if (chat.online && chat.username != "demo") {
+                                    if (chat.username in viewModel.selectedChats) {
+                                        Box(Modifier.size(22.dp).clip(CircleShape).background(Color(0xFF4CAF50)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp), contentAlignment = Alignment.Center) {
+                                            Icon(Icons.Filled.Check, "selected", tint = Color.White, modifier = Modifier.size(14.dp))
+                                        }
+                                    } else if (chat.online && chat.username != "demo") {
                                         Box(Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF41B35D)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp))
                                     }
                                 }
