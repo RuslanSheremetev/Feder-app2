@@ -1692,6 +1692,7 @@ fun FederApp() {
                         )
                     }
                     val lazyListState = rememberLazyListState()
+                val view = LocalView.current
                     LazyColumn(
                         state = lazyListState,
                         modifier = Modifier
@@ -1719,7 +1720,7 @@ fun FederApp() {
                                                         okhttp3.OkHttpClient().newCall(request).execute().close()
                                                     } catch (_: Exception) {}
                                                 }
-                                                if (accDown > 30f && !viewModel.showStories) { LocalView.current.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); viewModel.showStories = true; accDown = 0f }
+                                                if (accDown > 30f && !viewModel.showStories) { view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); viewModel.showStories = true; accDown = 0f }
                                                 if (accDown > 320f) { viewModel.pullRefresh(); accDown = 0f }
                                             } else {
                                                 accDown = 0f
@@ -1727,7 +1728,7 @@ fun FederApp() {
                                         } else if (available.y < -0.5f) {
                                             accDown = 0f
                                             accUp += available.y
-                                            if (accUp < -120f && viewModel.showStories) { LocalView.current.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); viewModel.showStories = false; accUp = 0f }
+                                            if (accUp < -120f && viewModel.showStories) { view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); viewModel.showStories = false; accUp = 0f }
                                         }
                                         return Offset.Zero
                                     }
