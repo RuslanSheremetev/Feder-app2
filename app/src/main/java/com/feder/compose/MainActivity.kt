@@ -47,8 +47,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.LocalHapticFeedback
-import androidx.compose.foundation.interaction.HapticFeedbackType
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
@@ -312,7 +311,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
   var showGroupMembers by mutableStateOf<String?>(null)
     var groupReloadCounter by mutableIntStateOf(0)
     var showStories by mutableStateOf(false)
-    val haptic = LocalHapticFeedback.current
+    val view = LocalView.current
     var storiesFeed by mutableStateOf<List<StoryApi.StoryUser>>(emptyList())
     var storyUserIndex by mutableIntStateOf(-1)
     var isUploadingStory by mutableStateOf(false)
@@ -1721,7 +1720,7 @@ fun FederApp() {
                                                         okhttp3.OkHttpClient().newCall(request).execute().close()
                                                     } catch (_: Exception) {}
                                                 }
-                                                if (accDown > 30f && !viewModel.showStories) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); viewModel.showStories = true; accDown = 0f }
+                                                if (accDown > 30f && !viewModel.showStories) { view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); viewModel.showStories = true; accDown = 0f }
                                                 if (accDown > 320f) { viewModel.pullRefresh(); accDown = 0f }
                                             } else {
                                                 accDown = 0f
@@ -1729,7 +1728,7 @@ fun FederApp() {
                                         } else if (available.y < -0.5f) {
                                             accDown = 0f
                                             accUp += available.y
-                                            if (accUp < -120f && viewModel.showStories) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); viewModel.showStories = false; accUp = 0f }
+                                            if (accUp < -120f && viewModel.showStories) { view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); viewModel.showStories = false; accUp = 0f }
                                         }
                                         return Offset.Zero
                                     }
