@@ -157,7 +157,15 @@ fun formatChatTime(timeVal: Long, timestamp: String? = null): String {
                     .parse(timestamp)?.time?.div(1000) ?: 0L
             } catch (e: Exception) { 0L }
         }
-        if (epoch <= 0L) return ""
+        if (epoch <= 0L) {
+            if (!timestamp.isNullOrBlank() && timestamp.contains(" ")) return timestamp.split(" ")[1].take(5)
+            return ""
+        }
+        val msgCal = java.util.Calendar.getInstance().apply { timeInMillis = epoch * 1000 }
+        if (msgCal.get(java.util.Calendar.YEAR) < 2000) {
+            if (!timestamp.isNullOrBlank() && timestamp.contains(" ")) return timestamp.split(" ")[1].take(5)
+            return ""
+        }
         val now = System.currentTimeMillis() / 1000
         val diff = now - timeVal
         val dayMillis = 24 * 60 * 60L
