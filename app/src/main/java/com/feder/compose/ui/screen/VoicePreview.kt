@@ -79,13 +79,12 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
         }
     }
 
+    // Waveform полоски (как при записи)
     val bars = remember(file.name) {
         val rnd = java.util.Random(file.name.hashCode().toLong())
-        List(32) { 4 + rnd.nextInt(12) }
+        List(40) { 3 + rnd.nextInt(20) }
     }
-    val leftBars = bars.take(16)
-    val rightBars = bars.takeLast(16)
-    val waveColor = Color.White.copy(alpha = 0.85f)
+    val waveColor = Color.White.copy(alpha = 0.9f)
     val shownMs = if (playing) posMs else durMs
 
     Row(
@@ -108,40 +107,59 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
             )
         }
 
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.width(8.dp))
 
-        // Компактная капсула (не растягивается) с дорожкой внутри
+        // Узкая капсула как текстовое сообщение
         Surface(
-            shape = RoundedCornerShape(26.dp),
-            color = MaterialTheme.colorScheme.primary
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f)
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            Box(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
             ) {
-                WaveBars(leftBars, waveColor)
-                Box(
-                    modifier = Modifier.size(28.dp).clip(CircleShape)
-                        .background(Color.White)
-                        .clickable { playing = !playing },
-                    contentAlignment = Alignment.Center
+                // Waveform на всю ширину
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(
-                        if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        "play", tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
+                    bars.forEach { h ->
+                        Box(
+                            Modifier
+                                .width(3.dp)
+                                .height(h.dp)
+                                .clip(RoundedCornerShape(1.dp))
+                                .background(waveColor)
+                        )
+                    }
+                }
+                // Play + таймер поверх waveform (справа внизу)
+                Row(
+                    modifier = Modifier.align(Alignment.BottomEnd),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier.size(24.dp).clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.3f))
+                            .clickable { playing = !playing },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                            "play", tint = Color.White, modifier = Modifier.size(14.dp)
+                        )
+                    }
+                    Text(
+                        "%d:%02d".format(shownMs / 60000, (shownMs / 1000) % 60),
+                        color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium
                     )
                 }
-                Text(
-                    "%d:%02d".format(shownMs / 60000, (shownMs / 1000) % 60),
-                    color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium
-                )
-                WaveBars(rightBars, waveColor)
             }
         }
 
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.width(8.dp))
 
         // ➤ Отправить
         Box(
@@ -154,24 +172,6 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
             contentAlignment = Alignment.Center
         ) {
             Icon(Icons.Filled.Send, "send", tint = Color.White, modifier = Modifier.size(20.dp))
-        }
-    }
-}
-
-@Composable
-private fun WaveBars(bars: List<Int>, color: Color) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        bars.forEach { h ->
-            Box(
-                Modifier
-                    .width(2.dp)
-                    .height(h.dp)
-                    .clip(RoundedCornerShape(1.dp))
-                    .background(color)
-            )
         }
     }
 }
