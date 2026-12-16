@@ -1654,8 +1654,7 @@ fun FederApp() {
                         }
                         Text("Settings", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally))
                     } else {
-                        var showMoreMenu by remember { mutableStateOf(false) }
-                    if (viewModel.isChatSelectionMode) {
+                        if (viewModel.isChatSelectionMode) {
                             Text("✕", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.clickable { viewModel.isChatSelectionMode = false; viewModel.selectedChats = emptySet() })
                             Spacer(Modifier.width(12.dp))
                             Text("${viewModel.selectedChats.size}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
