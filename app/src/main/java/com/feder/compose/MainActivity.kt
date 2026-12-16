@@ -682,6 +682,29 @@ logWs("ProfileMedia: URLS=${urls.size}")
                             val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
                             val httpChats = gson.fromJson<List<ChatItem>>(body, typeToken) ?: emptyList()
                             if (httpChats.isNotEmpty()) {
+                                // Сохраняем в Room для оффлайн-доступа
+                                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                                    repository?.let { repo ->
+                                        httpChats.forEach { chat ->
+                                            repo.saveChat(
+                                                com.feder.compose.data.entity.ChatEntity(
+                                                    username = chat.username,
+                                                    name = chat.name,
+                                                    avatarUrl = chat.avatarUrl,
+                                                    avatarColor = chat.avatarColor,
+                                                    lastMessage = chat.lastMessage,
+                                                    lastTime = chat.timeVal,
+                                                    unread = chat.unread,
+                                                    isMuted = chat.isMuted,
+                                                    online = chat.online,
+                                                    lastSeen = chat.lastSeen,
+                                                    isGroup = chat.isGroup,
+                                                    groupType = chat.groupType ?: ""
+                                                )
+                                            )
+                                        }
+                                    }
+                                }
                                 withContext(kotlinx.coroutines.Dispatchers.Main) {
                                     chats = httpChats.map { it.copy(isMuted = it.username in mutedUsers) }
                                     isLoading = false
