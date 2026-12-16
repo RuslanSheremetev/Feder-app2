@@ -1,5 +1,5 @@
-package com.feder.compose
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+package com.feder.compose
 import com.feder.compose.ui.screen.ProfileSettingsScreen
 import com.feder.compose.ui.screen.NewChannelScreen
 import com.feder.compose.ui.screen.ChannelDetailsScreen
