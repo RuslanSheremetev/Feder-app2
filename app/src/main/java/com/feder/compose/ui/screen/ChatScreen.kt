@@ -1092,6 +1092,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var recordOffsetX by remember { mutableStateOf(0f) }
     var recordReleasedBeforeStart by remember { mutableStateOf(false) }
     var voicePreviewFile by remember { mutableStateOf<java.io.File?>(null) }
+    var lockedPreviewFile by remember { mutableStateOf<java.io.File?>(null) }
     val recHaptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val recordPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
@@ -2096,17 +2097,27 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     audioRecorder.cancel()
                 } else {
                     val result = audioRecorder.stop()
-                                                    recHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                    recHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                     if (result != null) {
                         val (file, _) = result
                         val localId = System.currentTimeMillis()
                         val now = localId / 1000
                         val nowStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
                         messages = messages + MsgItem(myUsername, chatUsername, "", nowStr, "pending", now, id = localId, imageUrls = listOf("LOCAL:" + file.absolutePath))
-                        voicePreviewFile = file
+                        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                            val url = try { com.feder.compose.AudioUploader.uploadAudio(file.inputStream(), file.name, token, chatUsername) } catch (e: Exception) { null }
+                            if (url != null) {
+                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = "audio", isRead = false))
+                            }
+                            withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                if (url != null) messages = messages.map { if (it.id == localId) it.copy(status = "sent", imageUrls = listOf(url)) else it }
+                                file.delete()
+                            }
+                        }
                     }
                 }
                 isRecording = false
+                recordLocked = false
                 recordOffsetX = 0f
             }
         }
@@ -3614,31 +3625,37 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
         }
         val pf = voicePreviewFile
         if (pf != null) {
-            androidx.compose.ui.window.Dialog(onDismissRequest = { voicePreviewFile = null }) {
-                Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), color = SurfaceContainerHigh) {
-                    VoicePreviewSheet(file = pf, onDismiss = { voicePreviewFile = null }, onSend = { trimmed ->
-voicePreviewFile = null
-            val localId = System.currentTimeMillis()
-            val now = localId / 1000
-            val nowStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-            messages = messages + MsgItem(myUsername, chatUsername, "", nowStr, "pending", now, id = localId, imageUrls = listOf("LOCAL:" + trimmed.absolutePath))
-            scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                val url = try { com.feder.compose.AudioUploader.uploadAudio(trimmed.inputStream(), trimmed.name, token, chatUsername) } catch (e: Exception) { null }
-                if (url != null) {
-                    repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = "audio", isRead = false))
-                }
-                withContext(kotlinx.coroutines.Dispatchers.Main) {
-                    if (url != null) messages = messages.map { if (it.id == localId) it.copy(status = "sent", imageUrls = listOf(url)) else it }
-                    trimmed.delete()
-                }
-            }
+            // Inline preview (legacy, kept for compatibility)
+            voicePreviewFile = null
+        }
+        // Дата в овале — под шапкой по центру
+        // ═══ INLINE VOICE PREVIEW (locked mode) ═══
+        val lpf = lockedPreviewFile
+        if (lpf != null && !isRecording) {
+            Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = 8.dp)) {
+                Surface(shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
+                    VoicePreviewSheet(file = lpf, onDismiss = { lockedPreviewFile = null; lpf.delete() }, onSend = { trimmed ->
+                        lockedPreviewFile = null
+                        val localId = System.currentTimeMillis()
+                        val now = localId / 1000
+                        val nowStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+                        messages = messages + MsgItem(myUsername, chatUsername, "", nowStr, "pending", now, id = localId, imageUrls = listOf("LOCAL:" + trimmed.absolutePath))
+                        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                            val url = try { com.feder.compose.AudioUploader.uploadAudio(trimmed.inputStream(), trimmed.name, token, chatUsername) } catch (e: Exception) { null }
+                            if (url != null) {
+                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = "audio", isRead = false))
+                            }
+                            withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                if (url != null) messages = messages.map { if (it.id == localId) it.copy(status = "sent", imageUrls = listOf(url)) else it }
+                                trimmed.delete()
+                            }
+                        }
                     })
                 }
             }
         }
-        // Дата в овале — под шапкой по центру
         // Поле ввода поверх сообщений
-        if (!showForward) {
+        if (!showForward && lockedPreviewFile == null) {
             if (isRecording) {
                 // ═══ ПАНЕЛЬ ЗАПИСИ ═══
                 Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = 8.dp)) {
@@ -3660,9 +3677,22 @@ voicePreviewFile = null
                                 fontSize = 14.sp
                             )
                             Spacer(Modifier.weight(1f))
-                            // Кнопка lock
-                            IconButton(onClick = { recordLocked = !recordLocked }, modifier = Modifier.size(40.dp)) {
-                                Icon(if (recordLocked) Icons.Filled.Lock else Icons.Filled.LockOpen, "lock", tint = if (recordLocked) Primary else OnSurfaceVariant, modifier = Modifier.size(22.dp))
+                            // Кнопка lock / stop
+                            if (recordLocked) {
+                                IconButton(onClick = {
+                                    val result = audioRecorder.stop()
+                                    isRecording = false
+                                    recordLocked = false
+                                    if (result != null) {
+                                        lockedPreviewFile = result.first
+                                    }
+                                }, modifier = Modifier.size(40.dp)) {
+                                    Icon(Icons.Filled.Stop, "stop", tint = Color.Red, modifier = Modifier.size(28.dp))
+                                }
+                            } else {
+                                IconButton(onClick = { recordLocked = true }, modifier = Modifier.size(40.dp)) {
+                                    Icon(Icons.Filled.LockOpen, "lock", tint = OnSurfaceVariant, modifier = Modifier.size(22.dp))
+                                }
                             }
                         }
                     }
