@@ -134,28 +134,28 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
                         )
                     }
                 }
-                // Play + таймер поверх waveform (справа внизу)
-                Row(
-                    modifier = Modifier.align(Alignment.BottomEnd),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                // Play по центру
+                Box(
+                    modifier = Modifier.align(Alignment.Center)
                 ) {
                     Box(
-                        modifier = Modifier.size(20.dp).clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.3f))
+                        modifier = Modifier.size(28.dp).clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.4f))
                             .clickable { playing = !playing },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                            "play", tint = Color.White, modifier = Modifier.size(12.dp)
+                            "play", tint = Color.White, modifier = Modifier.size(16.dp)
                         )
                     }
-                    Text(
-                        "%d:%02d".format(shownMs / 60000, (shownMs / 1000) % 60),
-                        color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium
-                    )
                 }
+                // Таймер справа внизу
+                Text(
+                    "%d:%02d".format(shownMs / 60000, (shownMs / 1000) % 60),
+                    color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium,
+                    modifier = Modifier.align(Alignment.BottomEnd)
+                )
             }
         }
 
