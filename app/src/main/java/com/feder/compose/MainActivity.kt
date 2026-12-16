@@ -666,55 +666,68 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 android.util.Log.e("ChatsWS", "Cannot connect to 8008: ${e.message}")
                 isLoading = false
             }
-            // HTTP fallback: если через 5 сек чаты всё ещё пустые, грузим через REST
+            // HTTP: всегда обновляем время чатов через REST (WS не даёт time для групп/saved)
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
-                kotlinx.coroutines.delay(5000)
-                if (chats.isEmpty()) {
-                    android.util.Log.d("LOADCHATS", "WS timeout, trying HTTP fallback...")
-                    try {
-                        withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            val req = okhttp3.Request.Builder()
-                                .url("$server/api/chats?user=${currentUsername.ifEmpty { "demo" }}")
-                                .addHeader("Authorization", "Bearer $token").build()
-                            val resp = client.newCall(req).execute()
-                            val body = resp.body?.string() ?: "[]"
-                            android.util.Log.d("LOADCHATS", "HTTP fallback response len=${body.length}")
-                            val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
-                            val httpChats = gson.fromJson<List<ChatItem>>(body, typeToken) ?: emptyList()
-                            if (httpChats.isNotEmpty()) {
-                                // Сохраняем в Room для оффлайн-доступа
-                                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-                                    repository?.let { repo ->
-                                        httpChats.forEach { chat ->
-                                            repo.saveChat(
-                                                com.feder.compose.data.entity.ChatEntity(
-                                                    username = chat.username,
-                                                    name = chat.name,
-                                                    avatarUrl = chat.avatarUrl,
-                                                    avatarColor = chat.avatarColor,
-                                                    lastMessage = chat.lastMessage,
-                                                    lastTime = chat.timeVal,
-                                                    unread = chat.unread,
-                                                    isMuted = chat.isMuted,
-                                                    online = chat.online,
-                                                    lastSeen = chat.lastSeen,
-                                                    isGroup = chat.isGroup,
-                                                    groupType = chat.groupType ?: ""
-                                                )
-                                            )
-                                        }
-                                    }
-                                }
-                                withContext(kotlinx.coroutines.Dispatchers.Main) {
-                                    chats = httpChats.map { it.copy(isMuted = it.username in mutedUsers) }
-                                    isLoading = false
-                                    android.util.Log.d("LOADCHATS", "HTTP fallback loaded ${httpChats.size} chats")
+                kotlinx.coroutines.delay(3000)
+                android.util.Log.d("LOADCHATS", "HTTP refresh: updating chat times...")
+                try {
+                    withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        val req = okhttp3.Request.Builder()
+                            .url("$server/api/chats?user=${currentUsername.ifEmpty { "demo" }}")
+                            .addHeader("Authorization", "Bearer $token").build()
+                        val resp = client.newCall(req).execute()
+                        val body = resp.body?.string() ?: "[]"
+                        android.util.Log.d("LOADCHATS", "HTTP refresh response len=${body.length}")
+                        val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
+                        val httpChats = gson.fromJson<List<ChatItem>>(body, typeToken) ?: emptyList()
+                        if (httpChats.isNotEmpty()) {
+                            // Сохраняем в Room
+                            repository?.let { repo ->
+                                httpChats.forEach { chat ->
+                                    repo.saveChat(
+                                        com.feder.compose.data.entity.ChatEntity(
+                                            username = chat.username,
+                                            name = chat.name,
+                                            avatarUrl = chat.avatarUrl,
+                                            avatarColor = chat.avatarColor,
+                                            lastMessage = chat.lastMessage,
+                                            lastTime = chat.timeVal,
+                                            unread = chat.unread,
+                                            isMuted = chat.isMuted,
+                                            online = chat.online,
+                                            lastSeen = chat.lastSeen,
+                                            isGroup = chat.isGroup,
+                                            groupType = chat.groupType ?: ""
+                                        )
+                                    )
                                 }
                             }
+                            withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                if (chats.isEmpty()) {
+                                    chats = httpChats.map { it.copy(isMuted = it.username in mutedUsers) }
+                                } else {
+                                    // Обновляем время существующих чатов из HTTP
+                                    val httpMap = httpChats.associateBy { it.username }
+                                    chats = chats.map { existing ->
+                                        val fresh = httpMap[existing.username]
+                                        if (fresh != null && fresh.timeVal > 0) {
+                                            existing.copy(timeVal = fresh.timeVal, timestamp = fresh.timestamp, lastMessage = fresh.lastMessage.ifEmpty { existing.lastMessage })
+                                        } else existing
+                                    }
+                                    // Добавляем новые чаты которых нет в WS
+                                    val existingNames = chats.map { it.username }.toSet()
+                                    val newChats = httpChats.filter { it.username !in existingNames }
+                                    if (newChats.isNotEmpty()) {
+                                        chats = chats + newChats.map { it.copy(isMuted = it.username in mutedUsers) }
+                                    }
+                                }
+                                isLoading = false
+                                android.util.Log.d("LOADCHATS", "HTTP refresh done: ${httpChats.size} chats, times updated")
+                            }
                         }
-                    } catch (e: Exception) {
-                        android.util.Log.e("LOADCHATS", "HTTP fallback failed: ${e.message}")
                     }
+                } catch (e: Exception) {
+                    android.util.Log.e("LOADCHATS", "HTTP refresh failed: ${e.message}")
                 }
             }
         } else {
