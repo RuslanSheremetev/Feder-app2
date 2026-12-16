@@ -1,4 +1,5 @@
 package com.feder.compose
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 import com.feder.compose.ui.screen.ProfileSettingsScreen
 import com.feder.compose.ui.screen.NewChannelScreen
 import com.feder.compose.ui.screen.ChannelDetailsScreen
@@ -1673,6 +1674,7 @@ fun FederApp() {
                         }
                     }
                 }
+                var showMoreMenu by remember { mutableStateOf(false) }
                 Box(Modifier.align(Alignment.CenterVertically)) {
                     if (viewModel.selectedTab != 1 && viewModel.selectedTab != 3) {
                         Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.padding(start = 16.dp, end = 6.dp).size(24.dp).clickable { showMoreMenu = true })
