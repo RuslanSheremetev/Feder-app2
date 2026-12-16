@@ -168,9 +168,9 @@ fun formatChatTime(timeVal: Long, timestamp: String?): String {
             epoch = timestamp.trim().toLongOrNull() ?: 0L
         }
         val hhmm = {
-            if (!timestamp.isNullOrBlank()) {
-                val parts = timestamp.split(" ", "T")
-                if (parts.size >= 2) parts[1].take(5) else timestamp.takeLast(5)
+            val ts = timestamp ?: ""
+            if (ts.contains(" ") || ts.contains("T")) {
+                ts.split(" ", "T").getOrNull(1)?.take(5) ?: ""
             } else ""
         }
         if (epoch <= 0L) return hhmm()
