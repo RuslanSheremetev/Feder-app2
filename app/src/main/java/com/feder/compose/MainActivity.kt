@@ -1675,7 +1675,7 @@ fun FederApp() {
                     }
                 }
                 Box(Modifier.align(Alignment.CenterVertically)) {
-                    if (viewModel.selectedTab != 1 && viewModel.selectedTab != 3) {
+                    if (viewModel.selectedTab != 1 && viewModel.selectedTab != 3 && !viewModel.isChatSelectionMode) {
                         Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.padding(start = 16.dp, end = 6.dp).size(24.dp).clickable { showMoreMenu = true })
                     }
                     if (showMoreMenu) {
@@ -2109,8 +2109,8 @@ if (chat.isGroup) {
 
                                     }
                                     if (chat.username in viewModel.selectedChats) {
-                                        Box(Modifier.size(22.dp).clip(CircleShape).background(Color(0xFF4CAF50)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp), contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Filled.Check, "selected", tint = Color.White, modifier = Modifier.size(14.dp))
+                                        Box(Modifier.size(18.dp).clip(CircleShape).background(Color(0xFF4CAF50)).border(2.dp, Color(0xFF000000), CircleShape).align(Alignment.BottomEnd).offset(x = 1.dp, y = 1.dp), contentAlignment = Alignment.Center) {
+                                            Icon(Icons.Filled.Check, "selected", tint = Color.White, modifier = Modifier.size(12.dp))
                                         }
                                     } else if (chat.online && chat.username != "demo") {
                                         Box(Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF41B35D)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp))
