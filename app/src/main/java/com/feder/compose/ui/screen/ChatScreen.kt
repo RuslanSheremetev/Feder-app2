@@ -3657,42 +3657,61 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
         // Поле ввода поверх сообщений
         if (!showForward && lockedPreviewFile == null) {
             if (isRecording) {
-                // ═══ ПАНЕЛЬ ЗАПИСИ ═══
+                // ═══ ПАНЕЛЬ ЗАПИСИ (Telegram-style) ═══
                 Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = 8.dp)) {
-                    Surface(shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
-                        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            // Красная точка (пульсирует)
-                            Box(Modifier.size(12.dp).clip(CircleShape).background(Color.Red.copy(alpha = audioGlowAlpha)))
-                            Spacer(Modifier.width(10.dp))
-                            // Таймер
-                            Text(
-                                "%d:%02d".format(recordTimeSec / 60, recordTimeSec % 60),
-                                color = OnSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium
-                            )
-                            Spacer(Modifier.weight(1f))
-                            // Slide to cancel / Release to cancel
-                            Text(
-                                if (recordOffsetX < -100f) "Release to cancel" else "◀ Slide to cancel",
-                                color = if (recordOffsetX < -100f) Color.Red else OnSurfaceVariant,
-                                fontSize = 14.sp
-                            )
-                            Spacer(Modifier.weight(1f))
-                            // Кнопка lock / stop
-                            if (recordLocked) {
-                                IconButton(onClick = {
+                    // Lock floating сверху справа (как в Telegram)
+                    if (!recordLocked) {
+                        Box(modifier = Modifier.align(Alignment.TopEnd).padding(end = 8.dp).offset(y = (-44).dp)) {
+                            Surface(shape = CircleShape, color = SurfaceContainerHigh, shadowElevation = 2.dp, modifier = Modifier.size(36.dp)) {
+                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                                    Icon(Icons.Filled.LockOpen, "lock", tint = OnSurfaceVariant, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        }
+                    }
+                    // Панель записи — компактная, справа
+                    Row(modifier = Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
+                            Row(Modifier.padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                // Красная точка (пульсирует)
+                                Box(Modifier.size(10.dp).clip(CircleShape).background(Color.Red.copy(alpha = audioGlowAlpha)))
+                                Spacer(Modifier.width(8.dp))
+                                // Таймер
+                                Text(
+                                    "%d:%02d".format(recordTimeSec / 60, recordTimeSec % 60),
+                                    color = OnSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium
+                                )
+                                Spacer(Modifier.width(16.dp))
+                                // Slide to cancel
+                                Text(
+                                    if (recordOffsetX < -100f) "Release to cancel" else "◀ Slide to cancel",
+                                    color = if (recordOffsetX < -100f) Color.Red else OnSurfaceVariant,
+                                    fontSize = 13.sp
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        // Mic кнопка (большая, пульсирует) или Stop
+                        if (recordLocked) {
+                            Box(
+                                modifier = Modifier.size(52.dp).clip(CircleShape).background(Primary).clickable {
                                     val result = audioRecorder.stop()
                                     isRecording = false
                                     recordLocked = false
-                                    if (result != null) {
-                                        lockedPreviewFile = result.first
-                                    }
-                                }, modifier = Modifier.size(40.dp)) {
-                                    Icon(Icons.Filled.Stop, "stop", tint = Color.Red, modifier = Modifier.size(28.dp))
-                                }
-                            } else {
-                                IconButton(onClick = { recordLocked = true }, modifier = Modifier.size(40.dp)) {
-                                    Icon(Icons.Filled.LockOpen, "lock", tint = OnSurfaceVariant, modifier = Modifier.size(22.dp))
-                                }
+                                    if (result != null) { lockedPreviewFile = result.first }
+                                },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Filled.Stop, "stop", tint = Color.White, modifier = Modifier.size(28.dp))
+                            }
+                        } else {
+                            Box(
+                                modifier = Modifier.size(52.dp).graphicsLayer {
+                                    scaleX = audioPulseScale; scaleY = audioPulseScale
+                                }.clip(CircleShape).background(Primary),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Filled.Mic, "mic", tint = Color.White, modifier = Modifier.size(26.dp))
                             }
                         }
                     }
@@ -3823,6 +3842,10 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     )
                                 }
                             }
+                            .graphicsLayer {
+                                scaleX = if (isRecording) audioPulseScale else 1f
+                                scaleY = if (isRecording) audioPulseScale else 1f
+                            }
                             .clip(CircleShape)
                             .background(if (isRecording) Primary else PrimaryContainer)
                             .pointerInput(Unit) {
@@ -3831,13 +3854,23 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     val startTime = System.currentTimeMillis()
                                     var isLong = false
                                     var totalDx = 0f
+                                    var totalDy = 0f
                                     // Ждём отпускания, отслеживаем движение
                                     while (true) {
                                         val ev = awaitPointerEvent()
                                         val ch = ev.changes.firstOrNull() ?: break
                                         if (ch.pressed) {
-                                            totalDx += ch.positionChange().x
-                                            if (isRecordingState.value) recordOffsetX = totalDx
+                                            val delta = ch.positionChange()
+                                            totalDx += delta.x
+                                            totalDy += delta.y
+                                            if (isRecordingState.value) {
+                                                recordOffsetX = totalDx
+                                                // Drag up > 80px → auto lock
+                                                if (totalDy < -80f && !recordLocked) {
+                                                    recordLocked = true
+                                                    recHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                                }
+                                            }
                                             // Long-press сработал?
                                             if (!isLong && !isRecordingState.value && System.currentTimeMillis() - startTime >= 400) {
                                                 isLong = true
