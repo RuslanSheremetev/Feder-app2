@@ -1555,8 +1555,8 @@ fun FederApp() {
                 viewModel.showNewGroup || viewModel.showNewChannel ||
                 viewModel.showSavedProfile
             AnimatedVisibility(visible = !hideTopBar, enter = fadeIn(tween(200)) + expandVertically(tween(200)), exit = fadeOut(tween(200)) + shrinkVertically(tween(200))) {
+            var showMoreMenu by remember { mutableStateOf(false) }
             Box(
-                var showMoreMenu by remember { mutableStateOf(false) }
                 modifier = Modifier.fillMaxWidth().statusBarsPadding().background(Surface).padding(horizontal = if (viewModel.selectedTab == 1 && viewModel.isSearchVisible) 4.dp else 16.dp, vertical = 6.dp)
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
