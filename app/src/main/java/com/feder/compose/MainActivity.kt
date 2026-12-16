@@ -138,6 +138,7 @@ data class ChatItem(
     @SerializedName("is_muted") val isMuted: Boolean = false,
     @SerializedName("last_seen") val lastSeen: Long? = null,
     @SerializedName("lastMessage") val lastMessage: String? = null,
+    @SerializedName("last_from") val lastFrom: String? = null,
     // FIX_LASTPHOTO_CLIENT_V1: последнее фото в чате
     @SerializedName("lastImageUrl") val lastImageUrl: String? = null,
     @SerializedName("lastImageCount") val lastImageCount: Int = 0,
@@ -711,7 +712,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                                     chats = chats.map { existing ->
                                         val fresh = httpMap[existing.username]
                                         if (fresh != null && fresh.timeVal > 0) {
-                                            existing.copy(timeVal = fresh.timeVal, timestamp = fresh.timestamp, lastMessage = (fresh.lastMessage ?: "").ifEmpty { existing.lastMessage })
+                                            existing.copy(timeVal = fresh.timeVal, timestamp = fresh.timestamp, lastMessage = (fresh.lastMessage ?: "").ifEmpty { existing.lastMessage }, lastFrom = fresh.lastFrom ?: existing.lastFrom)
                                         } else existing
                                     }
                                     // Добавляем новые чаты которых нет в WS
@@ -2090,7 +2091,7 @@ if (chat.isGroup) {
                                         if (time.isNotEmpty()) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 val status = viewModel.lastMsgStatuses[chat.username] ?: "sent"
-                                                if (chat.username != "saved_messages" && chat.username != viewModel.currentUsername) {
+                                                if (chat.username != "saved_messages" && (chat.lastFrom == viewModel.currentUsername || (chat.isGroup && chat.lastFrom == null))) {
                                                     Icon(
                                                         if (status == "read") Icons.Filled.DoneAll else Icons.Filled.Done,
                                                         "status",
