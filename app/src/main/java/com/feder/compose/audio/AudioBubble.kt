@@ -1,5 +1,9 @@
 package com.feder.compose.audio
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.DoneAll
+
 import android.media.MediaPlayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -177,7 +181,7 @@ fun AudioBubble(
             }
             Spacer(Modifier.height(3.dp))
             // Нижняя строка: время слева + время прихода справа
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.width(186.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     if (durationMs > 0) fmt(positionMs) else "0:00",
                     color = if (isMine) Color.White.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.7f),
@@ -195,15 +199,11 @@ fun AudioBubble(
                 )
                 if (isMine) {
                     Spacer(Modifier.width(3.dp))
-                    Text(
-                        when (msgStatus) {
-                            "read" -> "✓✓"
-                            "received" -> "✓✓"
-                            else -> "✓"
-                        },
-                        color = if (msgStatus == "read") Color(0xFF4CAF50) else Color.White.copy(alpha = 0.7f),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                    Icon(
+                        imageVector = if (msgStatus == "read" || msgStatus == "received") Icons.Filled.DoneAll else Icons.Filled.Done,
+                        contentDescription = null,
+                        tint = if (msgStatus == "read") Color(0xFF4CAF50) else Color.White.copy(alpha = 0.85f),
+                        modifier = Modifier.size(15.dp)
                     )
                 }
             }
