@@ -483,6 +483,8 @@ logWs("ProfileMedia: URLS=${urls.size}")
                             lastSeen = entity.lastSeen ?: 0L,
                             lastMessage = entity.lastMessage,
                             timestamp = entity.lastTime?.toString() ?: "",
+                            timeVal = entity.lastTime ?: 0L,
+                            timeVal = entity.lastTime ?: 0L,
                             isGroup = entity.isGroup,
                             groupType = entity.groupType.ifEmpty { if (entity.username.startsWith("channel:")) "channel" else if (entity.username.startsWith("group:")) "group" else if (entity.isGroup) "group" else "" }
                         )
