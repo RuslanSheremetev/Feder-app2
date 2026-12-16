@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -1652,7 +1653,8 @@ fun FederApp() {
                         }
                         Text("Settings", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally))
                     } else {
-                        if (viewModel.isChatSelectionMode) {
+                        var showMoreMenu by remember { mutableStateOf(false) }
+                    if (viewModel.isChatSelectionMode) {
                             Text("✕", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.clickable { viewModel.isChatSelectionMode = false; viewModel.selectedChats = emptySet() })
                             Spacer(Modifier.width(12.dp))
                             Text("${viewModel.selectedChats.size}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
@@ -1672,7 +1674,6 @@ fun FederApp() {
                     }
                 }
                 Box(Modifier.align(Alignment.CenterVertically)) {
-                    var showMoreMenu by remember { mutableStateOf(false) }
                     if (viewModel.selectedTab != 1 && viewModel.selectedTab != 3) {
                         Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.padding(start = 16.dp, end = 6.dp).size(24.dp).clickable { showMoreMenu = true })
                     }
@@ -2064,7 +2065,7 @@ fun FederApp() {
                                     onLongClick = {
                                         viewModel.isChatSelectionMode = true
                                         viewModel.selectedChats = setOf(chat.username)
-                                        android.view.HapticFeedbackConstants?.let {}
+                                        
                                     }
                                 ).padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
