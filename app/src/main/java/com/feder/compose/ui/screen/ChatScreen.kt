@@ -504,8 +504,7 @@ Box(Modifier.then(when { isAudioMsg -> Modifier.wrapContentWidth(); msg.imageUrl
                     onLongClick?.invoke()
                 }
             )
-        .then(if (isHighlighted) Modifier.background(Color(0xFF339DFF).copy(alpha = 0.25f), RoundedCornerShape(ts, te, be, bs)) else Modifier)
-        } else Modifier).clip(RoundedCornerShape(ts, te, be, bs)).background(
+        } else Modifier).then(if (isHighlighted) Modifier.background(Color(0xFF339DFF).copy(alpha = 0.25f), RoundedCornerShape(ts, te, be, bs)) else Modifier).clip(RoundedCornerShape(ts, te, be, bs)).background(
             Brush.verticalGradient(
                 colors = if (isMine) listOf(Color(0xFF5EA8FF), Color(0xFF339DFF))
                          else listOf(Color(0xFF3A3A48), Color(0xFF2A2A38))
@@ -2503,16 +2502,15 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             val isMine = msg.from == myUsername
                         val prevMsg = if (index > 0) messages[index - 1] else null
                         val sameAsPrev = prevMsg != null && prevMsg.from == msg.from && kotlin.math.abs((msg.timeVal ?: 0) - (prevMsg.timeVal ?: 0)) < 300 && 
+                            kotlin.math.abs(msg.timeVal - prevMsg.timeVal) < 300
+                        val nextMsg = if (index < messages.size - 1) messages[index + 1] else null
+                        val sameAsNext = nextMsg != null && nextMsg.from == msg.from && kotlin.math.abs((nextMsg.timeVal ?: 0) - (msg.timeVal ?: 0)) < 300
                         val position = when { sameAsPrev && sameAsNext -> 1; sameAsPrev && !sameAsNext -> 2; !sameAsPrev && sameAsNext -> 0; else -> 3 }
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(
-                                    if (highlightedMessageId == msg.id) Color(0xFF339DFF).copy(alpha = 0.25f)
-                                    else if (selectionMode && selectedMessages.contains(msg.id.toString())) Color(0xFF339DFF).copy(alpha = 0.15f)
-                                    else Color.Transparent
-                                )
+                                .background(Color.Transparent)
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
                         ) {
                             if (selectionMode) {
@@ -2538,7 +2536,6 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 }
                             ) {
                                 MessageBubble(
-                            isHighlighted = highlightedMessageId == msg.id,
                             msg,
                             if (msg.forwardedFrom.isNullOrEmpty()) msg.text else "",
                             msg.time.takeLast(8).take(5),
@@ -2546,6 +2543,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             token = token,
                             position = position,
                             isGroup = isGroupChat, isChannel = isChannel,
+                            isHighlighted = highlightedMessageId == msg.id,
                             selectionMode = selectionMode, selectedMessages = selectedMessages,
                             allChats = allChats, myUsername = myUsername,
                             linkPreviewRepo = linkPreviewRepo,
