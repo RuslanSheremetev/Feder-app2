@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.feder.compose
 import com.feder.compose.ui.screen.ProfileSettingsScreen
+import androidx.compose.material.icons.filled.PushPin
 import com.feder.compose.ui.screen.NewChannelScreen
 import com.feder.compose.ui.screen.ChannelDetailsScreen
 import androidx.compose.foundation.layout.offset
@@ -143,6 +144,7 @@ data class ChatItem(
     @SerializedName("avatar_color") val avatarColor: String = "#339dff",
     @SerializedName("avatar_url") val avatarUrl: String? = null,
     val online: Boolean = false,
+    @SerializedName("is_pinned") val isPinned: Boolean = false,
     @SerializedName("is_muted") val isMuted: Boolean = false,
     @SerializedName("last_seen") val lastSeen: Long? = null,
     @SerializedName("lastMessage") val lastMessage: String? = null,
@@ -245,6 +247,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     var selectedChat by mutableStateOf<String?>(null)
     var isChatSelectionMode by mutableStateOf(false)
+    var pinnedChats by mutableStateOf(setOf<String>())
     var selectedChats by mutableStateOf<Set<String>>(emptySet())
     var selectedProfile by mutableStateOf<String?>(null)
     var profileMediaUrls by mutableStateOf<List<String>>(emptyList())
@@ -1561,6 +1564,8 @@ fun FederApp() {
                 viewModel.showNewGroup || viewModel.showNewChannel ||
                 viewModel.showSavedProfile
             AnimatedVisibility(visible = !hideTopBar, enter = fadeIn(tween(200)) + expandVertically(tween(200)), exit = fadeOut(tween(200)) + shrinkVertically(tween(200))) {
+            val pinCtx = LocalContext.current
+            LaunchedEffect(Unit) { viewModel.pinnedChats = pinCtx.getSharedPreferences("feder_pins", 0).getStringSet("pinned", emptySet())!!.toSet() }
             var showMoreMenu by remember { mutableStateOf(false) }
             Box(
                 modifier = Modifier.fillMaxWidth().statusBarsPadding().background(Surface).padding(horizontal = if (viewModel.isChatSelectionMode || (viewModel.selectedTab == 1 && viewModel.isSearchVisible)) 4.dp else 16.dp, vertical = 6.dp)
@@ -1689,7 +1694,7 @@ fun FederApp() {
                             Surface(modifier = Modifier.padding(top = 8.dp, end = 16.dp).width(IntrinsicSize.Max), shape = RoundedCornerShape(16.dp), color = SurfaceContainerHigh, shadowElevation = 8.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                                     if (viewModel.isChatSelectionMode) {
-                                        Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* pin selected */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.PushPin, "Pin", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Pin", color = OnSurface, fontSize = 14.sp) }
+                                        Row(modifier = Modifier.fillMaxWidth().clickable { val sel = viewModel.selectedChats; val allP = sel.isNotEmpty() && sel.all { u -> u in viewModel.pinnedChats }; viewModel.pinnedChats = if (allP) viewModel.pinnedChats - sel else viewModel.pinnedChats + sel; pinCtx.getSharedPreferences("feder_pins", 0).edit().putStringSet("pinned", viewModel.pinnedChats).apply(); showMoreMenu = false; viewModel.isChatSelectionMode = false; viewModel.selectedChats = emptySet() }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.PushPin, "Pin", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Pin", color = OnSurface, fontSize = 14.sp) }
                                         Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* add to folder */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.DriveFileMove, "Add to folder", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Add to folder", color = OnSurface, fontSize = 14.sp) }
                                         Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* mark as read */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.MarkChatRead, "Mark as read", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Mark as read", color = OnSurface, fontSize = 14.sp) }
                                         Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* delete from cache */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.CleaningServices, "Delete from cache", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Delete from cache", color = OnSurface, fontSize = 14.sp) }
@@ -2156,7 +2161,17 @@ if (chat.isGroup) {
                                                     )
                                                     Spacer(Modifier.width(2.dp))
                                                 }
-                                                Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                                                if (chat.isPinned || chat.username in viewModel.pinnedChats) {
+                                                    Surface(shape = RoundedCornerShape(50), color = Color(0xFF2A3540)) {
+                                                        Row(Modifier.padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                            Icon(Icons.Filled.PushPin, "pinned", tint = OnSurfaceVariant, modifier = Modifier.size(12.dp))
+                                                            Spacer(Modifier.width(4.dp))
+                                                            Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                                                        }
+                                                    }
+                                                } else {
+                                                    Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                                                }
                                             }
                                         }
                                     }
