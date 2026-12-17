@@ -2133,15 +2133,7 @@ if (chat.isGroup) {
                                     }
                                     if (chat.username in viewModel.selectedChats) {
                                         Box(Modifier.size(18.dp).clip(CircleShape).background(Color(0xFFA8C7FA)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp), contentAlignment = Alignment.Center) {
-                                            androidx.compose.foundation.Canvas(Modifier.size(14.dp)) {
-                                                val s = size.minDimension
-                                                val w = s * 0.12f
-                                                val a = androidx.compose.ui.geometry.Offset(s * 0.25f, s * 0.50f)
-                                                val b = androidx.compose.ui.geometry.Offset(s * 0.45f, s * 0.70f)
-                                                val d = androidx.compose.ui.geometry.Offset(s * 0.75f, s * 0.30f)
-                                                drawLine(color = Color(0xFF0F2B4C), start = a, end = b, strokeWidth = w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                                                drawLine(color = Color(0xFF0F2B4C), start = b, end = d, strokeWidth = w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                                            }
+                                            Icon(Icons.Filled.Check, "selected", tint = Color(0xFF0F2B4C), modifier = Modifier.size(13.dp))
                                         }
                                     } else if (chat.online && chat.username != "demo") {
                                         Box(Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF41B35D)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp))
@@ -2171,10 +2163,10 @@ if (chat.isGroup) {
                                                 }
                                                 if (chat.isPinned || chat.username in viewModel.pinnedChats) {
                                                     Surface(shape = RoundedCornerShape(50), color = Color(0xFF2A3540)) {
-                                                        Row(Modifier.padding(horizontal = 3.dp, vertical = 0.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                            Icon(Icons.Filled.PushPin, "pinned", tint = OnSurfaceVariant, modifier = Modifier.size(9.dp))
-                                                            Spacer(Modifier.width(2.dp))
-                                                            Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 10.sp, maxLines = 1, softWrap = false)
+                                                        Row(Modifier.padding(horizontal = 6.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                            Icon(Icons.Filled.PushPin, "pinned", tint = OnSurfaceVariant, modifier = Modifier.size(13.dp))
+                                                            Spacer(Modifier.width(3.dp))
+                                                            Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp, maxLines = 1, softWrap = false)
                                                         }
                                                     }
                                                 } else {
