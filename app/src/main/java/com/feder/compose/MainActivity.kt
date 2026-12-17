@@ -1557,7 +1557,7 @@ fun FederApp() {
             AnimatedVisibility(visible = !hideTopBar, enter = fadeIn(tween(200)) + expandVertically(tween(200)), exit = fadeOut(tween(200)) + shrinkVertically(tween(200))) {
             var showMoreMenu by remember { mutableStateOf(false) }
             Box(
-                modifier = Modifier.fillMaxWidth().statusBarsPadding().background(Surface).padding(horizontal = if (viewModel.selectedTab == 1 && viewModel.isSearchVisible) 4.dp else 16.dp, vertical = 6.dp)
+                modifier = Modifier.fillMaxWidth().statusBarsPadding().background(Surface).padding(horizontal = if (viewModel.isChatSelectionMode || (viewModel.selectedTab == 1 && viewModel.isSearchVisible)) 4.dp else 16.dp, vertical = 6.dp)
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (viewModel.selectedTab == 0 && !viewModel.isChatSelectionMode) {
@@ -1608,7 +1608,7 @@ fun FederApp() {
                     }
                 }
                 }
-                if (!(viewModel.selectedTab == 1 && viewModel.isSearchVisible)) Spacer(Modifier.width(12.dp))
+                if (!(viewModel.selectedTab == 1 && viewModel.isSearchVisible) && !viewModel.isChatSelectionMode) Spacer(Modifier.width(12.dp))
                 if (viewModel.selectedTab == 1 && viewModel.isSearchVisible) {
                     IconButton(onClick = {
                         viewModel.isSearchVisible = false
@@ -1661,7 +1661,7 @@ fun FederApp() {
                             Text("${viewModel.selectedChats.size}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
                             IconButton(onClick = { /* mute */ }) { Icon(Icons.Filled.VolumeUp, "mute", tint = Color.White, modifier = Modifier.size(24.dp)) }
                             IconButton(onClick = { /* archive */ }) { Icon(Icons.Filled.Archive, "archive", tint = Color.White, modifier = Modifier.size(24.dp)) }
-                            IconButton(onClick = { /* delete */ }) { Icon(Icons.Filled.Delete, "delete", tint = Color.White, modifier = Modifier.size(24.dp)) }
+                            IconButton(onClick = { /* delete */ }) { Icon(Icons.Outlined.Delete, "delete", tint = Color.White, modifier = Modifier.size(24.dp)) }
                             IconButton(onClick = { showMoreMenu = true }) { Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.size(24.dp)) }
                         } else {
                             Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(if (viewModel.selectedTab == 1) Alignment.CenterHorizontally else Alignment.Start).clickable { viewModel.showStories = false })
