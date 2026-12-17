@@ -2539,7 +2539,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(Color.Transparent)
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .padding(horizontal = 16.dp)
                         ) {
                             if (selectionMode) {
                                 Icon(
@@ -2695,7 +2695,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 }
                 
                 if (forwardSelected.isNotEmpty()) {
-                    androidx.compose.foundation.lazy.LazyRow(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.foundation.lazy.LazyRow(modifier = Modifier.padding(horizontal = 16.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                         items(forwardSelected.toList(), key = { it }) { uname ->
                             val c = allChats.find { it.username == uname }
                             if (c != null) {
@@ -2719,13 +2719,13 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("Recipients", color = OnSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                Text("Recipients", color = OnSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
                 Spacer(Modifier.height(8.dp))
                 
                 // Chat list for forward
                 LazyColumn(modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(horizontal = 16.dp)
                     .onGloballyPositioned { coords -> lazyColumnOffset = coords.positionInWindow() }
                 ) {
                     items(allChats.filter { it.username != myUsername && it.username != "123" && (forwardSearch.isEmpty() || it.name.contains(forwardSearch, ignoreCase = true) || it.username.contains(forwardSearch, ignoreCase = true)) }, key = { it.username }) { contact ->
@@ -2899,7 +2899,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     Modifier
                         .fillMaxWidth()
                         .wrapContentHeight()
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .padding(horizontal = 16.dp)
                         .clickable { selectedMessage = null; showDeleteSub = false },
                     contentAlignment = if (selectedMessage?.from == myUsername) Alignment.TopEnd else Alignment.TopStart
                 ) {
