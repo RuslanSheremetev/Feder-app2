@@ -381,7 +381,7 @@ fun ChannelPostBubble(
 
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-fun MessageBubble(msg: MsgItem, text: String, time: String, isMine: Boolean, token: String = "", position: Int = 3, isGroup: Boolean = false, isChannel: Boolean = false, onClick: (() -> Unit)? = null, onLongClick: (() -> Unit)? = null, onPositioned: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null, isHighlighted: Boolean = false,
+fun MessageBubble(msg: MsgItem, text: String, time: String, isMine: Boolean, token: String = "", position: Int = 3, isGroup: Boolean = false, isChannel: Boolean = false, onClick: (() -> Unit)? = null, onLongClick: (() -> Unit)? = null, onPositioned: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null, isHighlighted: Boolean = false, highlightAlpha: Float = 0f,
     onTapWithCoords: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null, selectionMode: Boolean = false, selectedMessages: Set<String> = emptySet(), allChats: List<ChatItem> = emptyList(), myUsername: String = "demo", linkPreviewRepo: LinkPreviewRepository? = null, onYouTubeClick: (String) -> Unit = {},
 onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReactionToggle: ((Long, String) -> Unit)? = null, onForward: (() -> Unit)? = null) {
 
@@ -504,7 +504,7 @@ Box(Modifier.then(when { isAudioMsg -> Modifier.wrapContentWidth(); msg.imageUrl
                     onLongClick?.invoke()
                 }
             )
-        } else Modifier).then(if (isHighlighted) Modifier.background(Color(0xFF339DFF).copy(alpha = 0.25f), RoundedCornerShape(ts, te, be, bs)) else Modifier).clip(RoundedCornerShape(ts, te, be, bs)).background(
+        } else Modifier).then(if (isHighlighted && highlightAlpha > 0f) Modifier.background(Color(0xFF339DFF).copy(alpha = 0.35f * highlightAlpha), RoundedCornerShape(ts, te, be, bs)) else Modifier).clip(RoundedCornerShape(ts, te, be, bs)).background(
             Brush.verticalGradient(
                 colors = if (isMine) listOf(Color(0xFF5EA8FF), Color(0xFF339DFF))
                          else listOf(Color(0xFF3A3A48), Color(0xFF2A2A38))
@@ -1182,6 +1182,16 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var editMessage by remember { mutableStateOf<MsgItem?>(null) }
     var selectionMode by remember { mutableStateOf(false) }
     var highlightedMessageId by remember { mutableStateOf<Long?>(null) }
+    val highlightAlpha = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(highlightedMessageId) {
+        if (highlightedMessageId != null) {
+            highlightAlpha.snapTo(0f)
+            highlightAlpha.animateTo(1f, animationSpec = androidx.compose.animation.core.tween(220))
+            kotlinx.coroutines.delay(1400)
+            highlightAlpha.animateTo(0f, animationSpec = androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            highlightedMessageId = null
+        }
+    }
     var selectedMessages by remember { mutableStateOf<Set<String>>(emptySet()) }
     var prevSelCount by remember { mutableStateOf(0) }
     LaunchedEffect(selectedMessages.size) {
@@ -2543,7 +2553,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             token = token,
                             position = position,
                             isGroup = isGroupChat, isChannel = isChannel,
-                            isHighlighted = highlightedMessageId == msg.id,
+                            isHighlighted = highlightedMessageId == msg.id, highlightAlpha = highlightAlpha.value,
                             selectionMode = selectionMode, selectedMessages = selectedMessages,
                             allChats = allChats, myUsername = myUsername,
                             linkPreviewRepo = linkPreviewRepo,
