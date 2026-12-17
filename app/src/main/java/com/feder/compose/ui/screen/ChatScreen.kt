@@ -2394,6 +2394,15 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
             else {
                 val grouped = remember(messages) { messages.groupBy { formatHeaderDate(it.timeVal) } }
                 val msgIndexMap = remember(messages) { messages.withIndex().associate { (i, m) -> m.id to i } }
+                val msgToLazyIndex = remember(messages) {
+                    val map = HashMap<Long, Int>()
+                    var pos = 1 // 0 = Spacer
+                    grouped.forEach { (date, msgs) ->
+                        if (date.isNotEmpty()) pos++ // stickyHeader
+                        msgs.forEach { m -> map[m.id] = pos++ }
+                    }
+                    map
+                }
                 Column(modifier = Modifier.weight(1f)) {
                 if (pinnedMessage != null) {
                     Surface(
@@ -2401,9 +2410,9 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                             .background(SurfaceContainerHigh)
                             .clickable {
-                                val idx = messages.indexOfFirst { it.id == pinnedMessage!!.id }
+                                val lazyIdx = msgToLazyIndex[pinnedMessage!!.id] ?: -1
                                 if (idx >= 0) {
-                                scope.launch { listState.animateScrollToItem(idx) }
+                                scope.launch { listState.animateScrollToItem(lazyIdx) }
                                 highlightedMessageId = pinnedMessage!!.id
                             }
                             },
@@ -2506,7 +2515,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     else if (selectionMode && selectedMessages.contains(msg.id.toString())) Color(0xFF339DFF).copy(alpha = 0.15f)
                                     else Color.Transparent
                                 )
-                                .padding(horizontal = 16.dp)
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
                         ) {
                             if (selectionMode) {
                                 Icon(
@@ -2685,13 +2694,13 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("Recipients", color = OnSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
+                Text("Recipients", color = OnSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 Spacer(Modifier.height(8.dp))
                 
                 // Chat list for forward
                 LazyColumn(modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
                     .onGloballyPositioned { coords -> lazyColumnOffset = coords.positionInWindow() }
                 ) {
                     items(allChats.filter { it.username != myUsername && it.username != "123" && (forwardSearch.isEmpty() || it.name.contains(forwardSearch, ignoreCase = true) || it.username.contains(forwardSearch, ignoreCase = true)) }, key = { it.username }) { contact ->
@@ -2865,7 +2874,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     Modifier
                         .fillMaxWidth()
                         .wrapContentHeight()
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
                         .clickable { selectedMessage = null; showDeleteSub = false },
                     contentAlignment = if (selectedMessage?.from == myUsername) Alignment.TopEnd else Alignment.TopStart
                 ) {
