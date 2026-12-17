@@ -1560,7 +1560,7 @@ fun FederApp() {
                 modifier = Modifier.fillMaxWidth().statusBarsPadding().background(Surface).padding(horizontal = if (viewModel.selectedTab == 1 && viewModel.isSearchVisible) 4.dp else 16.dp, vertical = 6.dp)
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                if (viewModel.selectedTab == 0) {
+                if (viewModel.selectedTab == 0 && !viewModel.isChatSelectionMode) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { viewModel.showStories = !viewModel.showStories }) {
                     if (viewModel.showStories) {
                         // Круг убран по запросу
