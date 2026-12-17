@@ -3741,6 +3741,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
                     // Панель записи — во всю ширину как input bar
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Spacer(Modifier.width(48.dp))
                         Surface(modifier = Modifier.weight(1f), shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                             Row(Modifier.padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 // Красная точка (пульсирует)
@@ -3760,11 +3761,11 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 )
                             }
                         }
-                        Spacer(Modifier.width(16.dp))
+                        Spacer(Modifier.width(8.dp))
                         // Mic кнопка (большая, пульсирует) или Stop
                         if (recordLocked) {
                             Box(
-                                modifier = Modifier.size(52.dp).clip(CircleShape).background(Primary).clickable {
+                                modifier = Modifier.size(48.dp).clip(CircleShape).background(Primary).clickable {
                                     val result = audioRecorder.stop()
                                     isRecording = false
                                     recordLocked = false
@@ -3776,7 +3777,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             }
                         } else {
                             Box(
-                                modifier = Modifier.size(52.dp).graphicsLayer {
+                                modifier = Modifier.size(48.dp).graphicsLayer {
                                     scaleX = audioPulseScale; scaleY = audioPulseScale
                                 }.clip(CircleShape).background(Primary),
                                 contentAlignment = Alignment.Center
