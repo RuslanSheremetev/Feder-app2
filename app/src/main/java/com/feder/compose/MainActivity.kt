@@ -1662,7 +1662,7 @@ fun FederApp() {
                         Text("Settings", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally))
                     } else {
                     if (viewModel.isChatSelectionMode) {
-                            IconButton(onClick = { viewModel.isChatSelectionMode = false; viewModel.selectedChats = emptySet() }) { Icon(Icons.Filled.Close, "close", tint = Color.White, modifier = Modifier.size(24.dp)) }
+                            IconButton(onClick = { viewModel.isChatSelectionMode = false; viewModel.selectedChats = emptySet() }) { Icon(Icons.Filled.Close, "close", tint = Color(0xFFA8C7FA), modifier = Modifier.size(24.dp)) }
                             Spacer(Modifier.width(4.dp))
                             Text("${viewModel.selectedChats.size}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
                             IconButton(onClick = { /* mute */ }) { Icon(Icons.Filled.VolumeUp, "mute", tint = Color.White, modifier = Modifier.size(24.dp)) }
