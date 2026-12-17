@@ -2128,11 +2128,11 @@ if (chat.isGroup) {
 }
 
                                     }
-                                    if (viewModel.isChatSelectionMode) {
+                                    if (chat.username in viewModel.selectedChats) {
                                         Icon(
-                                            if (chat.username in viewModel.selectedChats) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+                                            Icons.Filled.CheckCircle,
                                             contentDescription = "select",
-                                            tint = if (chat.username in viewModel.selectedChats) Color(0xFFA8C7FA) else Color(0xFFE0E0E0),
+                                            tint = Color(0xFFA8C7FA),
                                             modifier = Modifier.size(24.dp).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp)
                                         )
                                     } else if (chat.online && chat.username != "demo") {
