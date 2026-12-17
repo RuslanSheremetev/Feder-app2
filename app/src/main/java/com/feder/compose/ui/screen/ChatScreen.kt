@@ -381,7 +381,7 @@ fun ChannelPostBubble(
 
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-fun MessageBubble(msg: MsgItem, text: String, time: String, isMine: Boolean, token: String = "", position: Int = 3, isGroup: Boolean = false, isChannel: Boolean = false, onClick: (() -> Unit)? = null, onLongClick: (() -> Unit)? = null, onPositioned: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null,
+fun MessageBubble(msg: MsgItem, text: String, time: String, isMine: Boolean, token: String = "", position: Int = 3, isGroup: Boolean = false, isChannel: Boolean = false, onClick: (() -> Unit)? = null, onLongClick: (() -> Unit)? = null, onPositioned: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null, isHighlighted: Boolean = false,
     onTapWithCoords: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null, selectionMode: Boolean = false, selectedMessages: Set<String> = emptySet(), allChats: List<ChatItem> = emptyList(), myUsername: String = "demo", linkPreviewRepo: LinkPreviewRepository? = null, onYouTubeClick: (String) -> Unit = {},
 onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReactionToggle: ((Long, String) -> Unit)? = null, onForward: (() -> Unit)? = null) {
 
@@ -504,6 +504,7 @@ Box(Modifier.then(when { isAudioMsg -> Modifier.wrapContentWidth(); msg.imageUrl
                     onLongClick?.invoke()
                 }
             )
+        .then(if (isHighlighted) Modifier.background(Color(0xFF339DFF).copy(alpha = 0.25f), RoundedCornerShape(ts, te, be, bs)) else Modifier)
         } else Modifier).clip(RoundedCornerShape(ts, te, be, bs)).background(
             Brush.verticalGradient(
                 colors = if (isMine) listOf(Color(0xFF5EA8FF), Color(0xFF339DFF))
@@ -2502,9 +2503,6 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             val isMine = msg.from == myUsername
                         val prevMsg = if (index > 0) messages[index - 1] else null
                         val sameAsPrev = prevMsg != null && prevMsg.from == msg.from && kotlin.math.abs((msg.timeVal ?: 0) - (prevMsg.timeVal ?: 0)) < 300 && 
-                            kotlin.math.abs(msg.timeVal - prevMsg.timeVal) < 300
-                        val nextMsg = if (index < messages.size - 1) messages[index + 1] else null
-                        val sameAsNext = nextMsg != null && nextMsg.from == msg.from && kotlin.math.abs((nextMsg.timeVal ?: 0) - (msg.timeVal ?: 0)) < 300
                         val position = when { sameAsPrev && sameAsNext -> 1; sameAsPrev && !sameAsNext -> 2; !sameAsPrev && sameAsNext -> 0; else -> 3 }
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -2540,6 +2538,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 }
                             ) {
                                 MessageBubble(
+                            isHighlighted = highlightedMessageId == msg.id,
                             msg,
                             if (msg.forwardedFrom.isNullOrEmpty()) msg.text else "",
                             msg.time.takeLast(8).take(5),
