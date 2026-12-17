@@ -327,7 +327,7 @@ fun ChannelPostBubble(
                             msg.reactions.forEach { r ->
                                 Surface(
                                     shape = RoundedCornerShape(50),
-                                    color = Color(0xFF1C2733)
+                                    color = Primary
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -2410,9 +2410,9 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Box(Modifier.width(3.dp).height(28.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp)).background(Primary))
                             Spacer(Modifier.width(10.dp))
-                            Icon(androidx.compose.material.icons.Icons.Filled.PushPin, "pin", tint = androidx.compose.ui.graphics.Color(0xFF8A8A8A), modifier = Modifier.size(16.dp))
+                            Icon(androidx.compose.material.icons.Icons.Filled.PushPin, "pin", tint = Color.White, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(pinnedMessage!!.text.takeIf { it.isNotEmpty() } ?: "Media", color = androidx.compose.ui.graphics.Color(0xFFB0B0B0), fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            Text(pinnedMessage!!.text.takeIf { it.isNotEmpty() } ?: "Media", color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
                             IconButton(onClick = {
                                 val mId = pinnedMessage!!.id
