@@ -334,8 +334,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     
     // ⚡ derivedStateOf — Compose не пересчитывает filter каждый рендер, только при изменении chats/searchQuery
     val filteredChats: List<ChatItem> by androidx.compose.runtime.derivedStateOf {
-        if (searchQuery.isEmpty()) chats
+        val base = if (searchQuery.isEmpty()) chats
         else chats.filter { it.name.contains(searchQuery, ignoreCase = true) }
+        base.sortedWith(compareByDescending<ChatItem> { it.isPinned || it.username in pinnedChats }.thenByDescending { it.timestamp })
     }
     
     fun loadProfileMedia(username: String) {
@@ -2163,9 +2164,13 @@ if (chat.isGroup) {
                                                     Spacer(Modifier.width(2.dp))
                                                 }
                                                 if (chat.isPinned || chat.username in viewModel.pinnedChats) {
-                                                    Icon(Icons.Filled.PushPin, "pinned", tint = OnSurfaceVariant, modifier = Modifier.size(14.dp))
-                                                    Spacer(Modifier.width(4.dp))
-                                                    Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                                                    Surface(shape = RoundedCornerShape(50), color = Color(0xFF2A3540)) {
+                                                        Row(Modifier.padding(horizontal = 5.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                            Icon(Icons.Filled.PushPin, "pinned", tint = OnSurfaceVariant, modifier = Modifier.size(11.dp))
+                                                            Spacer(Modifier.width(3.dp))
+                                                            Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 11.sp, maxLines = 1, softWrap = false)
+                                                        }
+                                                    }
                                                 } else {
                                                     Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp, maxLines = 1, softWrap = false)
                                                 }
