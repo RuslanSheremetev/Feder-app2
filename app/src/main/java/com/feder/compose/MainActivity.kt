@@ -2037,6 +2037,12 @@ fun FederApp() {
                                     }
                                 }
                             )
+                            Box(modifier = Modifier.animateItemPlacement(
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessMedium
+                                )
+                            )) {
                             SwipeToDismissBox(
                                 state = dismissState,
                                 // allow both directions
@@ -2254,6 +2260,8 @@ if (chat.isGroup) {
                                     }
                                 }
                             }
+                            }
+
                             }
 
                             if (showDeleteDialog) {
