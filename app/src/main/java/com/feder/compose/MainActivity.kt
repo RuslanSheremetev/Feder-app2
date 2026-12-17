@@ -2071,15 +2071,6 @@ fun FederApp() {
                                 ).padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                if (viewModel.isChatSelectionMode) {
-                                    Icon(
-                                        if (chat.username in viewModel.selectedChats) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
-                                        "select",
-                                        tint = if (chat.username in viewModel.selectedChats) Color(0xFFA8C7FA) else Color(0xFF6B7A8C),
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                    Spacer(Modifier.width(12.dp))
-                                }
                                 // Аватар + онлайн-точка
                                 Box(Modifier.size(56.dp).clickable {
                                 // Аватарка → диалог (включая Saved Messages)
@@ -2117,7 +2108,24 @@ if (chat.isGroup) {
 }
 
                                     }
-                                    if (chat.online && chat.username != "demo") {
+                                    if (chat.username in viewModel.selectedChats) {
+                                        Box(Modifier.size(22.dp).clip(CircleShape).background(Color(0xFFA8C7FA)).border(2.dp, Color(0xFF000000), CircleShape).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp), contentAlignment = Alignment.Center) {
+                                            androidx.compose.foundation.Canvas(Modifier.size(13.dp)) {
+                                                val s = size.minDimension
+                                                drawPolyline(
+                                                    color = Color(0xFF0F2B4C),
+                                                    points = listOf(
+                                                        androidx.compose.ui.geometry.Offset(s * 0.16f, s * 0.52f),
+                                                        androidx.compose.ui.geometry.Offset(s * 0.40f, s * 0.76f),
+                                                        androidx.compose.ui.geometry.Offset(s * 0.86f, s * 0.26f)
+                                                    ),
+                                                    strokeWidth = s * 0.20f,
+                                                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                                                    join = androidx.compose.ui.graphics.StrokeJoin.Round
+                                                )
+                                            }
+                                        }
+                                    } else if (chat.online && chat.username != "demo") {
                                         Box(Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF41B35D)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp))
                                     }
                                 }
