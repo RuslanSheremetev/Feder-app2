@@ -1183,14 +1183,20 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var editMessage by remember { mutableStateOf<MsgItem?>(null) }
     var selectionMode by remember { mutableStateOf(false) }
     var highlightedMessageId by remember { mutableStateOf<Long?>(null) }
-    val highlightAlpha = remember { androidx.compose.animation.core.Animatable(0f) }
+    val highlightPhase by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (highlightedMessageId != null) 1f else 0f,
+        animationSpec = androidx.compose.animation.core.tween(
+            durationMillis = if (highlightedMessageId != null) 220 else 900,
+            easing = if (highlightedMessageId != null) androidx.compose.animation.core.LinearEasing else androidx.compose.animation.core.FastOutSlowInEasing
+        ),
+        finishedListener = { 
+            if (it == 0f && highlightedMessageId != null) highlightedMessageId = null
+        }
+    )
     LaunchedEffect(highlightedMessageId) {
         if (highlightedMessageId != null) {
-            highlightAlpha.snapTo(0f)
-            highlightAlpha.animateTo(1f, animationSpec = androidx.compose.animation.core.tween(220))
             kotlinx.coroutines.delay(1400)
-            highlightAlpha.animateTo(0f, animationSpec = androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.FastOutSlowInEasing))
-            highlightedMessageId = null
+            // Триггерим затухание через изменение targetValue
         }
     }
     var selectedMessages by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -2564,7 +2570,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             token = token,
                             position = position,
                             isGroup = isGroupChat, isChannel = isChannel,
-                            isHighlighted = highlightedMessageId == msg.id, highlightAlpha = highlightAlpha.value,
+                            isHighlighted = highlightedMessageId == msg.id, highlightAlpha = highlightPhase,
                             selectionMode = selectionMode, selectedMessages = selectedMessages,
                             allChats = allChats, myUsername = myUsername,
                             linkPreviewRepo = linkPreviewRepo,
