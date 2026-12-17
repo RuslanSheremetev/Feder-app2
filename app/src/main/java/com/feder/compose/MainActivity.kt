@@ -2038,10 +2038,7 @@ fun FederApp() {
                                 }
                             )
                             Box(modifier = Modifier.animateItemPlacement(
-                                animationSpec = spring(
-                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                    stiffness = Spring.StiffnessMedium
-                                )
+                                animationSpec = tween(durationMillis = 500)
                             )) {
                             SwipeToDismissBox(
                                 state = dismissState,
