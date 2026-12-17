@@ -505,12 +505,12 @@ Box(Modifier.then(when { isAudioMsg -> Modifier.wrapContentWidth(); msg.imageUrl
                     onLongClick?.invoke()
                 }
             )
-        } else Modifier).then(if (isHighlighted && highlightAlpha > 0f) Modifier.background(Color(0xFF339DFF).copy(alpha = 0.35f * highlightAlpha), RoundedCornerShape(ts, te, be, bs)) else Modifier).clip(RoundedCornerShape(ts, te, be, bs)).background(
+        } else Modifier).clip(RoundedCornerShape(ts, te, be, bs)).background(
             Brush.verticalGradient(
                 colors = if (isMine) listOf(Color(0xFF5EA8FF), Color(0xFF339DFF))
                          else listOf(Color(0xFF3A3A48), Color(0xFF2A2A38))
             )
-        )) {
+        ).border(width = 3.dp, color = if (isHighlighted) Color(0xFF339DFF).copy(alpha = 0.95f * highlightAlpha) else Color.Transparent, shape = RoundedCornerShape(ts, te, be, bs)) {
             Column(Modifier.widthIn(max = 280.dp).then(if (isAudioMsg) Modifier.width(300.dp) else Modifier).padding(if (msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty()) 2.dp else 1.dp)) {
                         // ═══ Reply to story preview ═══
                         // ─── Forwarded from плашка (внутри bubble) ───
@@ -804,7 +804,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                         color = SurfaceContainerHigh
                                     ) {
                                         Row(Modifier.padding(horizontal = 5.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            if (msg.isPinned) { Icon(androidx.compose.material.icons.Icons.Filled.PushPin, null, tint = Color.White.copy(alpha = 0.5f), modifier = Modifier.size(10.dp).padding(end = 2.dp)) }
+                                            if (msg.isPinned) { Icon(androidx.compose.material.icons.Icons.Filled.PushPin, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(14.dp).padding(end = 3.dp)) }
                                             Text(time, color = Color.White, fontSize = 11.sp, maxLines = 1, softWrap = false)
                                             if (isMine) {
                                                 Spacer(Modifier.width(1.dp))
@@ -871,7 +871,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                 color = SurfaceContainerHigh
                             ) {
                                 Row(Modifier.padding(horizontal = 5.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    if (msg.isPinned) { Icon(androidx.compose.material.icons.Icons.Filled.PushPin, null, tint = Color.White.copy(alpha = 0.5f), modifier = Modifier.size(10.dp).padding(end = 2.dp)) }
+                                    if (msg.isPinned) { Icon(androidx.compose.material.icons.Icons.Filled.PushPin, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(14.dp).padding(end = 3.dp)) }
                                     Text(time, color = Color.White, fontSize = 11.sp, maxLines = 1, softWrap = false)
                                     if (isMine) {
                                         Spacer(Modifier.width(1.dp))
@@ -908,7 +908,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                     if (time.isNotEmpty() && msg.reactions.isEmpty() && !hasLinkPreview && msg.forwardedFrom.isNullOrEmpty()) {
                         Spacer(Modifier.width(6.dp))
                         Row(modifier = Modifier.align(Alignment.Bottom).offset(y = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (msg.isPinned) { Icon(androidx.compose.material.icons.Icons.Filled.PushPin, null, tint = if (isMine) Color.White.copy(alpha = 0.5f) else OnSurfaceVariant.copy(alpha = 0.5f), modifier = Modifier.size(9.dp).padding(end = 2.dp)) }
+                            if (msg.isPinned) { Icon(androidx.compose.material.icons.Icons.Filled.PushPin, null, tint = if (isMine) Color.White.copy(alpha = 0.9f) else OnSurfaceVariant.copy(alpha = 0.9f), modifier = Modifier.size(13.dp).padding(end = 3.dp)) }
                             Text(time, color = if (isMine) Color.White.copy(alpha = 0.7f) else OnSurfaceVariant, fontSize = 10.sp, maxLines = 1, softWrap = false)
                             if (isMine) {
                                 Spacer(Modifier.width(2.dp))
