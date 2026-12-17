@@ -64,6 +64,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.DriveFileMove
+import androidx.compose.material.icons.outlined.MarkChatRead
+import androidx.compose.material.icons.outlined.Cleaning
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.*
@@ -1683,12 +1687,16 @@ fun FederApp() {
                             Surface(modifier = Modifier.padding(top = 8.dp, end = 16.dp).width(IntrinsicSize.Max), shape = RoundedCornerShape(16.dp), color = SurfaceContainerHigh, shadowElevation = 8.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                                     if (viewModel.isChatSelectionMode) {
-                                        Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* pin selected */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.PushPin, "Pin", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Pin ${viewModel.selectedChats.size} chats", color = OnSurface, fontSize = 14.sp) }
-                                    }
+                                        Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* pin selected */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.PushPin, "Pin", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Pin", color = OnSurface, fontSize = 14.sp) }
+                                        Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* add to folder */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.DriveFileMove, "Add to folder", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Add to folder", color = OnSurface, fontSize = 14.sp) }
+                                        Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* mark as read */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.MarkChatRead, "Mark as read", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Mark as read", color = OnSurface, fontSize = 14.sp) }
+                                        Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* delete from cache */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.Cleaning, "Delete from cache", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Delete from cache", color = OnSurface, fontSize = 14.sp) }
+                                    } else {
                                     Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; viewModel.showNewGroup = true }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.GroupAdd, "New Group", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("New Group", color = OnSurface, fontSize = 14.sp) }
                                     Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; viewModel.showNewChannel = true }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.Campaign, "New Channel", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("New Channel", color = OnSurface, fontSize = 14.sp) }
                                     Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.Lock, "New Secret Chat", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("New Secret Chat", color = OnSurface, fontSize = 14.sp) }
                                     Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.Notifications, "Notifications", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Notifications", color = OnSurface, fontSize = 14.sp) }
+                                    }
                                 }
                             }
                         }
