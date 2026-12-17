@@ -2119,8 +2119,8 @@ if (chat.isGroup) {
 
                                     }
                                     if (chat.username in viewModel.selectedChats) {
-                                        Box(Modifier.size(24.dp).clip(CircleShape).background(Color(0xFFA8C7FA)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp), contentAlignment = Alignment.Center) {
-                                            androidx.compose.foundation.Canvas(Modifier.size(20.dp)) {
+                                        Box(Modifier.size(20.dp).clip(CircleShape).background(Color(0xFFA8C7FA)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp), contentAlignment = Alignment.Center) {
+                                            androidx.compose.foundation.Canvas(Modifier.size(16.dp)) {
                                                 val s = size.minDimension
                                                 val w = s * 0.09f
                                                 val a = androidx.compose.ui.geometry.Offset(s * 0.21f, s * 0.50f)
