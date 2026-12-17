@@ -154,7 +154,8 @@ var photoSourceW by mutableStateOf(0f)
 var photoSourceH by mutableStateOf(0f)
 var uploadingPhotos: Boolean = false
 var openChatRequest by mutableStateOf<String?>(null)
-    var pinnedMessage by mutableStateOf<MsgItem?>(null)
+    var pinnedMessages by mutableStateOf<List<MsgItem>>(emptyList())
+    var currentPinIndex by mutableStateOf(0)
 
 data class Reaction(
     val emoji: String = "",
@@ -1357,7 +1358,8 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var forwardMessage by remember { mutableStateOf("") }
     var youtubeVideoId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(messages) {
-        pinnedMessage = messages.firstOrNull { it.isPinned }
+        pinnedMessages = messages.filter { it.isPinned }
+        currentPinIndex = 0
     }
 
 
@@ -2414,17 +2416,21 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     map
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                if (pinnedMessage != null) {
+                if (pinnedMessages.isNotEmpty()) {
+                    val curPin = pinnedMessages.getOrNull(currentPinIndex)
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
                             .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                             .background(SurfaceContainerHigh)
                             .clickable {
-                                val lazyIdx = msgToLazyIndex[pinnedMessage!!.id] ?: -1
-                                if (lazyIdx >= 0) {
-                                scope.launch { listState.animateScrollToItem(lazyIdx) }
-                                highlightedMessageId = pinnedMessage!!.id
-                            }
+                                if (curPin != null) {
+                                    val lazyIdx = msgToLazyIndex[curPin.id] ?: -1
+                                    if (lazyIdx >= 0) {
+                                        scope.launch { listState.animateScrollToItem(lazyIdx) }
+                                        highlightedMessageId = curPin.id
+                                    }
+                                    currentPinIndex = (currentPinIndex + 1) % pinnedMessages.size
+                                }
                             },
                         color = Color(0xFF1C2733)
                     ) {
@@ -2433,23 +2439,28 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             Spacer(Modifier.width(10.dp))
                             Icon(androidx.compose.material.icons.Icons.Filled.PushPin, "pin", tint = Color.White, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(pinnedMessage!!.text.takeIf { it.isNotEmpty() } ?: "Media", color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            Text(curPin?.text?.takeIf { it.isNotEmpty() } ?: "Media", color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
+                            if (pinnedMessages.size > 1) {
+                                Text("${currentPinIndex + 1}/${pinnedMessages.size}", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                                Spacer(Modifier.width(8.dp))
+                            }
                             IconButton(onClick = {
-                                val mId = pinnedMessage!!.id
-                                // Оптимистичное обновление UI в главном потоке
-                                messages = messages.map { if (it.id == mId) it.copy(isPinned = false) else it }
-                                pinnedMessage = null
-                                // Запрос в фоне
-                                scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                                    try {
-                                        val json = org.json.JSONObject().apply { put("id", mId); put("pinned", false) }
-                                        val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/chat/pin")
-                                            .addHeader("Authorization", "Bearer $token")
-                                            .addHeader("Content-Type", "application/json")
-                                            .post(json.toString().toRequestBody("application/json".toMediaType())).build()
-                                        okhttp3.OkHttpClient().newCall(req).execute().close()
-                                    } catch (e: Exception) { android.util.Log.e("PIN", "unpin fail", e) }
+                                if (curPin != null) {
+                                    val mId = curPin.id
+                                    messages = messages.map { if (it.id == mId) it.copy(isPinned = false) else it }
+                                    pinnedMessages = pinnedMessages.filter { it.id != mId }
+                                    if (currentPinIndex >= pinnedMessages.size) currentPinIndex = maxOf(0, pinnedMessages.size - 1)
+                                    scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                        try {
+                                            val json = org.json.JSONObject().apply { put("id", mId); put("pinned", false) }
+                                            val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/chat/pin")
+                                                .addHeader("Authorization", "Bearer $token")
+                                                .addHeader("Content-Type", "application/json")
+                                                .post(json.toString().toRequestBody("application/json".toMediaType())).build()
+                                            okhttp3.OkHttpClient().newCall(req).execute().close()
+                                        } catch (e: Exception) { android.util.Log.e("PIN", "unpin fail", e) }
+                                    }
                                 }
                             }, modifier = Modifier.size(32.dp)) {
                                 Icon(androidx.compose.material.icons.Icons.Filled.Close, "unpin", tint = androidx.compose.ui.graphics.Color.Gray, modifier = Modifier.size(18.dp))
@@ -2975,8 +2986,13 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     // 1. Мгновенное обновление UI (оптимистичное)
                                     val newPinned = !isP
                                     messages = messages.map { if (it.id == msgId) it.copy(isPinned = newPinned) else it }
-                                    if (newPinned) pinnedMessage = selectedMessage
-                                    else if (pinnedMessage?.id == msgId) pinnedMessage = null
+                                    if (newPinned) {
+                                        pinnedMessages = pinnedMessages + selectedMessage!!
+                                        currentPinIndex = pinnedMessages.size - 1
+                                    } else {
+                                        pinnedMessages = pinnedMessages.filter { it.id != msgId }
+                                        if (currentPinIndex >= pinnedMessages.size) currentPinIndex = maxOf(0, pinnedMessages.size - 1)
+                                    }
                                     selectedMessage = null // закрываем меню
                                     
                                     // 2. Запрос в фоне
@@ -2993,7 +3009,8 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                             // Откат при ошибке
                                             withContext(kotlinx.coroutines.Dispatchers.Main) {
                                                 messages = messages.map { if (it.id == msgId) it.copy(isPinned = isP) else it }
-                                                if (isP) pinnedMessage = selectedMessage else pinnedMessage = null
+                                                if (isP) pinnedMessages = pinnedMessages + selectedMessage!!
+                                                else pinnedMessages = pinnedMessages.filter { it.id != msgId }
                                             }
                                         }
                                     }
