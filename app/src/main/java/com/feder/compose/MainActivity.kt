@@ -2091,6 +2091,15 @@ fun FederApp() {
                                 ).padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                if (viewModel.isChatSelectionMode) {
+                                    Icon(
+                                        if (chat.username in viewModel.selectedChats) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+                                        contentDescription = "select",
+                                        tint = if (chat.username in viewModel.selectedChats) Color(0xFFA8C7FA) else Color(0xFF8A9BA8),
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                }
                                 // Аватар + онлайн-точка
                                 Box(Modifier.size(56.dp).clickable {
                                 // Аватарка → диалог (включая Saved Messages)
@@ -2128,11 +2137,7 @@ if (chat.isGroup) {
 }
 
                                     }
-                                    if (chat.username in viewModel.selectedChats) {
-                                        Box(Modifier.size(18.dp).clip(CircleShape).background(Color(0xFFA8C7FA)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp), contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Filled.Check, "selected", tint = Color(0xFF0F2B4C), modifier = Modifier.size(13.dp))
-                                        }
-                                    } else if (chat.online && chat.username != "demo") {
+                                    if (chat.online && chat.username != "demo") {
                                         Box(Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF41B35D)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp))
                                     }
                                 }
