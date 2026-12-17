@@ -3760,7 +3760,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 )
                             }
                         }
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(16.dp))
                         // Mic кнопка (большая, пульсирует) или Stop
                         if (recordLocked) {
                             Box(
