@@ -506,7 +506,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                         if (chat.isGroup && !chat.username.startsWith("channel:") && !chat.username.startsWith("group:")) {
                             chat.copy(username = "group:${chat.username}")
                         } else chat
-                    }.sortedByDescending { it.timestamp }
+                    }.sortedWith(compareByDescending<ChatItem> { it.isPinned || it.username in pinnedChats }.thenByDescending { it.timestamp })
                     // Saved Messages — всегда первым
                     val saved = mapped.filter { it.username == "saved_messages" }
                     val rest = mapped.filter { it.username != "saved_messages" }
@@ -2163,13 +2163,9 @@ if (chat.isGroup) {
                                                     Spacer(Modifier.width(2.dp))
                                                 }
                                                 if (chat.isPinned || chat.username in viewModel.pinnedChats) {
-                                                    Surface(shape = RoundedCornerShape(50), color = Color(0xFF2A3540)) {
-                                                        Row(Modifier.padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                            Icon(Icons.Filled.PushPin, "pinned", tint = OnSurfaceVariant, modifier = Modifier.size(12.dp))
-                                                            Spacer(Modifier.width(4.dp))
-                                                            Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp, maxLines = 1, softWrap = false)
-                                                        }
-                                                    }
+                                                    Icon(Icons.Filled.PushPin, "pinned", tint = OnSurfaceVariant, modifier = Modifier.size(14.dp))
+                                                    Spacer(Modifier.width(4.dp))
+                                                    Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp, maxLines = 1, softWrap = false)
                                                 } else {
                                                     Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp, maxLines = 1, softWrap = false)
                                                 }
