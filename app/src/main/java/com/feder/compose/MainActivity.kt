@@ -64,6 +64,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.MarkChatRead
@@ -2117,16 +2118,8 @@ if (chat.isGroup) {
 
                                     }
                                     if (chat.username in viewModel.selectedChats) {
-                                        Box(Modifier.size(24.dp).clip(CircleShape).background(Color(0xFFA8C7FA)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp), contentAlignment = Alignment.Center) {
-                                            androidx.compose.foundation.Canvas(Modifier.size(14.dp)) {
-                                                val s = size.minDimension
-                                                val w = s * 0.18f
-                                                val a = androidx.compose.ui.geometry.Offset(s * 0.16f, s * 0.52f)
-                                                val b = androidx.compose.ui.geometry.Offset(s * 0.40f, s * 0.76f)
-                                                val d = androidx.compose.ui.geometry.Offset(s * 0.86f, s * 0.26f)
-                                                drawLine(color = Color(0xFF0F2B4C), start = a, end = b, strokeWidth = w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                                                drawLine(color = Color(0xFF0F2B4C), start = b, end = d, strokeWidth = w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                                            }
+                                        Box(Modifier.size(24.dp).clip(CircleShape).background(Color(0xFF0F2B4C)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp), contentAlignment = Alignment.Center) {
+                                            Icon(Icons.Filled.CheckCircle, "selected", tint = Color(0xFFA8C7FA), modifier = Modifier.fillMaxSize())
                                         }
                                     } else if (chat.online && chat.username != "demo") {
                                         Box(Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF41B35D)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp))
