@@ -1,6 +1,8 @@
 package com.feder.compose.ui.screen
 
 import android.media.MediaCodec
+import com.feder.compose.R
+import androidx.compose.ui.res.painterResource
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
@@ -98,7 +100,7 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
             },
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Filled.Delete, "delete", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+            Icon(painter = painterResource(R.drawable.ic_delete_outline), contentDescription = "delete", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
         }
 
         Spacer(Modifier.width(8.dp))

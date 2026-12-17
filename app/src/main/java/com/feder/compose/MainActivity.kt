@@ -1667,7 +1667,7 @@ fun FederApp() {
                             Text("${viewModel.selectedChats.size}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
                             IconButton(onClick = { /* mute */ }) { Icon(Icons.Filled.VolumeUp, "mute", tint = Color.White, modifier = Modifier.size(24.dp)) }
                             IconButton(onClick = { /* archive */ }) { Icon(Icons.Filled.Archive, "archive", tint = Color.White, modifier = Modifier.size(24.dp)) }
-                            IconButton(onClick = { /* delete */ }) { Icon(Icons.Filled.DeleteSweep, "delete", tint = Color.White, modifier = Modifier.size(20.dp)) }
+                            IconButton(onClick = { /* delete */ }) { Icon(painter = painterResource(R.drawable.ic_delete_outline), contentDescription = "delete", tint = Color.White, modifier = Modifier.size(20.dp)) }
                             IconButton(onClick = { showMoreMenu = true }) { Icon(Icons.Filled.MoreVert, "menu", tint = Color.White, modifier = Modifier.size(24.dp)) }
                         } else {
                             Text(if (viewModel.selectedTab == 1) "Contacts" else "Feder", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f).wrapContentWidth(if (viewModel.selectedTab == 1) Alignment.CenterHorizontally else Alignment.Start).clickable { viewModel.showStories = false })
