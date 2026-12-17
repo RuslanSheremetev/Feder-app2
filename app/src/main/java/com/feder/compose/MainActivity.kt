@@ -2119,8 +2119,16 @@ if (chat.isGroup) {
 
                                     }
                                     if (chat.username in viewModel.selectedChats) {
-                                        Box(Modifier.size(24.dp).clip(CircleShape).background(Color(0xFF0F2B4C)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp), contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Filled.CheckCircle, "selected", tint = Color(0xFFA8C7FA), modifier = Modifier.fillMaxSize())
+                                        Box(Modifier.size(24.dp).clip(CircleShape).background(Color(0xFFA8C7FA)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp), contentAlignment = Alignment.Center) {
+                                            androidx.compose.foundation.Canvas(Modifier.size(20.dp)) {
+                                                val s = size.minDimension
+                                                val w = s * 0.09f
+                                                val a = androidx.compose.ui.geometry.Offset(s * 0.21f, s * 0.50f)
+                                                val b = androidx.compose.ui.geometry.Offset(s * 0.42f, s * 0.71f)
+                                                val d = androidx.compose.ui.geometry.Offset(s * 0.79f, s * 0.33f)
+                                                drawLine(color = Color(0xFF0F2B4C), start = a, end = b, strokeWidth = w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                                                drawLine(color = Color(0xFF0F2B4C), start = b, end = d, strokeWidth = w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                                            }
                                         }
                                     } else if (chat.online && chat.username != "demo") {
                                         Box(Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF41B35D)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp))
