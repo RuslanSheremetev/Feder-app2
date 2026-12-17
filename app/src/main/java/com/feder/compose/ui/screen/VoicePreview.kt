@@ -161,14 +161,14 @@ fun VoicePreviewSheet(file: File, onDismiss: () -> Unit, onSend: (File) -> Unit)
         // send
         Box(
             modifier = Modifier.size(46.dp).clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary)
+                .background(Color.White)
                 .clickable {
                     player?.release()
                     onSend(file)
                 },
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Filled.Send, "send", tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(Icons.Filled.Send, "send", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         }
     }
 }
