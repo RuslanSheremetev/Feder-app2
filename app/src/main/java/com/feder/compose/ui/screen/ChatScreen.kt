@@ -2411,7 +2411,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             .background(SurfaceContainerHigh)
                             .clickable {
                                 val lazyIdx = msgToLazyIndex[pinnedMessage!!.id] ?: -1
-                                if (idx >= 0) {
+                                if (lazyIdx >= 0) {
                                 scope.launch { listState.animateScrollToItem(lazyIdx) }
                                 highlightedMessageId = pinnedMessage!!.id
                             }
