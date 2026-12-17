@@ -1192,14 +1192,11 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
             durationMillis = if (highlightedMessageId != null) 220 else 900,
             easing = if (highlightedMessageId != null) androidx.compose.animation.core.LinearEasing else androidx.compose.animation.core.FastOutSlowInEasing
         ),
-        finishedListener = { 
-            if (it == 0f && highlightedMessageId != null) highlightedMessageId = null
-        }
     )
     LaunchedEffect(highlightedMessageId) {
         if (highlightedMessageId != null) {
             kotlinx.coroutines.delay(1400)
-            // Триггерим затухание через изменение targetValue
+            highlightedMessageId = null
         }
     }
     var selectedMessages by remember { mutableStateOf<Set<String>>(emptySet()) }
