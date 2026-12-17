@@ -2112,17 +2112,12 @@ if (chat.isGroup) {
                                         Box(Modifier.size(22.dp).clip(CircleShape).background(Color(0xFFA8C7FA)).border(2.dp, Color(0xFF000000), CircleShape).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp), contentAlignment = Alignment.Center) {
                                             androidx.compose.foundation.Canvas(Modifier.size(13.dp)) {
                                                 val s = size.minDimension
-                                                drawPolyline(
-                                                    color = Color(0xFF0F2B4C),
-                                                    points = listOf(
-                                                        androidx.compose.ui.geometry.Offset(s * 0.16f, s * 0.52f),
-                                                        androidx.compose.ui.geometry.Offset(s * 0.40f, s * 0.76f),
-                                                        androidx.compose.ui.geometry.Offset(s * 0.86f, s * 0.26f)
-                                                    ),
-                                                    strokeWidth = s * 0.20f,
-                                                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
-                                                    join = androidx.compose.ui.graphics.StrokeJoin.Round
-                                                )
+                                                val w = s * 0.20f
+                                                val a = androidx.compose.ui.geometry.Offset(s * 0.16f, s * 0.52f)
+                                                val b = androidx.compose.ui.geometry.Offset(s * 0.40f, s * 0.76f)
+                                                val d = androidx.compose.ui.geometry.Offset(s * 0.86f, s * 0.26f)
+                                                drawLine(color = Color(0xFF0F2B4C), start = a, end = b, strokeWidth = w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                                                drawLine(color = Color(0xFF0F2B4C), start = b, end = d, strokeWidth = w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                                             }
                                         }
                                     } else if (chat.online && chat.username != "demo") {
