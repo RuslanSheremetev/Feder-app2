@@ -9,6 +9,11 @@ import androidx.compose.ui.zIndex
 import com.feder.compose.ui.components.GroupAvatar
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.runtime.rememberCoroutineScope
 import com.feder.compose.stories.StoryApi
 import com.feder.compose.stories.StoryPicker
 import com.feder.compose.ui.screen.StoryCameraScreen
@@ -329,6 +334,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var groupReloadCounter by mutableIntStateOf(0)
     var showStories by mutableStateOf(false)
     var storiesFeed by mutableStateOf<List<StoryApi.StoryUser>>(emptyList())
+    var storyTapCenter by mutableStateOf(androidx.compose.ui.geometry.Offset.Zero)
+    var storyTapRadius by mutableStateOf(34f)
     var storyUserIndex by mutableIntStateOf(-1)
     var isUploadingStory by mutableStateOf(false)
     var isSearchVisible by mutableStateOf(false)
@@ -1969,13 +1976,19 @@ fun FederApp() {
                                     label = "story_scale_${user.username}"
                                 )
 
+                                var ringRect by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     modifier = Modifier
                                         .alpha(staggerAlpha)
                                         .offset(y = staggerOffsetY.dp)
                                         .scale(staggerScale)
-                                        .clickable { viewModel.storyUserIndex = idx }
+                                        .onGloballyPositioned { ringRect = it.boundsInRoot() }
+                                        .clickable {
+                                            viewModel.storyTapCenter = ringRect.center
+                                            viewModel.storyTapRadius = ringRect.width / 2f
+                                            viewModel.storyUserIndex = idx
+                                        }
                                 ) {
                                     Box {
                                     Box(
@@ -2457,15 +2470,34 @@ if (chat.isGroup) {
 }
     
 
-    // Story Viewer overlay
+    // Story Viewer overlay (circular reveal из кружка)
     if (viewModel.storyUserIndex >= 0 && viewModel.storyUserIndex < viewModel.storiesFeed.size) {
-        StoryViewer(
-            users = viewModel.storiesFeed,
-            startUserIndex = viewModel.storyUserIndex,
-            myUsername = "demo",
-            token = viewModel.token,
-            onClose = { viewModel.storyUserIndex = -1 }
-        )
+        val reveal = remember { androidx.compose.animation.core.Animatable(0f) }
+        val revealScope = rememberCoroutineScope()
+        LaunchedEffect(Unit) {
+            reveal.animateTo(1f, androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        }
+        Box(Modifier.fillMaxSize().zIndex(100f).drawWithContent {
+            val ctr = viewModel.storyTapCenter
+            val maxR = kotlin.math.hypot(maxOf(ctr.x, size.width - ctr.x), maxOf(ctr.y, size.height - ctr.y))
+            val r = androidx.compose.ui.util.lerp(viewModel.storyTapRadius, maxR, reveal.value)
+            val path = androidx.compose.ui.graphics.Path()
+            path.addOval(androidx.compose.ui.geometry.Rect(ctr, r))
+            clipPath(path) { this@drawWithContent.drawContent() }
+        }) {
+            StoryViewer(
+                users = viewModel.storiesFeed,
+                startUserIndex = viewModel.storyUserIndex,
+                myUsername = "demo",
+                token = viewModel.token,
+                onClose = {
+                    revealScope.launch {
+                        reveal.animateTo(0f, androidx.compose.animation.core.tween(250))
+                        viewModel.storyUserIndex = -1
+                    }
+                }
+            )
+        }
     }
 }
 @Composable
