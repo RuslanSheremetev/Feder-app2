@@ -2431,9 +2431,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 if (pinnedMessages.isNotEmpty()) {
                     val curPin = pinnedMessages.getOrNull(currentPinIndex)
                     Surface(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
-                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-                            .background(SurfaceContainerHigh)
+                        modifier = Modifier.fillMaxWidth()
                             .clickable {
                                 if (curPin != null) {
                                     val lazyIdx = msgToLazyIndex[curPin.id] ?: -1
