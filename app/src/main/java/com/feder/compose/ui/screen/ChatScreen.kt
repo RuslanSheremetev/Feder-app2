@@ -1524,6 +1524,24 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 
                     rlog("ChatScreen", "BEFORE_MAP loaded.size=${loaded.size}")
                     rlog("ChatScreen", "BEFORE_MAP loaded.size=${loaded.size}")
+                    val rxMap = try {
+                        val ids = loaded.joinToString(",") { it.id.toString() }
+                        val rxResp = httpClient.newCall(Request.Builder()
+                            .url("http://2.26.71.102:8004/api/reactions?ids=$ids")
+                            .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}").build()).execute()
+                        val rxBody = rxResp.body?.string() ?: "{}"
+                        rxResp.close()
+                        val rxObj = com.google.gson.JsonParser.parseString(rxBody).asJsonObject
+                        val m = HashMap<Long, List<Reaction>>()
+                        for (e in rxObj.entrySet()) {
+                            val mid = e.key.toLongOrNull() ?: continue
+                            val rows = e.value.asJsonArray.map { it.asJsonObject }
+                            m[mid] = rows.groupBy { it.get("emoji")?.asString ?: "" }.map { (emo, list) ->
+                                Reaction(emoji = emo, count = list.size, users = list.map { it.get("user")?.asString ?: "" }, me = list.any { it.get("user")?.asString == myUsername })
+                            }
+                        }
+                        m
+                    } catch (e: Exception) { emptyMap<Long, List<Reaction>>() }
                     val apiList = try {
                         loaded.reversed().mapIndexed { idx, msg ->
                             try {
@@ -1538,7 +1556,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     text = msg.text ?: "",
                                     timeVal = try { msg.time.toLong() } catch (e: Exception) { 0L },
                                     time = timeStr,
-                                    reactions = msg.reactions?.takeIf { it.isNotEmpty() } ?: runCatching { repo.getReactions(msg.id) }.getOrNull() ?: emptyList(),
+                                    reactions = rxMap[msg.id] ?: (msg.reactions ?: emptyList()),
                                             replyToStoryId = msg.replyToStoryId,
                                             replyToStoryFilename = msg.replyToStoryFilename,
                                             replyToStoryAuthor = msg.replyToStoryAuthor,
@@ -2619,6 +2637,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             onYouTubeClick = { vid -> youtubeVideoId = vid },
                             onForward = { channelForwardPost = msg; showChannelForwardSheet = true },
                             onReactionToggle = { msgId, emoji ->
+                                val hadMe = messages.find { it.id == msgId }?.reactions?.any { it.emoji == emoji && it.me } == true
                                 // 1. Мгновенно обновляем локальный список
                                 messages = messages.map { m ->
                                     if (m.id == msgId) {
@@ -2633,7 +2652,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 // 2. Отправляем на сервер
                                 CoroutineScope(Dispatchers.IO).launch {
                                     try {
-                                        val reqJson = gson.toJson(mapOf("message_id" to msgId, "emoji" to emoji, "from" to myUsername))
+                                        val reqJson = gson.toJson(mapOf("message_id" to msgId, "emoji" to (if (hadMe) "" else emoji), "from" to myUsername))
                                         val reqBody = reqJson.toRequestBody("application/json".toMediaType())
                                         httpClient.newCall(
                                             Request.Builder()
