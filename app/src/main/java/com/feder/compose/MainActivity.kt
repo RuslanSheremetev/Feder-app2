@@ -1658,7 +1658,7 @@ fun FederApp() {
                                             .zIndex(z)
                                             .clip(CircleShape)
                                             .background(MaterialTheme.colorScheme.surface)
-                                            .border(2.dp, ringColor, CircleShape)
+                                            .drawWithContent { drawContent(); drawStoryRing(user.stories.map { it.viewed }, androidx.compose.ui.graphics.Color(0xFF2AABEE), androidx.compose.ui.graphics.Color(0xFF555555), 2.dp.toPx()) }
                                             .padding(1.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
@@ -1992,7 +1992,7 @@ fun FederApp() {
                                 ) {
                                     Box {
                                     Box(
-                                        modifier = Modifier.size(68.dp).clip(CircleShape).border(2.dp, ringColor, CircleShape),
+                                        modifier = Modifier.size(68.dp).clip(CircleShape).drawWithContent { drawContent(); drawStoryRing(user.stories.map { it.viewed }, androidx.compose.ui.graphics.Color(0xFF2AABEE), androidx.compose.ui.graphics.Color(0xFF555555), 2.dp.toPx()) },
                                         contentAlignment = Alignment.Center
                                     ) {
                                         AsyncImage(
@@ -2500,6 +2500,31 @@ if (chat.isGroup) {
         }
     }
 }
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStoryRing(
+    viewed: List<Boolean>,
+    unviewed: androidx.compose.ui.graphics.Color,
+    viewedColor: androidx.compose.ui.graphics.Color,
+    thicknessPx: Float
+) {
+    val n = viewed.size.coerceAtLeast(1)
+    val gap = if (n > 1) 8f else 0f
+    val seg = (360f - gap * n) / n
+    val d = size.minDimension
+    val inset = thicknessPx / 2f
+    val arcSize = androidx.compose.ui.geometry.Size(d - thicknessPx, d - thicknessPx)
+    val tl = androidx.compose.ui.geometry.Offset(inset, inset)
+    for (i in 0 until n) {
+        val start = -90f + i * (seg + gap)
+        val col = if (i < viewed.size && viewed[i]) viewedColor else unviewed
+        drawArc(
+            color = col, startAngle = start, sweepAngle = seg, useCenter = false,
+            topLeft = tl, size = arcSize,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = thicknessPx, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        )
+    }
+}
+
 @Composable
 fun MenuRow(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     Row(
