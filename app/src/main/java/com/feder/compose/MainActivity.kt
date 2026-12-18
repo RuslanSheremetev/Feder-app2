@@ -567,11 +567,22 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
                 val loadedChats = gson.fromJson<List<ChatItem>>(body, typeToken)
                 
+                // Параллельно грузим истории
+                val storiesFeed = try {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        StoryApi.fetchFeed(currentUsername.ifEmpty { "demo" }, token)
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("LOADCHATS", "Stories failed: ${e.message}")
+                    emptyList()
+                }
+
                 withContext(kotlinx.coroutines.Dispatchers.Main) {
                     wsListApplied = true
                     chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers) }
+                    storiesFeed = storiesFeed
                     isLoading = false
-                    android.util.Log.d("LOADCHATS", "HTTP applied: ${chats.size} chats")
+                    android.util.Log.d("LOADCHATS", "HTTP applied: ${chats.size} chats, stories: ${storiesFeed.size}")
                     
                     // Сохраняем в Room
                     repository?.let { repo ->
