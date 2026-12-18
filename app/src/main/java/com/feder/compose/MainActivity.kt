@@ -578,7 +578,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 withContext(Dispatchers.Main) {
                     wsListApplied = true
                     chats = loadedChats  // isMuted уже из сервера
-                    storiesFeed = feed
+                    if (feed.isNotEmpty()) storiesFeed = feed
                     isLoading = false
                     android.util.Log.d("LOADCHATS", "HTTP applied: ${chats.size} chats, stories: ${storiesFeed.size}")
                 }
