@@ -1538,7 +1538,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     text = msg.text ?: "",
                                     timeVal = try { msg.time.toLong() } catch (e: Exception) { 0L },
                                     time = timeStr,
-                                    reactions = msg.reactions ?: emptyList(),
+                                    reactions = msg.reactions?.takeIf { it.isNotEmpty() } ?: runCatching { repo.getReactions(msg.id) }.getOrNull() ?: emptyList(),
                                             replyToStoryId = msg.replyToStoryId,
                                             replyToStoryFilename = msg.replyToStoryFilename,
                                             replyToStoryAuthor = msg.replyToStoryAuthor,
@@ -2633,11 +2633,11 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 // 2. Отправляем на сервер
                                 CoroutineScope(Dispatchers.IO).launch {
                                     try {
-                                        val reqJson = gson.toJson(mapOf("message_id" to msgId, "emoji" to emoji))
+                                        val reqJson = gson.toJson(mapOf("message_id" to msgId, "emoji" to emoji, "from" to myUsername))
                                         val reqBody = reqJson.toRequestBody("application/json".toMediaType())
                                         httpClient.newCall(
                                             Request.Builder()
-                                                .url("http://2.26.71.102:8016/api/reactions/toggle")
+                                                .url("http://2.26.71.102:8004/api/reactions/toggle")
                                                 .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}")
                                                 .post(reqBody).build()
                                         ).execute().close()

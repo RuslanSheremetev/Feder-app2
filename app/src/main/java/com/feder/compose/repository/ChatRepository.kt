@@ -3,6 +3,23 @@ import com.feder.compose.data.ChatDao
 import com.feder.compose.data.MessageDao
 import com.feder.compose.data.entity.ChatEntity
 import com.feder.compose.data.entity.MessageEntity
+
+    suspend fun getReactions(id: Long): List<com.feder.compose.ui.screen.Reaction> {
+        val msg = messageDao.getMessage(id) ?: return emptyList()
+        val json = msg.reactionsJson ?: return emptyList()
+        return try {
+            val arr = com.google.gson.JsonParser.parseString(json).asJsonArray
+            arr.map { it.asJsonObject }.map {
+                com.feder.compose.ui.screen.Reaction(
+                    emoji = it.get("emoji")?.asString ?: "",
+                    users = listOf(it.get("user")?.asString ?: ""),
+                    count = 1,
+                    me = false
+                )
+            }
+        } catch (_: Exception) { emptyList() }
+    }
+
 class ChatRepository(
     private val messageDao: MessageDao,
     private val chatDao: ChatDao

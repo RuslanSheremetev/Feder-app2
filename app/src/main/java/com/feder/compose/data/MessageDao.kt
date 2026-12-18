@@ -8,6 +8,10 @@ import com.feder.compose.data.entity.MessageEntity
 
 @Dao
 interface MessageDao {
+    @Query("SELECT * FROM messages WHERE id = :id")
+    suspend fun getMessage(id: Long): MessageEntity?
+
+ {
     @Query("SELECT * FROM messages WHERE (fromUser = :me AND toUser = :user) OR (fromUser = :user AND toUser = :me) ORDER BY timeVal ASC")
     suspend fun getMessages(me: String, user: String): List<MessageEntity>
 
