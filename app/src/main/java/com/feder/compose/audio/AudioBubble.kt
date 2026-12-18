@@ -101,10 +101,10 @@ fun AudioBubble(
             )
         }
         Spacer(Modifier.width(10.dp))
-        Column {
+        Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val progress = if (durationMs > 0) positionMs.toFloat() / durationMs else 0f
-                Canvas(Modifier.width(140.dp).height(28.dp)) {
+                Canvas(Modifier.weight(1f).height(28.dp)) {
                     val bars = 28
                     val barW = size.width / bars
                     val gap = 1.5f
