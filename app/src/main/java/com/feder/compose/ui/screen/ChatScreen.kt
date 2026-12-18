@@ -2433,22 +2433,27 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     map
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                // ─── Верхний плеер-бар голосовых (как Telegram) ───
+                // ─── Верхний плеер-бар голосовых (овальная пилюля, как Telegram) ───
                 if (com.feder.compose.audio.VoicePlayer.currentId != null) {
                     val vp = com.feder.compose.audio.VoicePlayer
-                    Column(Modifier.fillMaxWidth().background(Color(0xFF1C2733))) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(Color(0xFF1C2733))
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             IconButton(onClick = { vp.toggle() }) {
                                 Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF))
                             }
-                            Column(Modifier.weight(1f)) {
-                                Text(vp.senderLabel.ifEmpty { "Voice" }, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                Text("at ${vp.timeLabel}", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, maxLines = 1)
+                            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                                Text(vp.senderLabel.ifEmpty { "Voice" }, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Spacer(Modifier.width(6.dp))
+                                Text("at ${vp.timeLabel}", color = Color.White.copy(alpha = 0.55f), fontSize = 14.sp, maxLines = 1)
                             }
-                            Box(Modifier.clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.12f)).clickable { vp.cycleSpeed() }.padding(horizontal = 8.dp, vertical = 4.dp)) {
-                                Text(vp.speedLabel(), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Box(Modifier.clip(RoundedCornerShape(6.dp)).border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(6.dp)).clickable { vp.cycleSpeed() }.padding(horizontal = 8.dp, vertical = 3.dp)) {
+                                Text(vp.speedLabel(), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
-                            Spacer(Modifier.width(4.dp))
                             IconButton(onClick = { vp.stop() }) {
                                 Icon(Icons.Filled.Close, "stop", tint = Color.White.copy(alpha = 0.7f))
                             }
