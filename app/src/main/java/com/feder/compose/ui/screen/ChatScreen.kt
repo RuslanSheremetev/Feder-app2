@@ -156,6 +156,9 @@ var uploadingPhotos: Boolean = false
 var openChatRequest by mutableStateOf<String?>(null)
     var pinnedMessages by mutableStateOf<List<MsgItem>>(emptyList())
     var currentPinIndex by mutableStateOf(0)
+    var showPinDialog by mutableStateOf(false)
+    var pinForBoth by mutableStateOf(false)
+    var pendingPinMsg by mutableStateOf<MsgItem?>(null)
 
 data class Reaction(
     val emoji: String = "",
@@ -2990,42 +2993,33 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 val isP = selectedMessage!!.isPinned
                                 val msgId = selectedMessage!!.id
                                 Row(Modifier.fillMaxWidth().clickable {
-                                    // 1. Мгновенное обновление UI (оптимистичное)
-                                    val newPinned = !isP
-                                    messages = messages.map { if (it.id == msgId) it.copy(isPinned = newPinned) else it }
-                                    if (newPinned) {
-                                        pinnedMessages = pinnedMessages + selectedMessage!!
-                                        currentPinIndex = pinnedMessages.size - 1
-                                    } else {
+                                    if (isP) {
+                                        messages = messages.map { if (it.id == msgId) it.copy(isPinned = false) else it }
                                         pinnedMessages = pinnedMessages.filter { it.id != msgId }
                                         if (currentPinIndex >= pinnedMessages.size) currentPinIndex = maxOf(0, pinnedMessages.size - 1)
-                                    }
-                                    selectedMessage = null // закрываем меню
-                                    
-                                    // 2. Запрос в фоне
-                                    scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                                        try {
-                                            val json = org.json.JSONObject().apply { put("id", msgId); put("pinned", newPinned) }
-                                            val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/chat/pin")
-                                                .addHeader("Authorization", "Bearer $token")
-                                                .addHeader("Content-Type", "application/json")
-                                                .post(json.toString().toRequestBody("application/json".toMediaType())).build()
-                                            okhttp3.OkHttpClient().newCall(req).execute().close()
-                                        } catch (e: Exception) { 
-                                            android.util.Log.e("PIN", "toggle fail", e)
-                                            // Откат при ошибке
-                                            withContext(kotlinx.coroutines.Dispatchers.Main) {
-                                                messages = messages.map { if (it.id == msgId) it.copy(isPinned = isP) else it }
-                                                if (isP) pinnedMessages = pinnedMessages + selectedMessage!!
-                                                else pinnedMessages = pinnedMessages.filter { it.id != msgId }
-                                            }
+                                        selectedMessage = null
+                                        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                            try {
+                                                val json = org.json.JSONObject().apply { put("id", msgId); put("pinned", false); put("user", myUsername); put("for_both", true) }
+                                                val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/chat/pin")
+                                                    .addHeader("Authorization", "Bearer $token")
+                                                    .addHeader("Content-Type", "application/json")
+                                                    .post(json.toString().toRequestBody("application/json".toMediaType())).build()
+                                                okhttp3.OkHttpClient().newCall(req).execute().close()
+                                            } catch (e: Exception) { android.util.Log.e("PIN", "unpin fail", e) }
                                         }
+                                    } else {
+                                        pendingPinMsg = selectedMessage
+                                        pinForBoth = false
+                                        showPinDialog = true
+                                        selectedMessage = null
                                     }
                                 }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(androidx.compose.material.icons.Icons.Filled.PushPin, null, tint = if (isP) Primary else OnSurface, modifier = Modifier.size(22.dp))
                                     Spacer(Modifier.width(12.dp))
                                     Text(if (isP) "Unpin" else "Pin", color = OnSurface, fontSize = 16.sp)
                                 }
+
                             }
                             // Delete Row
                             Row(Modifier.fillMaxWidth().clickable {
