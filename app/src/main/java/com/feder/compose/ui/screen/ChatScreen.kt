@@ -515,7 +515,7 @@ Box(Modifier.then(when { isAudioMsg -> Modifier.wrapContentWidth(); msg.imageUrl
                 colors = if (isMine) listOf(Color(0xFF5EA8FF), Color(0xFF339DFF))
                          else listOf(Color(0xFF3A3A48), Color(0xFF2A2A38))
             )
-        )) {
+        ).border(width = 2.dp, color = if (isHighlighted) (if (isMine) Color(0xFFA6D8FF) else Color(0xFF339DFF)).copy(alpha = 0.95f * highlightAlpha) else Color.Transparent, shape = RoundedCornerShape(ts, te, be, bs))) {
             Column(Modifier.widthIn(max = 280.dp).then(if (isAudioMsg) Modifier.width(300.dp) else Modifier).padding(if (msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty()) 2.dp else 1.dp)) {
                         // ═══ Reply to story preview ═══
                         // ─── Forwarded from плашка (внутри bubble) ───
@@ -2431,7 +2431,9 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 if (pinnedMessages.isNotEmpty()) {
                     val curPin = pinnedMessages.getOrNull(currentPinIndex)
                     Surface(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                            .background(SurfaceContainerHigh)
                             .clickable {
                                 if (curPin != null) {
                                     val lazyIdx = msgToLazyIndex[curPin.id] ?: -1
