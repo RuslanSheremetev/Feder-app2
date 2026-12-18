@@ -4193,7 +4193,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 
         
     }
-}
+
     // ─── Диалог Pin message ───
     if (showPinDialog && pendingPinMsg != null) {
         AlertDialog(
@@ -4251,7 +4251,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
             }
         )
     }
-
+}
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
