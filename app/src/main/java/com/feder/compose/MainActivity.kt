@@ -2475,12 +2475,12 @@ if (chat.isGroup) {
         val reveal = remember { androidx.compose.animation.core.Animatable(0f) }
         val revealScope = rememberCoroutineScope()
         LaunchedEffect(Unit) {
-            reveal.animateTo(1f, androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            reveal.animateTo(1f, androidx.compose.animation.core.tween(420, easing = androidx.compose.animation.core.CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)))
         }
         Box(Modifier.fillMaxSize().zIndex(100f).drawWithContent {
             val ctr = viewModel.storyTapCenter
             val maxR = kotlin.math.hypot(maxOf(ctr.x, size.width - ctr.x), maxOf(ctr.y, size.height - ctr.y))
-            val r = androidx.compose.ui.util.lerp(viewModel.storyTapRadius, maxR, reveal.value)
+            val r = androidx.compose.ui.util.lerp(viewModel.storyTapRadius, maxR, reveal.value).coerceAtLeast(0f)
             val path = androidx.compose.ui.graphics.Path()
             path.addOval(androidx.compose.ui.geometry.Rect(ctr, r))
             clipPath(path) { this@drawWithContent.drawContent() }
@@ -2492,7 +2492,7 @@ if (chat.isGroup) {
                 token = viewModel.token,
                 onClose = {
                     revealScope.launch {
-                        reveal.animateTo(0f, androidx.compose.animation.core.tween(250))
+                        reveal.animateTo(0f, androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)))
                         viewModel.storyUserIndex = -1
                     }
                 }
