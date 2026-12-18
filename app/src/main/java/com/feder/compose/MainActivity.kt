@@ -555,9 +555,8 @@ logWs("ProfileMedia: URLS=${urls.size}")
     
     private fun loadChats() {
         android.util.Log.d("LOADCHATS", "=== loadChats() called, token=${token.take(10)}, chats.size=${chats.size} ===")
-        
-        // HTTP-запрос сразу + параллельная загрузка историй
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+        // HTTP чатов + историй сразу (убирает мигание бейджей и колец)
+        viewModelScope.launch(Dispatchers.IO) {
             try {
                 val url = "$server/api/chats?user=${currentUsername.ifEmpty { "demo" }}"
                 val req = okhttp3.Request.Builder().url(url)
@@ -566,47 +565,20 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 val body = resp.body?.string() ?: "[]"
                 val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
                 val loadedChats = gson.fromJson<List<ChatItem>>(body, typeToken)
-                
-                // Параллельно грузим истории
-                val storiesFeed = try {
-                    StoryApi.fetchFeed(currentUsername.ifEmpty { "demo" }, token)
-                } catch (e: Exception) {
-                    android.util.Log.e("LOADCHATS", "Stories failed: ${e.message}")
-                    emptyList()
-                }
-                
-                withContext(kotlinx.coroutines.Dispatchers.Main) {
+                val feed = try {
+                    com.feder.compose.stories.StoryApi.fetchFeed(currentUsername.ifEmpty { "demo" }, token)
+                } catch (e: Exception) { emptyList() }
+                withContext(Dispatchers.Main) {
                     wsListApplied = true
                     chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers) }
-                    storiesFeed = storiesFeed
+                    storiesFeed = feed
                     isLoading = false
                     android.util.Log.d("LOADCHATS", "HTTP applied: ${chats.size} chats, stories: ${storiesFeed.size}")
-                    
-                    // Сохраняем в Room
-                    repository?.let { repo ->
-                        val chatEntities = loadedChats.map { chat ->
-                            com.feder.compose.data.entity.ChatEntity(
-                                username = chat.username,
-                                name = chat.name,
-                                avatarUrl = chat.avatarUrl,
-                                avatarColor = chat.avatarColor,
-                                lastMessage = chat.lastMessage,
-                                lastTime = chat.timestamp?.toLongOrNull() ?: chat.timeVal ?: (System.currentTimeMillis() / 1000),
-                                unread = chat.unread,
-                                isMuted = chat.isMuted,
-                                online = chat.online,
-                                lastSeen = chat.lastSeen,
-                                isGroup = chat.isGroup
-                            )
-                        }
-                        repo.saveChats(chatEntities)
-                    }
                 }
             } catch (e: Exception) {
                 android.util.Log.e("LOADCHATS", "HTTP failed: ${e.message}")
             }
         }
-        
         // Загружаем из Room
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
             repository?.let { repo ->
