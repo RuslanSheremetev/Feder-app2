@@ -518,7 +518,7 @@ Box(Modifier.then(when { isAudioMsg -> Modifier.wrapContentWidth(); msg.imageUrl
                 colors = if (isMine) listOf(Color(0xFF5EA8FF), Color(0xFF339DFF))
                          else listOf(Color(0xFF3A3A48), Color(0xFF2A2A38))
             )
-        ).border(width = 2.dp, color = if (isHighlighted) (if (isMine) Color(0xFFA6D8FF) else Color(0xFF339DFF)).copy(alpha = 0.95f * highlightAlpha) else Color.Transparent, shape = RoundedCornerShape(ts, te, be, bs))) {
+        ).then(if (isHighlighted && highlightAlpha > 0f) Modifier.background(Color(0xFF339DFF).copy(alpha = 0.35f * highlightAlpha), RoundedCornerShape(ts, te, be, bs)) else Modifier)) {
             Column(Modifier.widthIn(max = 280.dp).then(if (isAudioMsg) Modifier.width(300.dp) else Modifier).padding(if (msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty()) 2.dp else 1.dp)) {
                         // ═══ Reply to story preview ═══
                         // ─── Forwarded from плашка (внутри bubble) ───
@@ -2615,7 +2615,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             token = token,
                             position = position,
                             isGroup = isGroupChat, isChannel = isChannel,
-                            isHighlighted = highlightedMessageId == msg.id || msg.isPinned, highlightAlpha = if (highlightedMessageId == msg.id) highlightPhase else (if (msg.isPinned) 1f else 0f),
+                            isHighlighted = highlightedMessageId == msg.id || msg.isPinned, highlightAlpha = if (highlightedMessageId == msg.id) highlightPhase else (if (msg.isPinned) 0.3f else 0f),
                             selectionMode = selectionMode, selectedMessages = selectedMessages,
                             allChats = allChats, myUsername = myUsername,
                             linkPreviewRepo = linkPreviewRepo,
