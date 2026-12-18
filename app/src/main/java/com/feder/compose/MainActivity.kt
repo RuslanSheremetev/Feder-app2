@@ -556,7 +556,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
     private fun loadChats() {
         android.util.Log.d("LOADCHATS", "=== loadChats() called, token=${token.take(10)}, chats.size=${chats.size} ===")
         
-        // HTTP-запрос сразу при открытии (быстрее чем WS)
+        // HTTP-запрос сразу + параллельная загрузка историй
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             try {
                 val url = "$server/api/chats?user=${currentUsername.ifEmpty { "demo" }}"
@@ -567,11 +567,20 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
                 val loadedChats = gson.fromJson<List<ChatItem>>(body, typeToken)
                 
+                // Параллельно грузим истории
+                val storiesFeed = try {
+                    StoryApi.fetchFeed(currentUsername.ifEmpty { "demo" }, token)
+                } catch (e: Exception) {
+                    android.util.Log.e("LOADCHATS", "Stories failed: ${e.message}")
+                    emptyList()
+                }
+                
                 withContext(kotlinx.coroutines.Dispatchers.Main) {
                     wsListApplied = true
                     chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers) }
+                    storiesFeed = storiesFeed
                     isLoading = false
-                    android.util.Log.d("LOADCHATS", "HTTP applied: ${chats.size} chats")
+                    android.util.Log.d("LOADCHATS", "HTTP applied: ${chats.size} chats, stories: ${storiesFeed.size}")
                     
                     // Сохраняем в Room
                     repository?.let { repo ->
@@ -598,11 +607,8 @@ logWs("ProfileMedia: URLS=${urls.size}")
             }
         }
         
-        // Загружаем из Room (fallback если HTTP не ответил за 2 сек)
+        // Загружаем из Room
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
-            kotlinx.coroutines.delay(2000)
-            if (!wsListApplied) {
-                repository?.let { repo ->
             repository?.let { repo ->
                 val cachedChats = repo.getChats()
                 android.util.Log.d("LOADCHATS", "Room cachedChats.size=${cachedChats.size}")
