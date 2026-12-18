@@ -1498,7 +1498,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
                     rlog("ChatScreen", "API request /api/messages/$actualChatUsername")
                     val msgResp = httpClient.newCall(Request.Builder()
-                        .url(if (isGroupChat) "http://2.26.71.102:8004/api/group/messages?name=${actualChatUsername.removePrefix("channel:").removePrefix("group:")}" else "http://2.26.71.102:8004/api/messages/$actualChatUsername")
+                        .url(if (isGroupChat) "http://2.26.71.102:8004/api/group/messages?name=${actualChatUsername.removePrefix("channel:").removePrefix("group:")}&user=$myUsername" else "http://2.26.71.102:8004/api/messages/$actualChatUsername?user=$myUsername")
                         .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}").build()).execute()
                     val body = msgResp.body?.string() ?: "[]"
                     rlog("ChatScreen", "API response code=${msgResp.code} body_len=${body.length}")
