@@ -594,6 +594,29 @@ logWs("ProfileMedia: URLS=${urls.size}")
         }
         val chatsWs = chatsWsManager!!
         
+        // HTTP-fallback если WS не ответил за 3 сек
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+            kotlinx.coroutines.delay(3000)
+            if (!wsListApplied && chats.isEmpty()) {
+                android.util.Log.d("LOADCHATS", "WS timeout — HTTP fallback")
+                try {
+                    val url = "$server/api/chats?user=${currentUsername.ifEmpty { "demo" }}"
+                    val req = okhttp3.Request.Builder().url(url)
+                        .addHeader("Authorization", "Bearer $token").build()
+                    val resp = okhttp3.OkHttpClient().newCall(req).execute()
+                    val body = resp.body?.string() ?: "[]"
+                    val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
+                    val loadedChats = gson.fromJson<List<ChatItem>>(body, typeToken)
+                    wsListApplied = true
+                    chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers) }
+                    isLoading = false
+                    android.util.Log.d("LOADCHATS", "HTTP fallback applied: ${chats.size} chats")
+                } catch (e: Exception) {
+                    android.util.Log.e("LOADCHATS", "HTTP fallback failed: ${e.message}")
+                }
+            }
+        }
+
         chatsWs.onMessage = { json ->
             try {
                 val obj = com.google.gson.JsonParser.parseString(json).asJsonObject
