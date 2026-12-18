@@ -1,4 +1,5 @@
 package com.feder.compose.ui.screen
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Close
@@ -343,7 +344,7 @@ fun ChannelPostBubble(
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(r.emoji, fontSize = 14.sp)
+                                        ReactionEmoji(r.emoji, 18.dp)
                                         Spacer(Modifier.width(4.dp))
                                         Text(r.count.toString(), color = Color.White, fontSize = 12.sp)
                                     }
@@ -2995,7 +2996,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     allReactions.chunked(6).forEach { row ->
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                                             row.forEach { emoji ->
-                                                Box(Modifier.size(40.dp).clip(CircleShape).clickable { val mid = selectedMessage?.id ?: 0L; if (mid > 0L) toggleReactionApi(mid, emoji); selectedMessage = null }, contentAlignment = Alignment.Center) { Text(emoji, fontSize = 24.sp) }
+                                                Box(Modifier.size(40.dp).clip(CircleShape).clickable { val mid = selectedMessage?.id ?: 0L; if (mid > 0L) toggleReactionApi(mid, emoji); selectedMessage = null }, contentAlignment = Alignment.Center) { ReactionEmoji(emoji, 24.dp) }
                                             }
                                             repeat(6 - row.size) { Spacer(Modifier.size(40.dp)) }
                                         }
@@ -4311,6 +4312,43 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
+@Composable
+fun ReactionEmoji(emoji: String, sizeDp: androidx.compose.ui.unit.Dp = 18.dp) {
+    var drawable by remember(emoji) { mutableStateOf<android.graphics.drawable.Drawable?>(null) }
+    val cpName = remember(emoji) {
+        val parts = mutableListOf<String>()
+        var i = 0
+        while (i < emoji.length) {
+            val cp = emoji.codePointAt(i)
+            if (cp != 0xFE0F && cp != 0x200D) parts.add(String.format("U+%X", cp))
+            i += Character.charCount(cp)
+        }
+        parts.joinToString("+")
+    }
+    LaunchedEffect(emoji) {
+        if (android.os.Build.VERSION.SDK_INT < 28) return@LaunchedEffect
+        drawable = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                val bytes = java.net.URL("http://2.26.71.102:8012/reactions/$cpName.webp").readBytes()
+                val src = android.graphics.ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes))
+                val d = android.graphics.ImageDecoder.decodeDrawable(src)
+                (d as? android.graphics.drawable.AnimatedImageDrawable)?.start()
+                d
+            } catch (e: Exception) { null }
+        }
+    }
+    if (drawable != null) {
+        androidx.compose.ui.viewinterop.AndroidView(
+            factory = { ctx -> android.widget.ImageView(ctx).apply { scaleType = android.widget.ImageView.ScaleType.FIT_CENTER } },
+            modifier = Modifier.size(sizeDp),
+            update = { it.setImageDrawable(drawable) }
+        )
+    } else {
+        Text(emoji, fontSize = (sizeDp.value * 0.8f).sp)
+    }
+}
+
 @Composable
 fun ReactionPill(r: Reaction, allChats: List<ChatItem> = emptyList(), myUsername: String = "", onClick: () -> Unit, onLongClick: () -> Unit) {
     val bc = if (r.me) Primary else OutlineVariant.copy(alpha = 0.4f)
@@ -4334,7 +4372,7 @@ fun ReactionPill(r: Reaction, allChats: List<ChatItem> = emptyList(), myUsername
                 }
                 Spacer(Modifier.width(2.dp))
             }
-            Text(r.emoji, fontSize = 13.sp)
+            ReactionEmoji(r.emoji, 18.dp)
             if (r.count > 1) {
                 Text(r.count.toString(), fontSize = 11.sp, fontWeight = FontWeight.Medium,
                     color = if (r.me) Primary else OnSurfaceVariant)

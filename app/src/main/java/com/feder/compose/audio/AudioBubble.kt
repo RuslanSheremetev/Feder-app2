@@ -84,6 +84,7 @@ fun AudioBubble(
     Row(
         modifier = Modifier
             .combinedClickable(onClick = { togglePlay() }, onLongClick = onLongClick)
+            .fillMaxWidth()
             .padding(horizontal = 6.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
