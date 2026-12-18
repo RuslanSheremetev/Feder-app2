@@ -555,8 +555,54 @@ logWs("ProfileMedia: URLS=${urls.size}")
     
     private fun loadChats() {
         android.util.Log.d("LOADCHATS", "=== loadChats() called, token=${token.take(10)}, chats.size=${chats.size} ===")
-        // Загружаем из Room
+        
+        // HTTP-запрос сразу при открытии (быстрее чем WS)
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try {
+                val url = "$server/api/chats?user=${currentUsername.ifEmpty { "demo" }}"
+                val req = okhttp3.Request.Builder().url(url)
+                    .addHeader("Authorization", "Bearer $token").build()
+                val resp = okhttp3.OkHttpClient().newCall(req).execute()
+                val body = resp.body?.string() ?: "[]"
+                val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
+                val loadedChats = gson.fromJson<List<ChatItem>>(body, typeToken)
+                
+                withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    wsListApplied = true
+                    chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers) }
+                    isLoading = false
+                    android.util.Log.d("LOADCHATS", "HTTP applied: ${chats.size} chats")
+                    
+                    // Сохраняем в Room
+                    repository?.let { repo ->
+                        val chatEntities = loadedChats.map { chat ->
+                            com.feder.compose.data.entity.ChatEntity(
+                                username = chat.username,
+                                name = chat.name,
+                                avatarUrl = chat.avatarUrl,
+                                avatarColor = chat.avatarColor,
+                                lastMessage = chat.lastMessage,
+                                lastTime = chat.timestamp?.toLongOrNull() ?: chat.timeVal ?: (System.currentTimeMillis() / 1000),
+                                unread = chat.unread,
+                                isMuted = chat.isMuted,
+                                online = chat.online,
+                                lastSeen = chat.lastSeen,
+                                isGroup = chat.isGroup
+                            )
+                        }
+                        repo.saveChats(chatEntities)
+                    }
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("LOADCHATS", "HTTP failed: ${e.message}")
+            }
+        }
+        
+        // Загружаем из Room (fallback если HTTP не ответил за 2 сек)
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+            kotlinx.coroutines.delay(2000)
+            if (!wsListApplied) {
+                repository?.let { repo ->
             repository?.let { repo ->
                 val cachedChats = repo.getChats()
                 android.util.Log.d("LOADCHATS", "Room cachedChats.size=${cachedChats.size}")
