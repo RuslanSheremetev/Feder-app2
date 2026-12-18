@@ -570,7 +570,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 } catch (e: Exception) { emptyList() }
                 withContext(Dispatchers.Main) {
                     wsListApplied = true
-                    chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers) }
+                    chats = loadedChats  // isMuted уже из сервера
                     storiesFeed = feed
                     isLoading = false
                     android.util.Log.d("LOADCHATS", "HTTP applied: ${chats.size} chats, stories: ${storiesFeed.size}")
@@ -652,7 +652,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
                     val loadedChats = gson.fromJson<List<ChatItem>>(data, typeToken).map { it.copy(createdBy = it.createdBy ?: "", groupType = it.groupType ?: "", chatType = it.chatType ?: "", isGroup = it.isGroup == true) }
                     wsListApplied = true
-                    chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers, groupType = if (it.chatType == "channel" || it.groupType == "channel" || it.username.startsWith("channel:")) "channel" else if (it.chatType == "group" || it.isGroup || it.username.startsWith("group:")) "group" else it.groupType) }
+                    chats = loadedChats.map { it.copy(groupType = if (it.chatType == "channel" || it.groupType == "channel" || it.username.startsWith("channel:")) "channel" else if (it.chatType == "group" || it.isGroup || it.username.startsWith("group:")) "group" else it.groupType) }
                     logWs("CHATS_APPLIED: " + chats.joinToString(",") { it.username + "=" + it.groupType })
                     isLoading = false
                     // === PREFETCH_GROUP_MEMBERS_V1 ===
