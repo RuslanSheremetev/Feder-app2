@@ -159,6 +159,9 @@ var openChatRequest by mutableStateOf<String?>(null)
     var showPinDialog by mutableStateOf(false)
     var pinForBoth by mutableStateOf(false)
     var pendingPinMsg by mutableStateOf<MsgItem?>(null)
+    var showPinDialog by mutableStateOf(false)
+    var pinForBoth by mutableStateOf(false)
+    var pendingPinMsg by mutableStateOf<MsgItem?>(null)
 
 data class Reaction(
     val emoji: String = "",
@@ -3020,6 +3023,8 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     Text(if (isP) "Unpin" else "Pin", color = OnSurface, fontSize = 16.sp)
                                 }
 
+                                }
+
                             }
                             // Delete Row
                             Row(Modifier.fillMaxWidth().clickable {
@@ -4199,6 +4204,63 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 
+    // ─── Диалог Pin message ───
+    if (showPinDialog && pendingPinMsg != null) {
+        AlertDialog(
+            onDismissRequest = { showPinDialog = false; pendingPinMsg = null },
+            title = { Text("Pin message", color = Color.White) },
+            text = {
+                Column {
+                    Text("Do you want to pin this message to the top of the chat?", color = Color.White.copy(alpha = 0.8f))
+                    Spacer(Modifier.height(16.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.Checkbox(
+                            checked = pinForBoth,
+                            onCheckedChange = { pinForBoth = it },
+                            colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = Primary, uncheckedColor = Color.White.copy(alpha = 0.6f))
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("Also pin for $chatName", color = Color.White)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val msg = pendingPinMsg!!
+                    val msgId = msg.id
+                    messages = messages.map { if (it.id == msgId) it.copy(isPinned = true) else it }
+                    pinnedMessages = pinnedMessages + msg
+                    currentPinIndex = pinnedMessages.size - 1
+                    showPinDialog = false
+                    pendingPinMsg = null
+                    scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                        try {
+                            val json = org.json.JSONObject().apply {
+                                put("id", msgId)
+                                put("pinned", true)
+                                put("user", myUsername)
+                                put("for_both", pinForBoth)
+                            }
+                            val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/chat/pin")
+                                .addHeader("Authorization", "Bearer $token")
+                                .addHeader("Content-Type", "application/json")
+                                .post(json.toString().toRequestBody("application/json".toMediaType())).build()
+                            okhttp3.OkHttpClient().newCall(req).execute().close()
+                        } catch (e: Exception) {
+                            android.util.Log.e("PIN", "pin fail", e)
+                            withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                messages = messages.map { if (it.id == msgId) it.copy(isPinned = false) else it }
+                                pinnedMessages = pinnedMessages.filter { it.id != msgId }
+                            }
+                        }
+                    }
+                }) { Text("Pin", color = Primary) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPinDialog = false; pendingPinMsg = null }) { Text("Cancel", color = Color.White.copy(alpha = 0.7f)) }
+            }
+        )
+    }
     // ─── Диалог Pin message ───
     if (showPinDialog && pendingPinMsg != null) {
         AlertDialog(
