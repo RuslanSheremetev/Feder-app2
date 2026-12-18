@@ -2475,7 +2475,7 @@ if (chat.isGroup) {
         val reveal = remember { androidx.compose.animation.core.Animatable(0f) }
         val revealScope = rememberCoroutineScope()
         LaunchedEffect(Unit) {
-            reveal.animateTo(1f, androidx.compose.animation.core.tween(420, easing = androidx.compose.animation.core.CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)))
+            reveal.animateTo(1f, androidx.compose.animation.core.tween(480, easing = androidx.compose.animation.core.CubicBezierEasing(0.3f, 0f, 0.4f, 1f)))
         }
         Box(Modifier.fillMaxSize().zIndex(100f).drawWithContent {
             val ctr = viewModel.storyTapCenter
