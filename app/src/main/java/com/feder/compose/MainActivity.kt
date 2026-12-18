@@ -1145,6 +1145,7 @@ fun FederApp() {
     var profileSubOpen by remember { mutableStateOf(false) }
     val viewModel: ChatViewModel = viewModel()
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     LaunchedEffect(Unit) {
         val cm = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
         val callback = object : android.net.ConnectivityManager.NetworkCallback() {
@@ -2086,7 +2087,7 @@ fun FederApp() {
                                         }
                                     },
                                     onLongClick = {
-                                        LocalHapticFeedback.current.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                         viewModel.isChatSelectionMode = true
                                         viewModel.selectedChats = setOf(chat.username)
                                         
