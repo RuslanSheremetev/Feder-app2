@@ -1,4 +1,7 @@
 package com.feder.compose.ui.screen
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayArrow
 
 import com.feder.compose.ui.components.FederContactsIcon
 import com.feder.compose.R
@@ -723,6 +726,8 @@ var showMoreMenu by remember { mutableStateOf(false) }
                     
                     if (isAudio) {
                         com.feder.compose.audio.AudioBubble(
+                            msgId = msg.id,
+                            senderLabel = msg.from,
                             audioUrl = firstUrl,
                             token = token,
                             isMine = isMine,
@@ -2428,6 +2433,35 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     map
                 }
                 Column(modifier = Modifier.weight(1f)) {
+                // ─── Верхний плеер-бар голосовых (как Telegram) ───
+                if (com.feder.compose.audio.VoicePlayer.currentId != null) {
+                    val vp = com.feder.compose.audio.VoicePlayer
+                    Column(Modifier.fillMaxWidth().background(Color(0xFF1C2733))) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { vp.toggle() }) {
+                                Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF))
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(vp.senderLabel.ifEmpty { "Voice" }, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text("at ${vp.timeLabel}", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, maxLines = 1)
+                            }
+                            Box(Modifier.clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.12f)).clickable { vp.cycleSpeed() }.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                                Text(vp.speedLabel(), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(Modifier.width(4.dp))
+                            IconButton(onClick = { vp.stop() }) {
+                                Icon(Icons.Filled.Close, "stop", tint = Color.White.copy(alpha = 0.7f))
+                            }
+                        }
+                        val dur = vp.durationMs.coerceAtLeast(1)
+                        val frac = (vp.positionMs.toFloat() / dur).coerceIn(0f, 1f)
+                        Box(Modifier.fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.15f)).pointerInput(vp.currentId) {
+                            detectTapGestures { off -> vp.seekTo((off.x / size.width * dur).toInt()) }
+                        }) {
+                            Box(Modifier.fillMaxWidth(frac).height(3.dp).background(Color(0xFF339DFF)))
+                        }
+                    }
+                }
                 if (pinnedMessages.isNotEmpty()) {
                     val curPin = pinnedMessages.getOrNull(currentPinIndex)
                     Surface(

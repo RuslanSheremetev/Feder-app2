@@ -1,0 +1,94 @@
+package com.feder.compose.audio
+
+import android.media.MediaPlayer
+import android.media.PlaybackParams
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/** Единый плеер голосовых: один MediaPlayer на весь чат, состояние для пузырьков и верхнего бара. */
+object VoicePlayer {
+    var currentId by mutableStateOf<Long?>(null); private set
+    var currentUrl by mutableStateOf<String?>(null); private set
+    var senderLabel by mutableStateOf(""); private set
+    var timeLabel by mutableStateOf(""); private set
+    var isPlaying by mutableStateOf(false); private set
+    var positionMs by mutableStateOf(0); private set
+    var durationMs by mutableStateOf(0); private set
+    var speed by mutableStateOf(1f); private set
+
+    private var mp: MediaPlayer? = null
+    private var ticker: Job? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    fun play(id: Long, url: String, sender: String, time: String) {
+        if (currentId == id && mp != null) { toggle(); return }
+        releaseInternal()
+        currentId = id; currentUrl = url; senderLabel = sender; timeLabel = time
+        positionMs = 0; durationMs = 0
+        val p = MediaPlayer()
+        mp = p
+        try {
+            p.setDataSource(url)
+            p.setOnPreparedListener {
+                durationMs = it.duration
+                runCatching { it.playbackParams = PlaybackParams().setSpeed(speed) }
+                it.start(); isPlaying = true; startTicker()
+            }
+            p.setOnCompletionListener { isPlaying = false; positionMs = durationMs; stopTicker() }
+            p.setOnErrorListener { _, _, _ -> stop(); true }
+            p.prepareAsync()
+        } catch (e: Exception) {
+            android.util.Log.e("VoicePlayer", "play failed: ${e.message}")
+            stop()
+        }
+    }
+
+    fun toggle() {
+        val p = mp ?: return
+        if (isPlaying) { runCatching { p.pause() }; isPlaying = false; stopTicker() }
+        else { runCatching { p.start() }; isPlaying = true; startTicker() }
+    }
+
+    fun stop() {
+        releaseInternal()
+        currentId = null; currentUrl = null
+        isPlaying = false; positionMs = 0; durationMs = 0
+    }
+
+    fun seekTo(ms: Int) {
+        val p = mp ?: return
+        runCatching { p.seekTo(ms.coerceIn(0, durationMs)) }
+        positionMs = ms.coerceIn(0, durationMs)
+    }
+
+    fun cycleSpeed() {
+        speed = when (speed) { 1f -> 1.5f; 1.5f -> 2f; 2f -> 0.5f; else -> 1f }
+        val p = mp ?: return
+        if (isPlaying) runCatching { p.playbackParams = PlaybackParams().setSpeed(speed) }
+    }
+
+    fun speedLabel(): String = when (speed) { 1.5f -> "1.5X"; 2f -> "2X"; 0.5f -> "0.5X"; else -> "1X" }
+
+    private fun releaseInternal() {
+        stopTicker()
+        mp?.let { runCatching { it.stop() }; runCatching { it.release() } }
+        mp = null
+    }
+
+    private fun startTicker() {
+        stopTicker()
+        ticker = scope.launch {
+            while (isActive) { positionMs = mp?.currentPosition ?: 0; delay(120) }
+        }
+    }
+
+    private fun stopTicker() { ticker?.cancel(); ticker = null }
+}

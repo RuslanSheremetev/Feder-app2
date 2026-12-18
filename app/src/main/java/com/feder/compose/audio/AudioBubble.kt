@@ -2,8 +2,6 @@ package com.feder.compose.audio
 
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.DoneAll
-
-import android.media.MediaPlayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -21,12 +19,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
-import kotlinx.coroutines.delay
 
 @androidx.compose.foundation.ExperimentalFoundationApi
 @Composable
@@ -36,15 +32,10 @@ fun AudioBubble(
     isMine: Boolean,
     time: String,
     msgStatus: String,
-    onLongClick: () -> Unit = {}
+    onLongClick: () -> Unit = {},
+    msgId: Long = 0L,
+    senderLabel: String = ""
 ) {
-    val context = LocalContext.current
-    var player by remember { mutableStateOf<MediaPlayer?>(null) }
-    var isPlaying by remember { mutableStateOf(false) }
-    var errorMsg by remember { mutableStateOf<String?>(null) }
-    var positionMs by remember { mutableStateOf(0) }
-    var durationMs by remember { mutableStateOf(0) }
-
     val cleanUrl = audioUrl.trim().trim('"')
     val fullUrl = if (cleanUrl.startsWith("http")) {
         cleanUrl.replace(":8014/", ":8012/") + "?token=$token"
@@ -52,55 +43,14 @@ fun AudioBubble(
         "http://2.26.71.102:8012/" + cleanUrl.trimStart('/') + "?token=$token"
     }
 
-    LaunchedEffect(isPlaying) {
-        while (isPlaying) {
-            player?.let { positionMs = it.currentPosition }
-            delay(100)
-        }
-    }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            try { player?.stop() } catch (_: Exception) {}
-            try { player?.release() } catch (_: Exception) {}
-            player = null
-        }
-    }
+    val activeId = if (msgId != 0L) msgId else audioUrl.hashCode().toLong()
+    val isThis = VoicePlayer.currentId == activeId
+    val isPlaying = isThis && VoicePlayer.isPlaying
+    val positionMs = if (isThis) VoicePlayer.positionMs else 0
+    val durationMs = if (isThis) VoicePlayer.durationMs else 0
 
     fun togglePlay() {
-        if (isPlaying) {
-            player?.pause()
-            isPlaying = false
-        } else {
-            if (player == null) {
-                try {
-                    player = MediaPlayer().apply {
-                        setDataSource(fullUrl)
-                        setOnPreparedListener {
-                            durationMs = it.duration
-                            it.start()
-                            isPlaying = true
-                        }
-                        setOnCompletionListener {
-                            isPlaying = false
-                            positionMs = 0
-                            it.seekTo(0)
-                        }
-                        setOnErrorListener { _, what, extra -> 
-                            android.util.Log.e("AudioBubble", "MediaPlayer error: what=$what extra=$extra")
-                            isPlaying = false
-                            true 
-                        }
-                        prepareAsync()
-                    }
-                } catch (e: Exception) {
-                    android.util.Log.e("AudioBubble", "play error: ${e.message}")
-                }
-            } else {
-                player?.start()
-                isPlaying = true
-            }
-        }
+        VoicePlayer.play(activeId, fullUrl, senderLabel.ifEmpty { if (isMine) "You" else "Voice" }, time)
     }
 
     fun fmt(ms: Int): String {
@@ -108,16 +58,12 @@ fun AudioBubble(
         return "%d:%02d".format(s / 60, s % 60)
     }
 
-    if (errorMsg != null) {
-        Text("Ошибка: $errorMsg", color = Color.Red, fontSize = 10.sp)
-    }
     Row(
         modifier = Modifier
             .combinedClickable(onClick = { togglePlay() }, onLongClick = onLongClick)
             .padding(horizontal = 6.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // ─── Play/pause ───
         Box(
             Modifier.size(44.dp).clip(CircleShape)
                 .background(if (isMine) Color.White.copy(alpha = 0.25f) else Color.White),
@@ -131,10 +77,7 @@ fun AudioBubble(
             )
         }
         Spacer(Modifier.width(10.dp))
-
-        // ─── Column: waveform + →A (одна строка), потом время ───
         Column {
-            // Верхняя строка: waveform + →A на одной высоте
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val progress = if (durationMs > 0) positionMs.toFloat() / durationMs else 0f
                 Canvas(Modifier.width(140.dp).height(28.dp)) {
@@ -159,7 +102,6 @@ fun AudioBubble(
                     }
                 }
                 Spacer(Modifier.width(10.dp))
-                // →A рядом с waveform, на одной высоте
                 Box(
                     modifier = Modifier
                         .size(width = 36.dp, height = 28.dp)
@@ -179,7 +121,6 @@ fun AudioBubble(
                 }
             }
             Spacer(Modifier.height(3.dp))
-            // Нижняя строка: время слева + время прихода справа
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     if (durationMs > 0) fmt(positionMs) else "0:00",
