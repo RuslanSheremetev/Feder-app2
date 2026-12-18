@@ -597,7 +597,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
         // HTTP-fallback если WS не ответил за 3 сек
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
             kotlinx.coroutines.delay(3000)
-            if (!wsListApplied && chats.isEmpty()) {
+            if (!wsListApplied) {
                 android.util.Log.d("LOADCHATS", "WS timeout — HTTP fallback")
                 try {
                     val url = "$server/api/chats?user=${currentUsername.ifEmpty { "demo" }}"
