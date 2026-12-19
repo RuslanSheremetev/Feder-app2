@@ -74,6 +74,7 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
@@ -1062,12 +1063,17 @@ fun ReplySwipeBox(
     val maxPx = with(density) { 80.dp.toPx() }
     val triggerPx = with(density) { 56.dp.toPx() }
     val progress = (-offset.value / maxPx).coerceIn(0f, 1f)
-    Box {
-        if (progress > 0.15f) {
+    val slidePx = with(density) { 64.dp.toPx() }
+    Box(Modifier.clipToBounds()) {
+        if (progress > 0f) {
             Box(
-                Modifier.align(Alignment.CenterEnd).padding(end = 6.dp).size(40.dp)
+                Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(44.dp)
+                    .graphicsLayer {
+                        translationX = (1f - progress) * slidePx
+                        alpha = (progress * 1.6f).coerceIn(0f, 1f)
+                    }
                     .clip(CircleShape)
-                    .background(if (progress > 0.66f) Color(0xFF4FA5E0).copy(alpha = 0.35f) else Color.Transparent),
+                    .background(Color.White.copy(alpha = 0.22f * progress)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(painter = painterResource(R.drawable.ic_reply_outline), contentDescription = "reply", tint = Color.White, modifier = Modifier.size(22.dp))
