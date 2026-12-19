@@ -2487,7 +2487,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 Spacer(Modifier.width(6.dp))
                                 Text(vp.timeLabel, color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, maxLines = 1)
                             }
-                            Box(Modifier.clip(RoundedCornerShape(6.dp)).border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(6.dp)).clickable { vp.cycleSpeed() }.padding(horizontal = 7.dp, vertical = 1.dp)) {
+                            Box(Modifier.clip(RoundedCornerShape(14.dp)).border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(6.dp)).clickable { vp.cycleSpeed() }.padding(horizontal = 7.dp, vertical = 1.dp)) {
                                 Text(vp.speedLabel(), color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(onClick = { vp.stop() }, modifier = Modifier.size(32.dp)) {
