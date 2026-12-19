@@ -101,7 +101,7 @@ fun MyProfileScreen(
     if (showFieldDialog) {
         AlertDialog(onDismissRequest = { showFieldDialog = false },
             confirmButton = { TextButton(onClick = { onSaveField(editField, editText); showFieldDialog = false }) { Text("Save") } },
-            dismissButton = { TextButton(onClick = { com.feder.compose.ui.screen.showAttachCamera = true }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { showFieldDialog = false }) { Text("Cancel") } },
             title = { Text(if (editField == "phone") "Replace number" else "Change username") },
             text = { TextField(value = editText, onValueChange = { editText = it }, singleLine = true, colors = androidx.compose.material3.TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, disabledContainerColor = Color.Transparent, focusedIndicatorColor = Color(0xFF5EB5F7), unfocusedIndicatorColor = Color(0xFF5EB5F7).copy(alpha = 0.4f), cursorColor = Color(0xFF5EB5F7), focusedTextColor = Color.White, unfocusedTextColor = Color.White)) })
     }

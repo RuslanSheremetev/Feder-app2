@@ -103,7 +103,7 @@ fun DataStorageScreen(onBack: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
             )
             Spacer(Modifier.height(8.dp))
-            SimpleItem("When using mobile data", "Photos", onClick = { com.feder.compose.ui.screen.showAttachCamera = true })
+            SimpleItem("When using mobile data", "Photos", onClick = { showMobileData = true })
             SimpleItem("When connected on Wi-Fi", "All media")
             SimpleItem("When roaming", "No media")
 
