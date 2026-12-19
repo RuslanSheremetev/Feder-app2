@@ -2658,7 +2658,12 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 .background(Color.Transparent)
                                 .padding(horizontal = 16.dp)
                         ) {
-                            if (selectionMode) {
+                            AnimatedVisibility(
+            visible = selectionMode,
+            enter = slideInHorizontally(animationSpec = tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { -it * 2 } + expandHorizontally(animationSpec = tween(240), expandFrom = Alignment.Start) + fadeIn(animationSpec = tween(240)),
+            exit = slideOutHorizontally(animationSpec = tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { -it * 2 } + shrinkHorizontally(animationSpec = tween(200), shrinkTowards = Alignment.Start) + fadeOut(animationSpec = tween(200))
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     if (selectedMessages.contains(msg.id.toString())) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
                                     contentDescription = "select",
@@ -2673,6 +2678,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 )
                                 Spacer(Modifier.width(8.dp))
                             }
+        }
                             Box(modifier = Modifier.weight(1f)
                                 .onGloballyPositioned { coords ->
                                     // FIX_TAPCOORDS: сохраняем и позицию, и размер
