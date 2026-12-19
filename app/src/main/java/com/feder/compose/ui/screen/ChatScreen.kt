@@ -2501,8 +2501,37 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 }
                 if (pinnedMessages.isNotEmpty()) {
                     val curPin = pinnedMessages.getOrNull(currentPinIndex)
+                    val pinSwipe = remember { mutableStateOf(0f) }
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
+                            .graphicsLayer { translationX = pinSwipe.value }
+                            .pointerInput(curPin?.id) {
+                                detectHorizontalDragGestures(
+                                    onDragEnd = {
+                                        if (pinSwipe.value < -120f) {
+                                            if (curPin != null) {
+                                                val mId = curPin.id
+                                                messages = messages.map { if (it.id == mId) it.copy(isPinned = false) else it }
+                                                pinnedMessages = pinnedMessages.filter { it.id != mId }
+                                                if (currentPinIndex >= pinnedMessages.size) currentPinIndex = maxOf(0, pinnedMessages.size - 1)
+                                                scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                                    try {
+                                                        val json = org.json.JSONObject().apply { put("id", mId); put("pinned", false) }
+                                                        val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/chat/pin")
+                                                            .addHeader("Authorization", "Bearer $token")
+                                                            .addHeader("Content-Type", "application/json")
+                                                            .post(json.toString().toRequestBody("application/json".toMediaType())).build()
+                                                        okhttp3.OkHttpClient().newCall(req).execute().close()
+                                                    } catch (e: Exception) { android.util.Log.e("PIN", "unpin fail", e) }
+                                                }
+                                            }
+                                            pinSwipe.value = 0f
+                                        } else {
+                                            pinSwipe.value = 0f
+                                        }
+                                    }
+                                ) { _, d -> pinSwipe.value = (pinSwipe.value + d).coerceAtMost(0f) }
+                            }
                             .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
                             .background(SurfaceContainerHigh)
                             .clickable {
@@ -2524,30 +2553,6 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             Spacer(Modifier.width(8.dp))
                             Text(curPin?.text?.takeIf { it.isNotEmpty() } ?: "Media", color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
-                            if (pinnedMessages.size > 1) {
-                                Text("${currentPinIndex + 1}/${pinnedMessages.size}", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
-                                Spacer(Modifier.width(8.dp))
-                            }
-                            IconButton(onClick = {
-                                if (curPin != null) {
-                                    val mId = curPin.id
-                                    messages = messages.map { if (it.id == mId) it.copy(isPinned = false) else it }
-                                    pinnedMessages = pinnedMessages.filter { it.id != mId }
-                                    if (currentPinIndex >= pinnedMessages.size) currentPinIndex = maxOf(0, pinnedMessages.size - 1)
-                                    scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                                        try {
-                                            val json = org.json.JSONObject().apply { put("id", mId); put("pinned", false) }
-                                            val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/chat/pin")
-                                                .addHeader("Authorization", "Bearer $token")
-                                                .addHeader("Content-Type", "application/json")
-                                                .post(json.toString().toRequestBody("application/json".toMediaType())).build()
-                                            okhttp3.OkHttpClient().newCall(req).execute().close()
-                                        } catch (e: Exception) { android.util.Log.e("PIN", "unpin fail", e) }
-                                    }
-                                }
-                            }, modifier = Modifier.size(32.dp)) {
-                                Icon(androidx.compose.material.icons.Icons.Filled.Close, "unpin", tint = androidx.compose.ui.graphics.Color.Gray, modifier = Modifier.size(18.dp))
-                            }
                         }
                     }
                 }
