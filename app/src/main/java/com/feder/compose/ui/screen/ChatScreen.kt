@@ -503,7 +503,7 @@ onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReact
         var imageAspectRatio by remember { mutableStateOf<Float?>(null) }
         val firstImageOrAudioUrl = msg.imageUrls.firstOrNull() ?: msg.imageUrl?.takeIf { it.isNotEmpty() }
 val isAudioMsg = firstImageOrAudioUrl != null && (firstImageOrAudioUrl.contains(".m4a") || firstImageOrAudioUrl.contains("audio_") || firstImageOrAudioUrl.contains(".mp3"))
-Box(Modifier.then(when { isAudioMsg -> Modifier.wrapContentWidth(); msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty() -> Modifier.width(280.dp); else -> Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max).widthIn(max = 280.dp) }).then(if (onClick != null) Modifier.pointerInput(msg.id) {
+Box(Modifier.then(when { isAudioMsg -> Modifier.fillMaxWidth(); msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty() -> Modifier.width(280.dp); else -> Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max).widthIn(max = 280.dp) }).then(if (onClick != null) Modifier.pointerInput(msg.id) {
             detectTapGestures(
                 onTap = { localOffset ->
                     onTapWithCoords?.invoke(localOffset)
@@ -521,7 +521,7 @@ Box(Modifier.then(when { isAudioMsg -> Modifier.wrapContentWidth(); msg.imageUrl
                          else listOf(Color(0xFF3A3A48), Color(0xFF2A2A38))
             )
         ).then(if (isHighlighted && highlightAlpha > 0f) Modifier.background(Color(0xFF339DFF).copy(alpha = 0.35f * highlightAlpha), RoundedCornerShape(ts, te, be, bs)) else Modifier)) {
-            Column(Modifier.widthIn(max = 280.dp).then(if (isAudioMsg) Modifier.width(300.dp) else Modifier).padding(if (msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty()) 2.dp else 1.dp)) {
+            Column(Modifier.widthIn(max = 280.dp).then(if (isAudioMsg) Modifier.fillMaxWidth() else Modifier).padding(if (msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty()) 2.dp else 1.dp)) {
                         // ═══ Reply to story preview ═══
                         // ─── Forwarded from плашка (внутри bubble) ───
                         if (!msg.forwardedFrom.isNullOrEmpty()) {
@@ -1482,7 +1482,10 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         )
                     }
                     withContext(Dispatchers.Main) {
-                        messages = list
+                        messages = list.map { rm ->
+                            val cur = messages.find { it.id == rm.id }
+                            if (cur != null && cur.reactions.isNotEmpty()) rm.copy(reactions = cur.reactions) else rm
+                        }
                     }
                     rlog("ChatScreen", "ROOM applied: ${list.size} msgs")
                 }
@@ -2973,7 +2976,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         var showAllReactions by remember { mutableStateOf(false) }
                     val cornerRadius by animateDpAsState(if (showAllReactions) 20.dp else 50.dp, animationSpec = spring(dampingRatio = 0.8f, stiffness = 200f))
                     Surface(modifier = Modifier.wrapContentWidth(), shape = RoundedCornerShape(cornerRadius), color = SurfaceContainerHigh, shadowElevation = 16.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
-                        val allReactions = listOf("👍", "❤️", "😂", "😮", "😢", "🙏", "😍", "🤔", "😡", "👍🏻", "👎", "🔥", "🎉", "💯", "✅", "❤️‍🔥")
+                        val allReactions = listOf("👍", "👎", "❤️", "🔥", "", "", "😂", "😮", "😢", "🙏", "🤔", "🤯", "🎉", "💯", "✅", "❤️‍🔥")
                         Column {
                             if (!showAllReactions) {
                                 Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
