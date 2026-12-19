@@ -155,6 +155,7 @@ private val loggerClient: okhttp3.OkHttpClient by lazy {
 
 // FIX_HERO_CLOSE_V1: fullScreenPhoto должен быть state, иначе закрытие не триггерит рекомпозицию
 var fullScreenPhoto by mutableStateOf<String?>(null)
+var showAttachCamera by mutableStateOf(false)
 var fullScreenCaption by mutableStateOf<String?>(null)
 // FIX_HERO_STEP1: координаты миниатюры фото для hero-анимации
 var photoSourceX by mutableStateOf(0f)
@@ -3336,7 +3337,7 @@ MessageBubble(
                         }
                     }, horizontalArrangement = Arrangement.spacedBy(0.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                     item {
-                        Box(modifier = Modifier.aspectRatio(1f).background(Color(0xFF2A2A2A)).clickable { cameraLauncher.launch(null) }) {
+                        Box(modifier = Modifier.aspectRatio(1f).background(Color(0xFF2A2A2A)).clickable { com.feder.compose.ui.screen.showAttachCamera = true }) {
                             Icon(Icons.Filled.PhotoCamera, "camera", tint = Color.White, modifier = Modifier.size(32.dp).align(Alignment.Center))
                         }
                     }
@@ -4277,6 +4278,7 @@ MessageBubble(
         // Кнопка прокрутки вниз
         // Полноэкранный просмотр
         // FIX_VIEWER_IN_CHAT: заменяем на Telegram-style PhotoViewer
+        if (showAttachCamera) { Box(Modifier.fillMaxSize().zIndex(300f)) { com.feder.compose.ui.components.CameraPreviewScreen(onClose = { showAttachCamera = false }) } }
         if (fullScreenPhoto != null) {
             com.feder.compose.ui.components.PhotoViewer(
                 urls = listOf(fullScreenPhoto!!),
