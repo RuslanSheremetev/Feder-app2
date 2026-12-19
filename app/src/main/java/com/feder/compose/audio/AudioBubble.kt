@@ -88,7 +88,7 @@ fun AudioBubble(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier.size(44.dp).clip(CircleShape)
+            Modifier.size(40.dp).clip(CircleShape)
                 .background(if (isMine) Color.White.copy(alpha = 0.25f) else Color.White),
             contentAlignment = Alignment.Center
         ) {
@@ -99,11 +99,11 @@ fun AudioBubble(
                 modifier = Modifier.size(24.dp)
             )
         }
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(8.dp))
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val progress = if (durationMs > 0) positionMs.toFloat() / durationMs else 0f
-                Canvas(Modifier.width(140.dp).height(28.dp)) {
+                Canvas(Modifier.width(110.dp).height(26.dp)) {
                     val bars = 28
                     val barW = size.width / bars
                     val gap = 1.5f
@@ -127,7 +127,7 @@ fun AudioBubble(
                 Spacer(Modifier.width(10.dp))
                 Box(
                     modifier = Modifier
-                        .size(width = 36.dp, height = 28.dp)
+                        .size(width = 32.dp, height = 26.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(
                             if (transcript != null) Color(0xFF4CAF50).copy(alpha = 0.35f)
