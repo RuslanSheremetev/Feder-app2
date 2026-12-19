@@ -1053,45 +1053,35 @@ private fun MenuRow(text: String, icon: ImageVector, onClick: () -> Unit) {
 )
 
 @Composable
-fun ReplySwipeBox(
-    msgId: Long,
-    onReply: () -> Unit,
-    content: @Composable () -> Unit
-) {
+fun ReplySwipeBox(msgId: Long, onReply: () -> Unit, content: @Composable () -> Unit) {
     val offset = remember(msgId) { mutableStateOf(0f) }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val maxPx = with(density) { 80.dp.toPx() }
     val triggerPx = with(density) { 56.dp.toPx() }
-    val progress = (-offset.value / maxPx).coerceIn(0f, 1f)
     val slidePx = with(density) { 64.dp.toPx() }
+    val progress = (-offset.value / maxPx).coerceIn(0f, 1f)
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val returnJob = remember(msgId) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    val crossed = remember(msgId) { mutableStateOf(false) }
     Box(Modifier.clipToBounds()) {
         if (progress > 0f) {
-            Box(
-                Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(44.dp)
-                    .graphicsLayer {
-                        translationX = (1f - progress) * slidePx
-                        alpha = (progress * 1.6f).coerceIn(0f, 1f)
-                    }
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.22f * progress)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(painter = painterResource(R.drawable.ic_reply_outline), contentDescription = "reply", tint = Color.White, modifier = Modifier.size(22.dp))
+            Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(44.dp).graphicsLayer { translationX = (1f - progress) * slidePx; alpha = (progress * 1.6f).coerceIn(0f, 1f) }.clip(CircleShape).background(Color.White.copy(alpha = 0.22f * progress)), contentAlignment = Alignment.Center) {
+                Icon(painter = painterResource(R.drawable.ic_reply_tg), contentDescription = "reply", tint = Color.White, modifier = Modifier.size(24.dp))
             }
         }
-        Box(
-            Modifier.graphicsLayer { translationX = offset.value }
-                .pointerInput(msgId) {
-                    detectHorizontalDragGestures(
-                        onDragEnd = {
-                            if (-offset.value > triggerPx) onReply()
-                            offset.value = 0f
-                        }
-                    ) { _, d ->
-                        offset.value = (offset.value + d).coerceIn(-maxPx, 0f)
-                    }
-                }
-        ) { content() }
+        Box(Modifier.graphicsLayer { translationX = offset.value }.pointerInput(msgId) {
+            detectHorizontalDragGestures(onDragStart = { returnJob.value?.cancel() }, onDragEnd = {
+                if (-offset.value > triggerPx) onReply()
+                crossed.value = false
+                val from = offset.value
+                returnJob.value = scope.launch { androidx.compose.animation.core.Animatable(from).animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 420f)) { offset.value = value } }
+            }) { _, d ->
+                offset.value = (offset.value + d).coerceIn(-maxPx, 0f)
+                val now = -offset.value > triggerPx
+                if (now && !crossed.value) { crossed.value = true; haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress) } else if (!now && crossed.value) { crossed.value = false }
+            }
+        }) { content() }
     }
 }
 
