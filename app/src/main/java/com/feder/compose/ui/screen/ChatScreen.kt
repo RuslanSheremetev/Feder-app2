@@ -2461,32 +2461,32 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     val vp = com.feder.compose.audio.VoicePlayer
                     Column(
                         Modifier.fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .padding(horizontal = 12.dp, vertical = 2.dp)
+                            .clip(RoundedCornerShape(14.dp))
                             .background(Color(0xFF1C2733))
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { vp.toggle() }, modifier = Modifier.size(40.dp)) {
-                                Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF), modifier = Modifier.size(22.dp))
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { vp.toggle() }, modifier = Modifier.size(32.dp)) {
+                                Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF), modifier = Modifier.size(18.dp))
                             }
                             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                                Text(vp.senderLabel.ifEmpty { "Voice" }, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text(vp.senderLabel.ifEmpty { "Voice" }, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                 Spacer(Modifier.width(6.dp))
-                                Text(vp.timeLabel, color = Color.White.copy(alpha = 0.55f), fontSize = 13.sp, maxLines = 1)
+                                Text(vp.timeLabel, color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, maxLines = 1)
                             }
-                            Box(Modifier.clip(RoundedCornerShape(6.dp)).border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(6.dp)).clickable { vp.cycleSpeed() }.padding(horizontal = 8.dp, vertical = 3.dp)) {
-                                Text(vp.speedLabel(), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Box(Modifier.clip(RoundedCornerShape(6.dp)).border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(6.dp)).clickable { vp.cycleSpeed() }.padding(horizontal = 7.dp, vertical = 1.dp)) {
+                                Text(vp.speedLabel(), color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
-                            IconButton(onClick = { vp.stop() }, modifier = Modifier.size(40.dp)) {
-                                Icon(Icons.Filled.Close, "stop", tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
+                            IconButton(onClick = { vp.stop() }, modifier = Modifier.size(32.dp)) {
+                                Icon(Icons.Filled.Close, "stop", tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
                             }
                         }
                         val dur = vp.durationMs.coerceAtLeast(1)
                         val frac = (vp.positionMs.toFloat() / dur).coerceIn(0f, 1f)
-                        Box(Modifier.fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.15f)).pointerInput(vp.currentId) {
+                        Box(Modifier.fillMaxWidth().height(2.5.dp).background(Color.White.copy(alpha = 0.15f)).pointerInput(vp.currentId) {
                             detectTapGestures { off -> vp.seekTo((off.x / size.width * dur).toInt()) }
                         }) {
-                            Box(Modifier.fillMaxWidth(frac).height(3.dp).background(Color(0xFF339DFF)))
+                            Box(Modifier.fillMaxWidth(frac).height(2.5.dp).background(Color(0xFF339DFF)))
                         }
                     }
                 }
