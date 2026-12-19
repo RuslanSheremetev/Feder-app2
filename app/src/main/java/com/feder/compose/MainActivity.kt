@@ -2193,12 +2193,7 @@ if (chat.isGroup) {
 
                                     }
                                     if (chat.username in viewModel.selectedChats) {
-                                        Icon(
-                                            Icons.Filled.CheckCircle,
-                                            contentDescription = "select",
-                                            tint = Color(0xFFA8C7FA),
-                                            modifier = Modifier.size(24.dp).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp)
-                                        )
+                                        SelectionCheckBadge(modifier = Modifier.size(24.dp).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp))
                                     } else if (chat.online && chat.username != "demo") {
                                         Box(Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF41B35D)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp))
                                     }
@@ -2534,5 +2529,24 @@ fun MenuRow(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
         Icon(icon, text, tint = OnSurfaceVariant, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(text, color = OnSurface, fontSize = 14.sp)
+    }
+}
+
+@Composable
+private fun SelectionCheckBadge(modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
+    val prog = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { prog.animateTo(1f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
+    androidx.compose.foundation.Canvas(modifier) {
+        val u = size.minDimension / 24f
+        drawCircle(color = androidx.compose.ui.graphics.Color(0xFFA8C7FA), radius = size.minDimension / 2f)
+        val path = androidx.compose.ui.graphics.Path()
+        path.moveTo(5.8f * u, 12.2f * u)
+        path.lineTo(10f * u, 16.4f * u)
+        path.lineTo(18.2f * u, 7.6f * u)
+        val pm = androidx.compose.ui.graphics.PathMeasure()
+        pm.setPath(path, false)
+        val dst = androidx.compose.ui.graphics.Path()
+        pm.getSegment(0f, pm.length * prog.value, dst, true)
+        drawPath(dst, color = androidx.compose.ui.graphics.Color(0xFF16334E), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.2f * u, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
     }
 }
