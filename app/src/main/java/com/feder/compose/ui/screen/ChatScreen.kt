@@ -521,7 +521,7 @@ Box(Modifier.then(when { isAudioMsg -> Modifier.wrapContentWidth(); msg.imageUrl
                          else listOf(Color(0xFF3A3A48), Color(0xFF2A2A38))
             )
         ).then(if (isHighlighted && highlightAlpha > 0f) Modifier.background(Color(0xFF339DFF).copy(alpha = 0.35f * highlightAlpha), RoundedCornerShape(ts, te, be, bs)) else Modifier)) {
-            Column(Modifier.widthIn(max = 280.dp).then(if (isAudioMsg) Modifier.width(300.dp) else Modifier).padding(if (msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty()) 2.dp else 1.dp)) {
+            Column(Modifier.widthIn(max = 280.dp).then(if (isAudioMsg) Modifier else Modifier).padding(if (msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty()) 2.dp else 1.dp)) {
                         // ═══ Reply to story preview ═══
                         // ─── Forwarded from плашка (внутри bubble) ───
                         if (!msg.forwardedFrom.isNullOrEmpty()) {
