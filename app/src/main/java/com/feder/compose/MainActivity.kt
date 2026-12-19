@@ -13,6 +13,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.runtime.rememberCoroutineScope
 import com.feder.compose.stories.StoryApi
 import com.feder.compose.stories.StoryPicker
@@ -2550,7 +2551,7 @@ private fun SelectionCheckBadge(selected: Boolean, modifier: androidx.compose.ui
     if (present.value) {
         androidx.compose.foundation.Canvas(modifier) {
             val u = size.minDimension / 24f
-            androidx.compose.ui.graphics.drawscope.clipRect(top = erase.value * size.height, left = 0f, right = size.width, bottom = size.height) {
+            clipRect(top = erase.value * size.height, left = 0f, right = size.width, bottom = size.height) {
                 drawCircle(color = androidx.compose.ui.graphics.Color(0xFFA8C7FA), radius = size.minDimension / 2f)
                 val path = androidx.compose.ui.graphics.Path()
                 path.moveTo(5.8f * u, 12.2f * u)
