@@ -2479,19 +2479,16 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             .background(Color(0xFF1C2733))
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(28.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)).clickable { vp.toggle() }, contentAlignment = Alignment.Center) {
-                                Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color.White, modifier = Modifier.size(15.dp))
+                            Box(Modifier.size(24.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)).clickable { vp.toggle() }, contentAlignment = Alignment.Center) {
+                                Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color.White, modifier = Modifier.size(13.dp))
                             }
                             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                                 Text(vp.senderLabel.ifEmpty { "Voice" }, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                 Spacer(Modifier.width(6.dp))
                                 Text(vp.timeLabel, color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, maxLines = 1)
                             }
-                            Box(Modifier.clip(RoundedCornerShape(14.dp)).border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(6.dp)).clickable { vp.cycleSpeed() }.padding(horizontal = 7.dp, vertical = 1.dp)) {
+                            Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF2B2A26)).clickable { vp.cycleSpeed() }.padding(horizontal = 10.dp, vertical = 4.dp)) {
                                 Text(vp.speedLabel(), color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            }
-                            IconButton(onClick = { vp.stop() }, modifier = Modifier.size(32.dp)) {
-                                Icon(Icons.Filled.Close, "stop", tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
                             }
                         }
                         val dur = vp.durationMs.coerceAtLeast(1)
@@ -2507,7 +2504,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     val curPin = pinnedMessages.getOrNull(currentPinIndex)
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
-                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
                             .background(SurfaceContainerHigh)
                             .clickable {
                                 if (curPin != null) {
