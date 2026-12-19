@@ -2535,24 +2535,28 @@ fun MenuRow(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
 @Composable
 private fun SelectionCheckBadge(selected: Boolean, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
     val draw = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+    val circle = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(1f) }
     val erase = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
     val present = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(selected) }
     androidx.compose.runtime.LaunchedEffect(selected) {
         if (selected) {
             present.value = true
+            circle.snapTo(1f)
             erase.snapTo(0f)
             draw.snapTo(0f)
             draw.animateTo(1f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
         } else if (present.value) {
-            erase.animateTo(1f, androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            circle.animateTo(0f, androidx.compose.animation.core.tween(180, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            erase.animateTo(1f, androidx.compose.animation.core.tween(200, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
             present.value = false
         }
     }
     if (present.value) {
         androidx.compose.foundation.Canvas(modifier) {
             val u = size.minDimension / 24f
+            val c = circle.value
+            if (c > 0f) drawCircle(color = androidx.compose.ui.graphics.Color(0xFFA8C7FA).copy(alpha = c), radius = (size.minDimension / 2f) * (0.7f + 0.3f * c))
             clipRect(top = erase.value * size.height, left = 0f, right = size.width, bottom = size.height) {
-                drawCircle(color = androidx.compose.ui.graphics.Color(0xFFA8C7FA), radius = size.minDimension / 2f)
                 val path = androidx.compose.ui.graphics.Path()
                 path.moveTo(5.8f * u, 12.2f * u)
                 path.lineTo(10f * u, 16.4f * u)
