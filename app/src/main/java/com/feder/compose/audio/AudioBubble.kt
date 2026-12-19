@@ -84,7 +84,6 @@ fun AudioBubble(
     Row(
         modifier = Modifier
             .combinedClickable(onClick = { togglePlay() }, onLongClick = onLongClick)
-            .fillMaxWidth()
             .padding(horizontal = 6.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -101,10 +100,10 @@ fun AudioBubble(
             )
         }
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
+        Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val progress = if (durationMs > 0) positionMs.toFloat() / durationMs else 0f
-                Canvas(Modifier.weight(1f).height(28.dp)) {
+                Canvas(Modifier.width(140.dp).height(28.dp)) {
                     val bars = 28
                     val barW = size.width / bars
                     val gap = 1.5f
