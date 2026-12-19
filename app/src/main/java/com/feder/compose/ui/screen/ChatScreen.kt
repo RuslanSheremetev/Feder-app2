@@ -2482,14 +2482,13 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             Box(Modifier.size(24.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)).clickable { vp.toggle() }, contentAlignment = Alignment.Center) {
                                 Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color.White, modifier = Modifier.size(13.dp))
                             }
+                            Spacer(Modifier.width(8.dp))
                             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                                 Text(vp.senderLabel.ifEmpty { "Voice" }, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                 Spacer(Modifier.width(6.dp))
                                 Text(vp.timeLabel, color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, maxLines = 1)
                             }
-                            Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF2B2A26)).clickable { vp.cycleSpeed() }.padding(horizontal = 10.dp, vertical = 4.dp)) {
-                                Text(vp.speedLabel(), color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            }
+                            Text(vp.speedLabel(), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { vp.cycleSpeed() }.padding(horizontal = 4.dp))
                         }
                         val dur = vp.durationMs.coerceAtLeast(1)
                         val frac = (vp.positionMs.toFloat() / dur).coerceIn(0f, 1f)
