@@ -1,4 +1,5 @@
 package com.feder.compose.audio
+import androidx.compose.foundation.layout.IntrinsicSize
 
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.DoneAll
@@ -100,7 +101,7 @@ fun AudioBubble(
             )
         }
         Spacer(Modifier.width(8.dp))
-        Column {
+        Column(Modifier.width(IntrinsicSize.Max)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val progress = if (durationMs > 0) positionMs.toFloat() / durationMs else 0f
                 Canvas(Modifier.width(110.dp).height(26.dp)) {
