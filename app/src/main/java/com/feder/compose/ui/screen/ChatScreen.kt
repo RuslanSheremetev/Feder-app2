@@ -1050,6 +1050,45 @@ private fun MenuRow(text: String, icon: ImageVector, onClick: () -> Unit) {
     androidx.compose.foundation.ExperimentalFoundationApi::class,
     ExperimentalMaterial3Api::class
 )
+
+@Composable
+fun ReplySwipeBox(
+    msgId: Long,
+    onReply: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    val offset = remember(msgId) { mutableStateOf(0f) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val maxPx = with(density) { 80.dp.toPx() }
+    val triggerPx = with(density) { 56.dp.toPx() }
+    val progress = (-offset.value / maxPx).coerceIn(0f, 1f)
+    Box {
+        if (progress > 0.15f) {
+            Box(
+                Modifier.align(Alignment.CenterEnd).padding(end = 6.dp).size(40.dp)
+                    .clip(CircleShape)
+                    .background(if (progress > 0.66f) Color(0xFF4FA5E0).copy(alpha = 0.35f) else Color.Transparent),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(painter = painterResource(R.drawable.ic_reply_outline), contentDescription = "reply", tint = Color.White, modifier = Modifier.size(22.dp))
+            }
+        }
+        Box(
+            Modifier.graphicsLayer { translationX = offset.value }
+                .pointerInput(msgId) {
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            if (-offset.value > triggerPx) onReply()
+                            offset.value = 0f
+                        }
+                    ) { _, d ->
+                        offset.value = (offset.value + d).coerceIn(-maxPx, 0f)
+                    }
+                }
+        ) { content() }
+    }
+}
+
 @Composable
 fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token: String, avatarUrl: String? = null, lastSeen: Long = 0, isOnline: Boolean = false, isGroup: Boolean = false, groupType: String = "", createdBy: String = "", allChats: List<ChatItem> = emptyList(), wsManager: ProWebSocket? = null, repository: com.feder.compose.repository.ChatRepository? = null, linkPreviewRepo: com.feder.compose.repository.LinkPreviewRepository? = null, onBack: () -> Unit, onProfileClick: () -> Unit = {}, onSavedProfileClick: () -> Unit = {},
     onGroupInfoClick: () -> Unit = {}, onMessageSent: ((String, String) -> Unit)? = null, reactionUpdates: kotlinx.coroutines.flow.SharedFlow<Pair<Long, String>>? = null, onMuteChanged: (String, Boolean) -> Unit = { _, _ -> }, onShareContact: ((String, String, String, String) -> Unit)? = null) {
@@ -2644,7 +2683,8 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     msgSizesGlobal[msg.id] = coords.size
                                 }
                             ) {
-                                MessageBubble(
+                                ReplySwipeBox(msgId = msg.id, onReply = { replyMessage = msg }) {
+MessageBubble(
                             msg,
                             if (msg.forwardedFrom.isNullOrEmpty()) msg.text else "",
                             msg.time.takeLast(8).take(5),
@@ -2717,6 +2757,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 photoSourceH = rect.height
                             }
                         )
+}
                             }
                         }
                     }
