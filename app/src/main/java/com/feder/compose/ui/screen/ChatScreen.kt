@@ -4318,6 +4318,13 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 @Composable
 fun ReactionEmoji(emoji: String, sizeDp: androidx.compose.ui.unit.Dp = 18.dp) {
     var drawable by remember(emoji) { mutableStateOf<android.graphics.drawable.Drawable?>(null) }
+    var pop by remember(emoji) { mutableStateOf(0.4f) }
+    LaunchedEffect(emoji) { pop = 1f }
+    val scale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = pop,
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 380f),
+        label = "rxpop"
+    )
     val cpName = remember(emoji) {
         val parts = mutableListOf<String>()
         var i = 0
@@ -4333,25 +4340,27 @@ fun ReactionEmoji(emoji: String, sizeDp: androidx.compose.ui.unit.Dp = 18.dp) {
         drawable = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             try {
                 val bytes = java.net.URL("http://2.26.71.102:8012/reactions/$cpName.webp").readBytes()
-                val src = android.graphics.ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes))
-                val d = android.graphics.ImageDecoder.decodeDrawable(src)
-                (d as? android.graphics.drawable.AnimatedImageDrawable)?.start()
-                d
+                android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes)))
             } catch (e: Exception) { null }
         }
     }
     if (drawable != null) {
         androidx.compose.ui.viewinterop.AndroidView(
             factory = { ctx -> android.widget.ImageView(ctx).apply { scaleType = android.widget.ImageView.ScaleType.FIT_CENTER } },
-            modifier = Modifier.size(sizeDp),
-            update = { it.setImageDrawable(drawable) }
+            modifier = Modifier.size(sizeDp).graphicsLayer(scaleX = scale, scaleY = scale),
+            update = { iv ->
+                iv.setImageDrawable(drawable)
+                (drawable as? android.graphics.drawable.AnimatedImageDrawable)?.let {
+                    it.repeatCount = android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE
+                    it.start()
+                }
+            }
         )
     } else {
-        Text(emoji, fontSize = (sizeDp.value * 0.8f).sp)
+        Text(emoji, fontSize = (sizeDp.value * 0.8f).sp, modifier = Modifier.graphicsLayer(scaleX = scale, scaleY = scale))
     }
 }
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun ReactionPill(r: Reaction, allChats: List<ChatItem> = emptyList(), myUsername: String = "", onClick: () -> Unit, onLongClick: () -> Unit) {
     val bc = if (r.me) Primary else OutlineVariant.copy(alpha = 0.4f)
