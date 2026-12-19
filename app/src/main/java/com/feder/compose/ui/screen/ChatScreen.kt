@@ -729,7 +729,8 @@ var showMoreMenu by remember { mutableStateOf(false) }
                     val isVideo = firstUrl.contains(".mp4") || firstUrl.contains("video_") || firstUrl.contains(".webm")
                     
                     if (isAudio) {
-                        com.feder.compose.audio.AudioBubble(
+                        Box {
+                            com.feder.compose.audio.AudioBubble(
                             msgId = msg.id,
                             senderLabel = msg.from,
                             audioUrl = firstUrl,
@@ -739,6 +740,10 @@ var showMoreMenu by remember { mutableStateOf(false) }
                             msgStatus = msg.status,
                             onLongClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onClick?.invoke() }
                         )
+                            if (selectionMode) {
+                                Box(Modifier.matchParentSize().clickable { onClick?.invoke() })
+                            }
+                        }
                     } else if (isVideo) {
                         com.feder.compose.video.VideoBubble(
                             videoUrl = firstUrl,
