@@ -1,4 +1,5 @@
 package com.feder.compose.ui.screen
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material.icons.filled.Pause
@@ -2459,15 +2460,27 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 // ─── Плеер-бар во всю ширину, как пин-плашка ───
                 if (com.feder.compose.audio.VoicePlayer.currentId != null) {
                     val vp = com.feder.compose.audio.VoicePlayer
+                    val swipeOffset = remember(vp.currentId) { mutableStateOf(0f) }
                     Column(
                         Modifier.fillMaxWidth()
+                            .graphicsLayer { translationX = swipeOffset.value }
+                            .pointerInput(vp.currentId) {
+                                detectHorizontalDragGestures(
+                                    onDragEnd = {
+                                        if (swipeOffset.value < -120f) vp.stop()
+                                        swipeOffset.value = 0f
+                                    }
+                                ) { _, dragAmount ->
+                                    swipeOffset.value = (swipeOffset.value + dragAmount).coerceAtMost(0f)
+                                }
+                            }
                             .padding(horizontal = 12.dp, vertical = 2.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .background(Color(0xFF1C2733))
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { vp.toggle() }, modifier = Modifier.size(32.dp)) {
-                                Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF), modifier = Modifier.size(18.dp))
+                            Box(Modifier.size(28.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)).clickable { vp.toggle() }, contentAlignment = Alignment.Center) {
+                                Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color.White, modifier = Modifier.size(15.dp))
                             }
                             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                                 Text(vp.senderLabel.ifEmpty { "Voice" }, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
