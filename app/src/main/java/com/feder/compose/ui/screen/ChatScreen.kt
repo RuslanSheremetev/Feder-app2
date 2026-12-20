@@ -3887,7 +3887,7 @@ MessageBubble(
             }
         }
         // Поле ввода поверх сообщений
-        if (!showForward && lockedPreviewFile == null) {
+        if (!showForward && lockedPreviewFile == null && !selectionMode) {
             if (isRecording) {
                 // ═══ ПАНЕЛЬ ЗАПИСИ (Telegram-style) ═══
                 Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = 8.dp)) {
@@ -4301,7 +4301,7 @@ MessageBubble(
 
         if (fullScreenPhoto == null) {
         AnimatedVisibility(
-            visible = (listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index?.let { it < listState.layoutInfo.totalItemsCount - 2 } ?: false) && !showAttachSheet && !showEmojiSheet,
+            visible = (listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index?.let { it < listState.layoutInfo.totalItemsCount - 2 } ?: false) && !showAttachSheet && !showEmojiSheet && !selectionMode,
             modifier = Modifier.padding(end = 20.dp, bottom = 80.dp).align(Alignment.BottomEnd),
             enter = fadeIn() + scaleIn(),
             exit = fadeOut() + scaleOut()
