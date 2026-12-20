@@ -2224,7 +2224,7 @@ if (chat.isGroup) {
                                                 if (chat.isPinned || chat.username in viewModel.pinnedChats) {
                                                     Surface(shape = RoundedCornerShape(50), color = Color(0xFF2A3540)) {
                                                         Row(Modifier.padding(horizontal = 6.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                            Icon(Icons.Filled.PushPin, "pinned", tint = OnSurfaceVariant, modifier = Modifier.size(13.dp).rotate(45f))
+                                                            Icon(Icons.Filled.PushPin, "pinned", tint = if (chat.unread > 0) Primary else OnSurfaceVariant, modifier = Modifier.size(13.dp).rotate(45f))
                                                             Spacer(Modifier.width(3.dp))
                                                             Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp, maxLines = 1, softWrap = false)
                                                         }
