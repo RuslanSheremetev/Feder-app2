@@ -74,7 +74,9 @@ fun StickerSheet(
         Column(
             Modifier
                 .fillMaxWidth()
-                .then(if (expanded) Modifier.fillMaxHeight().navigationBarsPadding() else Modifier.fillMaxHeight(0.62f))
+                .navigationBarsPadding()
+                .padding(bottom = 64.dp)
+                .then(if (expanded) Modifier.fillMaxHeight() else Modifier.fillMaxHeight(0.62f))
                 .align(Alignment.BottomCenter)
                 .background(
                     SheetBg,

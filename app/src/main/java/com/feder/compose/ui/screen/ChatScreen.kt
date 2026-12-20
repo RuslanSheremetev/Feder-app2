@@ -3666,7 +3666,7 @@ MessageBubble(
         if (showChannelForwardSheet) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable { showChannelForwardSheet = false; forwardTargets = emptySet(); channelForwardExpanded = false }) {
                 Column(
-                    Modifier.fillMaxWidth().align(Alignment.BottomCenter).navigationBarsPadding()
+                    Modifier.fillMaxWidth().align(Alignment.BottomCenter)
                         .then(if (channelForwardExpanded) Modifier.fillMaxHeight() else Modifier.fillMaxHeight(0.75f))
                         .background(Color(0xFF1C1B1B), RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                         .clickable(enabled = false) {}
