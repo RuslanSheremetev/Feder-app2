@@ -3243,7 +3243,7 @@ MessageBubble(
                     .align(Alignment.BottomCenter)
                     .background(SurfaceContainerLow, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                     .padding(start = 0.dp, top = 0.dp, end = 0.dp, bottom = 16.dp)
-                    .navigationBarsPadding()
+                    
                     .pointerInput(Unit) {
                         detectVerticalDragGestures { _, dragAmount ->
                             if (dragAmount < -50) attachExpanded = true
