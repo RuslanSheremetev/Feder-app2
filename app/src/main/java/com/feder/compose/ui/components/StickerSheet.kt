@@ -192,7 +192,7 @@ fun StickerSheet(
                     .padding(horizontal = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
-                contentPadding = PaddingValues(vertical = 4.dp)
+                contentPadding = PaddingValues(top = 4.dp, bottom = 120.dp)
             ) {
                 items(ALL_PACKS[selectedPack].stickers, key = { it.id }) { sticker ->
                     coil.compose.AsyncImage(
@@ -208,7 +208,7 @@ fun StickerSheet(
                 }
             }
 
-             {
+     {
                 // ⚙️ Настройки
                 Box(
                     Modifier
