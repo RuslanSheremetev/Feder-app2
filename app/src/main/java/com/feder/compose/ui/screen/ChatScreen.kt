@@ -742,9 +742,9 @@ var showMoreMenu by remember { mutableStateOf(false) }
                             msgStatus = msg.status,
                             onLongClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress,
                             chainProvider = {
-                                messages.filter { m: com.feder.compose.MsgItem -> m.from == msg.from && m.messageType == "audio" }
-                                    .sortedBy { m: com.feder.compose.MsgItem -> m.timeVal }
-                                    .map { m: com.feder.compose.MsgItem -> com.feder.compose.audio.VoiceChain.Track(m.id, m.imageUrls.firstOrNull() ?: "", m.from, m.time) }
+                                messages.filter { it.from == msg.from && it.messageType == "audio" }
+                                    .sortedBy { it.timeVal }
+                                    .map { it -> com.feder.compose.audio.VoiceChain.Track(it.id, it.imageUrls.firstOrNull() ?: "", it.from, it.time) }
                             }
                         ); onClick?.invoke() }
                         )
