@@ -3051,7 +3051,7 @@ MessageBubble(
                         var showAllReactions by remember { mutableStateOf(false) }
                     val cornerRadius by animateDpAsState(if (showAllReactions) 20.dp else 50.dp, animationSpec = spring(dampingRatio = 0.8f, stiffness = 200f))
                     Surface(modifier = Modifier.wrapContentWidth(), shape = RoundedCornerShape(cornerRadius), color = SurfaceContainerHigh, shadowElevation = 16.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
-                        val allReactions = listOf("👍", "👎", "❤️", "🔥", "", "", "😂", "😮", "😢", "🙏", "🤔", "🤯", "🎉", "💯", "✅", "❤️‍🔥")
+                        val allReactions = listOf("👍", "👎", "❤️", "🔥", "😂", "😮", "😢", "🙏", "🤔", "🤯", "🎉", "💯", "✅", "❤️‍🔥")
                         Column {
                             if (!showAllReactions) {
                                 Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
