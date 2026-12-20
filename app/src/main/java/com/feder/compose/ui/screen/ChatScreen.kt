@@ -2662,7 +2662,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color.Transparent)
+                                .background(if (selectionMode && selectedMessages.contains(msg.id.toString())) Color(0xFF339DFF).copy(alpha = 0.12f) else Color.Transparent)
                                 .padding(horizontal = 16.dp)
                         ) {
                             AnimatedVisibility(
