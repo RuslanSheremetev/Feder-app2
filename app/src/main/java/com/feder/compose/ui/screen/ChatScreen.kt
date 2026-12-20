@@ -1073,8 +1073,8 @@ fun ReplySwipeBox(msgId: Long, onReply: () -> Unit, content: @Composable () -> U
     val crossed = remember(msgId) { mutableStateOf(false) }
     Box(Modifier.clipToBounds()) {
         if (progress > 0f) {
-            Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(44.dp).graphicsLayer { translationX = (1f - progress) * slidePx; alpha = (progress * 1.6f).coerceIn(0f, 1f) }.clip(CircleShape).background(Color.White.copy(alpha = 0.22f * progress)), contentAlignment = Alignment.Center) {
-                Icon(painter = painterResource(R.drawable.ic_reply_tg), contentDescription = "reply", tint = Color.White, modifier = Modifier.size(24.dp))
+            Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(32.dp).graphicsLayer { translationX = (1f - progress) * slidePx; alpha = (progress * 1.6f).coerceIn(0f, 1f) }.clip(CircleShape).background(Color.White.copy(alpha = 0.22f * progress)), contentAlignment = Alignment.Center) {
+                Icon(painter = painterResource(R.drawable.ic_reply_tg), contentDescription = "reply", tint = Color.White, modifier = Modifier.size(18.dp))
             }
         }
         Box(Modifier.graphicsLayer { translationX = offset.value }.pointerInput(msgId) {
@@ -2662,7 +2662,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color.Transparent)
+                                .background(if (selectionMode && selectedMessages.contains(msg.id.toString())) Color(0xFF16334E) else Color.Transparent)
                                 .padding(horizontal = 16.dp)
                         ) {
                             AnimatedVisibility(
