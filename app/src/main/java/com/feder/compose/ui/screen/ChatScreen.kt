@@ -744,7 +744,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                             chainProvider = {
                                 messages.filter { it.from == msg.from && it.messageType == "audio" }
                                     .sortedBy { it.timeVal }
-                                    .map { VoiceChain.Track(it.id, it.imageUrls.firstOrNull() ?: "", it.from, it.time) }
+                                    .map { com.feder.compose.audio.VoiceChain.Track(it.id, it.imageUrls.firstOrNull() ?: "", it.from, it.time) }
                             }
                         ); onClick?.invoke() }
                         )
