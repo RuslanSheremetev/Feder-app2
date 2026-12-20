@@ -87,6 +87,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -2223,7 +2224,7 @@ if (chat.isGroup) {
                                                 if (chat.isPinned || chat.username in viewModel.pinnedChats) {
                                                     Surface(shape = RoundedCornerShape(50), color = Color(0xFF2A3540)) {
                                                         Row(Modifier.padding(horizontal = 6.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                            Icon(Icons.Filled.PushPin, "pinned", tint = OnSurfaceVariant, modifier = Modifier.size(13.dp))
+                                                            Icon(Icons.Filled.PushPin, "pinned", tint = OnSurfaceVariant, modifier = Modifier.size(13.dp).rotate(45f))
                                                             Spacer(Modifier.width(3.dp))
                                                             Text(time, color = if (chat.unread > 0) Primary else OnSurfaceVariant, fontSize = 12.sp, maxLines = 1, softWrap = false)
                                                         }
