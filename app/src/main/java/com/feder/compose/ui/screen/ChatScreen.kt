@@ -398,7 +398,7 @@ fun ChannelPostBubble(
 @OptIn(ExperimentalFoundationApi::class)
 fun MessageBubble(msg: MsgItem, text: String, time: String, isMine: Boolean, token: String = "", position: Int = 3, isGroup: Boolean = false, isChannel: Boolean = false, onClick: (() -> Unit)? = null, onLongClick: (() -> Unit)? = null, onPositioned: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null, isHighlighted: Boolean = false, highlightAlpha: Float = 0f,
     onTapWithCoords: ((androidx.compose.ui.geometry.Offset) -> Unit)? = null, selectionMode: Boolean = false, selectedMessages: Set<String> = emptySet(), allChats: List<ChatItem> = emptyList(), myUsername: String = "demo", linkPreviewRepo: LinkPreviewRepository? = null, onYouTubeClick: (String) -> Unit = {},
-onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReactionToggle: ((Long, String) -> Unit)? = null, onForward: (() -> Unit)? = null) {
+onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReactionToggle: ((Long, String) -> Unit)? = null, onForward: (() -> Unit)? = null, messages: List<MsgItem> = emptyList()) {
 
     // ═══ Контакт? Рисуем карточку и ВЫХОДИМ ═══
     if (msg.messageType == "contact" && !msg.contactName.isNullOrEmpty()) {
