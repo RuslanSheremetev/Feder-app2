@@ -21,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -74,8 +75,6 @@ fun StickerSheet(
         Column(
             Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(bottom = 64.dp)
                 .then(if (expanded) Modifier.fillMaxHeight() else Modifier.fillMaxHeight(0.62f))
                 .align(Alignment.BottomCenter)
                 .background(
@@ -192,7 +191,7 @@ fun StickerSheet(
                     .padding(horizontal = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
-                contentPadding = PaddingValues(vertical = 4.dp)
+                contentPadding = PaddingValues(top = 4.dp, bottom = 120.dp)
             ) {
                 items(ALL_PACKS[selectedPack].stickers, key = { it.id }) { sticker ->
                     coil.compose.AsyncImage(
@@ -212,15 +211,18 @@ fun StickerSheet(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(SheetBg)
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                    .navigationBarsPadding()
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                    .padding(bottom = 64.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // ⚙️ Настройки
                 Box(
                     Modifier
-                        .size(38.dp)
+                        .size(48.dp)
+                        .shadow(6.dp, CircleShape)
                         .clip(CircleShape)
+                        .background(SurfaceDark)
                         .clickable { },
                     contentAlignment = Alignment.Center
                 ) {
@@ -252,14 +254,16 @@ fun StickerSheet(
                 // +
                 Box(
                     Modifier
-                        .size(38.dp)
+                        .size(48.dp)
+                        .shadow(6.dp, CircleShape)
                         .clip(CircleShape)
-                        .clickable { },
+                        .background(SurfaceDark)
+                        .clickable { onDismiss() },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        Icons.Filled.Add,
-                        contentDescription = "Добавить",
+                        Icons.Filled.Close,
+                        contentDescription = "Закрыть",
                         tint = TextMuted,
                         modifier = Modifier.size(22.dp)
                     )
@@ -277,15 +281,17 @@ private fun StickerTabChip(
 ) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(if (active) ChipActive else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .size(56.dp)
+            .shadow(6.dp, CircleShape)
+            .clip(CircleShape)
+            .background(if (active) ChipActive else SurfaceDark)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
         Text(
             text,
             color = if (active) Color.White else TextMuted,
-            fontSize = 14.sp,
+            fontSize = 10.sp,
             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal
         )
     }
