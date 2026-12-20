@@ -4387,7 +4387,6 @@ MessageBubble(
 
 @Composable
 fun ReactionEmoji(emoji: String, sizeDp: androidx.compose.ui.unit.Dp = 18.dp) {
-    var drawable by remember(emoji) { mutableStateOf<android.graphics.drawable.Drawable?>(null) }
     var pop by remember(emoji) { mutableStateOf(0.4f) }
     LaunchedEffect(emoji) { pop = 1f }
     val scale by androidx.compose.animation.core.animateFloatAsState(
@@ -4398,41 +4397,14 @@ fun ReactionEmoji(emoji: String, sizeDp: androidx.compose.ui.unit.Dp = 18.dp) {
     val live = rememberInfiniteTransition(label = "rxlive")
     val pulse by live.animateFloat(0.92f, 1.12f, infiniteRepeatable(tween(420, delayMillis = (emoji.hashCode() and 511)), RepeatMode.Reverse), label = "pulse")
     val wig by live.animateFloat(-7f, 7f, infiniteRepeatable(tween(280, delayMillis = (emoji.hashCode() and 255)), RepeatMode.Reverse), label = "wig")
-    val cpName = remember(emoji) {
-        val parts = mutableListOf<String>()
-        var i = 0
-        while (i < emoji.length) {
-            val cp = emoji.codePointAt(i)
-            if (cp != 0xFE0F && cp != 0x200D) parts.add(String.format("U+%X", cp))
-            i += Character.charCount(cp)
-        }
-        parts.joinToString("+")
-    }
-    LaunchedEffect(emoji) {
-        if (android.os.Build.VERSION.SDK_INT < 28) return@LaunchedEffect
-        drawable = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            try {
-                val bytes = java.net.URL("http://2.26.71.102:8012/reactions/$cpName.webp").readBytes()
-                android.graphics.ImageDecoder.decodeDrawable(android.graphics.ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes)))
-            } catch (e: Exception) { null }
-        }
-    }
-    if (drawable != null) {
-        androidx.compose.ui.viewinterop.AndroidView(
-            factory = { ctx -> android.widget.ImageView(ctx).apply { scaleType = android.widget.ImageView.ScaleType.FIT_CENTER } },
-            modifier = Modifier.size(sizeDp).graphicsLayer(scaleX = scale * pulse, scaleY = scale * pulse, rotationZ = wig),
-            update = { iv ->
-                iv.setImageDrawable(drawable)
-                (drawable as? android.graphics.drawable.AnimatedImageDrawable)?.let {
-                    it.repeatCount = android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE
-                    it.start()
-                }
-            }
-        )
-    } else {
-        Text(emoji, fontSize = (sizeDp.value * 0.8f).sp, modifier = Modifier.graphicsLayer(scaleX = scale * pulse, scaleY = scale * pulse, rotationZ = wig))
-    }
+    Text(
+        emoji,
+        fontSize = (sizeDp.value * 0.8f).sp,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.size(sizeDp).wrapContentSize(Alignment.Center).graphicsLayer(scaleX = scale * pulse, scaleY = scale * pulse, rotationZ = wig)
+    )
 }
+
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
