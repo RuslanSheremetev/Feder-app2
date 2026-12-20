@@ -1156,6 +1156,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     // ═══ Запись голосовых сообщений ═══
     val audioRecorder = remember { com.feder.compose.AudioRecorder(context.applicationContext) }
     var isRecording by remember { mutableStateOf(false) }
+    var recordMode by remember { mutableStateOf(0) } // 0=audio, 1=round
     val isRecordingState = rememberUpdatedState(isRecording)
     var recordLocked by remember { mutableStateOf(false) }
     var recordTimeSec by remember { mutableStateOf(0) }
