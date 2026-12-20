@@ -2713,6 +2713,7 @@ MessageBubble(
                             linkPreviewRepo = linkPreviewRepo,
                             onYouTubeClick = { vid -> youtubeVideoId = vid },
                             onForward = { channelForwardPost = msg; showChannelForwardSheet = true },
+                            messages = messages,
                             onReactionToggle = { msgId, emoji ->
                                 val hadMe = messages.find { it.id == msgId }?.reactions?.any { it.emoji == emoji && it.me } == true
                                 // 1. Мгновенно обновляем локальный список
