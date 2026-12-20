@@ -4395,6 +4395,9 @@ fun ReactionEmoji(emoji: String, sizeDp: androidx.compose.ui.unit.Dp = 18.dp) {
         animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 380f),
         label = "rxpop"
     )
+    val live = rememberInfiniteTransition(label = "rxlive")
+    val pulse by live.animateFloat(0.92f, 1.12f, infiniteRepeatable(tween(420, delayMillis = (emoji.hashCode() and 511)), RepeatMode.Reverse), label = "pulse")
+    val wig by live.animateFloat(-7f, 7f, infiniteRepeatable(tween(280, delayMillis = (emoji.hashCode() and 255)), RepeatMode.Reverse), label = "wig")
     val cpName = remember(emoji) {
         val parts = mutableListOf<String>()
         var i = 0
@@ -4417,7 +4420,7 @@ fun ReactionEmoji(emoji: String, sizeDp: androidx.compose.ui.unit.Dp = 18.dp) {
     if (drawable != null) {
         androidx.compose.ui.viewinterop.AndroidView(
             factory = { ctx -> android.widget.ImageView(ctx).apply { scaleType = android.widget.ImageView.ScaleType.FIT_CENTER } },
-            modifier = Modifier.size(sizeDp).graphicsLayer(scaleX = scale, scaleY = scale),
+            modifier = Modifier.size(sizeDp).graphicsLayer(scaleX = scale * pulse, scaleY = scale * pulse, rotationZ = wig),
             update = { iv ->
                 iv.setImageDrawable(drawable)
                 (drawable as? android.graphics.drawable.AnimatedImageDrawable)?.let {
@@ -4427,7 +4430,7 @@ fun ReactionEmoji(emoji: String, sizeDp: androidx.compose.ui.unit.Dp = 18.dp) {
             }
         )
     } else {
-        Text(emoji, fontSize = (sizeDp.value * 0.8f).sp, modifier = Modifier.graphicsLayer(scaleX = scale, scaleY = scale))
+        Text(emoji, fontSize = (sizeDp.value * 0.8f).sp, modifier = Modifier.graphicsLayer(scaleX = scale * pulse, scaleY = scale * pulse, rotationZ = wig))
     }
 }
 
