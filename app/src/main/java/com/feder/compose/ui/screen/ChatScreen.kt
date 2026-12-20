@@ -742,9 +742,9 @@ var showMoreMenu by remember { mutableStateOf(false) }
                             msgStatus = msg.status,
                             onLongClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress,
                             chainProvider = {
-                                messages.filter { m -> m.from == msg.from && m.messageType == "audio" }
-                                    .sortedBy { m -> m.timeVal }
-                                    .map { m -> com.feder.compose.audio.VoiceChain.Track(m.id, m.imageUrls.firstOrNull() ?: "", m.from, m.time) }
+                                messages.filter { m: com.feder.compose.MsgItem -> m.from == msg.from && m.messageType == "audio" }
+                                    .sortedBy { m: com.feder.compose.MsgItem -> m.timeVal }
+                                    .map { m: com.feder.compose.MsgItem -> com.feder.compose.audio.VoiceChain.Track(m.id, m.imageUrls.firstOrNull() ?: "", m.from, m.time) }
                             }
                         ); onClick?.invoke() }
                         )
@@ -3065,12 +3065,7 @@ MessageBubble(
                             } else {
                                 Surface(shape = RoundedCornerShape(16.dp), color = SurfaceContainerLow, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                                 Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text("Reactions", color = OnSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp))
-                                        Box(Modifier.size(28.dp).clip(CircleShape).background(SurfaceContainerHigh).clickable { showAllReactions = false }, contentAlignment = Alignment.Center) {
-                                            Text("✕", color = OnSurfaceVariant, fontSize = 14.sp)
-                                        }
-                                    }
+
                                     allReactions.chunked(6).forEach { row ->
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                                             row.forEach { emoji ->
