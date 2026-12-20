@@ -740,7 +740,13 @@ var showMoreMenu by remember { mutableStateOf(false) }
                             isMine = isMine,
                             time = time,
                             msgStatus = msg.status,
-                            onLongClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onClick?.invoke() }
+                            onLongClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress,
+                            chainProvider = {
+                                messages.filter { it.from == msg.from && it.messageType == "audio" }
+                                    .sortedBy { it.timeVal }
+                                    .map { VoiceChain.Track(it.id, it.imageUrls.firstOrNull() ?: "", it.from, it.time) }
+                            }
+                        ); onClick?.invoke() }
                         )
                             if (selectionMode) {
                                 Box(Modifier.matchParentSize().clickable { onClick?.invoke() })

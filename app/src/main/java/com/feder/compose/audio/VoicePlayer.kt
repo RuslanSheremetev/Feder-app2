@@ -42,7 +42,16 @@ object VoicePlayer {
                 runCatching { it.playbackParams = PlaybackParams().setSpeed(speed) }
                 it.start(); isPlaying = true; startTicker()
             }
-            p.setOnCompletionListener { isPlaying = false; positionMs = durationMs; stopTicker() }
+            p.setOnCompletionListener {
+            stopTicker()
+            val nxt = VoiceChain.next()
+            if (nxt != null) {
+                positionMs = 0; durationMs = 0
+                play(nxt.id, nxt.fullUrl, nxt.sender, nxt.time)
+            } else {
+                isPlaying = false; positionMs = durationMs
+            }
+        }
             p.setOnErrorListener { _, _, _ -> stop(); true }
             p.prepareAsync()
         } catch (e: Exception) {
@@ -59,6 +68,7 @@ object VoicePlayer {
 
     fun stop() {
         releaseInternal()
+        VoiceChain.clear()
         currentId = null; currentUrl = null
         isPlaying = false; positionMs = 0; durationMs = 0
     }
