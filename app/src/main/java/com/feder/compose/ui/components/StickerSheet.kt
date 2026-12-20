@@ -192,7 +192,7 @@ fun StickerSheet(
                     .padding(horizontal = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
-                contentPadding = PaddingValues(top = 4.dp, bottom = 120.dp)
+                contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp)
             ) {
                 items(ALL_PACKS[selectedPack].stickers, key = { it.id }) { sticker ->
                     coil.compose.AsyncImage(
@@ -208,68 +208,7 @@ fun StickerSheet(
                 }
             }
 
-            // ─── Нижнее меню ───
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 8.dp, vertical = 8.dp)
-                    .padding(bottom = 64.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // ⚙️ Настройки
-                Box(
-                    Modifier
-                        .size(48.dp)
-                        .shadow(6.dp, CircleShape)
-                        .clip(CircleShape)
-                        .background(SurfaceDark)
-                        .clickable { },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Filled.Settings,
-                        contentDescription = "Настройки",
-                        tint = TextMuted,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
 
-                Spacer(Modifier.weight(1f))
-
-                // Табы
-                StickerTabChip(
-                    "Стикеры",
-                    active = activeTab == StickerTab.STICKERS,
-                    onClick = { activeTab = StickerTab.STICKERS }
-                )
-                Spacer(Modifier.width(4.dp))
-                StickerTabChip(
-                    "Эмодзи",
-                    active = activeTab == StickerTab.EMOJI,
-                    onClick = { activeTab = StickerTab.EMOJI }
-                )
-
-                Spacer(Modifier.weight(1f))
-
-                // +
-                Box(
-                    Modifier
-                        .size(48.dp)
-                        .shadow(6.dp, CircleShape)
-                        .clip(CircleShape)
-                        .background(SurfaceDark)
-                        .clickable { onDismiss() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Filled.Close,
-                        contentDescription = "Закрыть",
-                        tint = TextMuted,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-            }
         }
     }
 }
