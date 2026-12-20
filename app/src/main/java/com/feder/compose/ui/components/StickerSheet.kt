@@ -208,7 +208,15 @@ fun StickerSheet(
                 }
             }
 
-     {
+            // ─── Нижнее меню ───
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                    .padding(bottom = 64.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 // ⚙️ Настройки
                 Box(
                     Modifier
