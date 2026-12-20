@@ -767,7 +767,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                             onLongPress = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onClick?.invoke() }
                         )
                     } else {
-                        Column(Modifier.fillMaxWidth()) {
+                        Column {
                         msg.imageUrls.forEachIndexed { index, url ->
                             Box {
                                 if (uploadingPhotos && msg.status == "pending") {
@@ -794,7 +794,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                     contentDescription = "photo",
                                     modifier = Modifier
                                         .sizeIn(maxWidth = 280.dp, maxHeight = 600.dp)
-                                        .aspectRatio(if (imageAspectRatio != null && imageAspectRatio!! > 0.05f) imageAspectRatio!! else 0.75f)
+                                        .wrapContentSize(align = Alignment.Center)
                                         // FIX_HERO_STEP3_V4: сохраняем в ЛОКАЛЬНЫЙ state
                                         .onGloballyPositioned { coords ->
                                             val pos = coords.positionInWindow()
@@ -825,7 +825,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                         .then(if (msg.imageUrls.size > 1) Modifier.aspectRatio(1f) else Modifier)
                                         .clip(RoundedCornerShape(ts, te, be, bs))
                                         .border(0.5.dp, androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.08f), RoundedCornerShape(if (index == 0) 16.dp else 8.dp)),
-                                    contentScale = ContentScale.FillWidth
+                                    contentScale = ContentScale.Fit
                                 )
                                 if (index == msg.imageUrls.lastIndex && msg.reactions.isEmpty()) {
                                     Surface(
