@@ -4200,6 +4200,25 @@ MessageBubble(
                             },
                         contentAlignment = Alignment.Center
                     ) {
+                        if (!isRecording && inputText.isEmpty() && selectedPhotos.isEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFF339DFF))
+                                    .clickable { recordMode = if (recordMode == 0) 1 else 0 }
+                                    .padding(4.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    if (recordMode == 0) Icons.Filled.Mic else Icons.Filled.Videocam,
+                                    "mode",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                        }
                         Icon(
                             when {
                                 isRecording -> Icons.Filled.Mic
