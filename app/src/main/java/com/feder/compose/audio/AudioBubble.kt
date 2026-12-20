@@ -1,6 +1,6 @@
 package com.feder.compose.audio
-import androidx.compose.foundation.layout.IntrinsicSize
 
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.foundation.Canvas
@@ -38,7 +38,8 @@ fun AudioBubble(
     msgStatus: String,
     onLongClick: () -> Unit = {},
     msgId: Long = 0L,
-    senderLabel: String = ""
+    senderLabel: String = "",
+    chainProvider: () -> List<Long> = { emptyList() }
 ) {
     val cleanUrl = audioUrl.trim().trim('"')
     val fullUrl = if (cleanUrl.startsWith("http")) {
@@ -59,7 +60,15 @@ fun AudioBubble(
     var transcriptError by remember(activeId) { mutableStateOf<String?>(null) }
 
     fun togglePlay() {
-        VoicePlayer.play(activeId, fullUrl, senderLabel.ifEmpty { if (isMine) "You" else "Voice" }, time)
+        if (isThis && isPlaying) {
+            VoicePlayer.toggle()
+        } else {
+            val chain = chainProvider()
+            if (chain.isNotEmpty()) {
+                VoicePlayer.setChain(chain)
+            }
+            VoicePlayer.play(activeId, fullUrl, senderLabel.ifEmpty { if (isMine) "You" else "Voice" }, time)
+        }
     }
 
     fun requestTranscript() {
