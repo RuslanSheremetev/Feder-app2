@@ -61,7 +61,7 @@ fun RoundVideoNote(
     // ═══ МАЛЕНЬКИЙ КРУЖОК В ЧАТЕ (80dp) ═══
     Box(
         modifier = Modifier
-            .size(80.dp)
+            .size(200.dp)
             .clip(CircleShape)
             .background(Color.Black)
             .pointerInput(Unit) {
@@ -82,8 +82,8 @@ fun RoundVideoNote(
             Text(
                 "%d:%02d".format(durationSec / 60, durationSec % 60),
                 color = Color.White,
-                fontSize = 10.sp,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp)
+                fontSize = 12.sp,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp)
                     .background(Color.Black.copy(alpha = 0.5f), CircleShape)
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             )
