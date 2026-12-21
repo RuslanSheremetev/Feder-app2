@@ -1182,14 +1182,6 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var voicePreviewFile by remember { mutableStateOf<java.io.File?>(null) }
     var lockedPreviewFile by remember { mutableStateOf<java.io.File?>(null) }
     val recHaptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val cameraPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            // CAMERA granted, теперь запросим RECORD_AUDIO для звука в видео
-            recordPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
-        }
-    }
     val recordPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -1215,6 +1207,14 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
                 }
             }
+        }
+    }
+    val cameraPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            // CAMERA granted, теперь запросим RECORD_AUDIO для звука в видео
+            recordPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
         }
     }
     // Старт видеозаписи когда PreviewView готов
