@@ -1,6 +1,6 @@
 package com.feder.compose.video
 
-import androidx.compose.animation.core.animateDpAsSize
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.atan2
@@ -64,7 +65,7 @@ fun RoundVideoNote(
         }
     }
 
-    val sizeDp by animateDpAsSize(
+    val sizeDp by animateDpAsState(
         targetValue = if (expanded) 280.dp else 200.dp,
         animationSpec = tween(250),
         label = "roundSize"
@@ -74,7 +75,7 @@ fun RoundVideoNote(
     val durationSec = player.duration / 1000
 
     Box(
-        modifier = Modifier.size(sizeDp + if (expanded) 20.dp else 0.dp),
+        modifier = Modifier.size(sizeDp + (if (expanded) 20.dp else 0.dp)),
         contentAlignment = Alignment.Center
     ) {
         // Прогресс-ринг (только когда expanded)
@@ -123,6 +124,8 @@ fun RoundVideoNote(
 
         // Drag по рингу = перемотка (только expanded)
         if (expanded) {
+            val density = LocalDensity.current
+            val ringRadiusPx = with(density) { (sizeDp + 20.dp).toPx() } / 2f
             Box(
                 modifier = Modifier.fillMaxSize().pointerInput(player.duration) {
                     detectDragGestures { change, _ ->
@@ -130,8 +133,7 @@ fun RoundVideoNote(
                         val dx = change.position.x - center.x
                         val dy = change.position.y - center.y
                         val dist = kotlin.math.sqrt(dx * dx + dy * dy)
-                        val ringRadius = (sizeDp.toPx() + 20.dp.toPx()) / 2f
-                        if (dist > ringRadius * 0.7f) {
+                        if (dist > ringRadiusPx * 0.7f) {
                             var angle = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat() + 90f
                             if (angle < 0) angle += 360f
                             player.seekTo((angle / 360f * player.duration).toInt())
@@ -166,7 +168,7 @@ fun RoundVideoNote(
         // Timestamp (expanded)
         if (expanded) {
             Text(
-                time + if (isMine) " ✓✓" else "",
+                time + (if (isMine) " ✓✓" else ""),
                 color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 2.dp)
             )
