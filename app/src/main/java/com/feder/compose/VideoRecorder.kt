@@ -90,6 +90,12 @@ class VideoRecorder(private val context: Context) {
         val dur = durationSec
         return try {
             rec.stop()
+            // Ждём финализации файла CameraX (до 2 сек)
+            var waitCount = 0
+            while (f != null && (!f.exists() || f.length() == 0L) && waitCount < 20) {
+                Thread.sleep(100)
+                waitCount++
+            }
             recording = null
             cameraProvider?.unbindAll()
             cameraProvider = null
