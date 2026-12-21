@@ -44,8 +44,9 @@ fun RoundVideoNote(
     var expanded by remember { mutableStateOf(false) }
 
     val fullVideoUrl = remember(videoUrl, token) {
-        val fileName = videoUrl.substringAfterLast("/")
-        "http://2.26.71.102:8018/videos/$fileName?token=$token"
+        val clean = videoUrl.trim().trim('"')
+        if (clean.startsWith("http")) clean.replace(":8014/", ":8012/") + "?token=$token"
+        else "http://2.26.71.102:8012/" + clean.trimStart('/') + "?token=$token"
     }
 
     LaunchedEffect(fullVideoUrl) { player.prepare(fullVideoUrl) }

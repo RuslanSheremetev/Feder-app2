@@ -2369,6 +2369,9 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             if (url != null) {
                                 repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = if (isVideoNote) "video_note" else "audio", isRead = false))
                             }
+                            if (url != null && isVideoNote) {
+                                wsManager?.send(gson.toJson(mapOf("type" to "message", "text" to "", "to" to chatUsername, "image_urls" to listOf(url), "message_type" to "video_note")))
+                            }
                             withContext(kotlinx.coroutines.Dispatchers.Main) {
                                 if (url != null) messages = messages.map { if (it.id == localId) it.copy(status = "sent", imageUrls = listOf(url)) else it }
                                 file.delete()
@@ -3956,6 +3959,26 @@ MessageBubble(
         val lpf = lockedPreviewFile
         if (lpf != null && !isRecording) {
             Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = 8.dp)) {
+                if (lpf.name.endsWith(".mp4")) {
+                    com.feder.compose.video.VideoPreviewBar(file = lpf, onDismiss = { lockedPreviewFile = null; lpf.delete() }, onSend = { vidFile ->
+                        lockedPreviewFile = null
+                        val localId = System.currentTimeMillis()
+                        val now = localId / 1000
+                        val nowStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+                        messages = messages + MsgItem(myUsername, chatUsername, "", nowStr, "pending", now, id = localId, imageUrls = listOf("LOCAL:" + vidFile.absolutePath), messageType = "video_note")
+                        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                            val url = try { com.feder.compose.VideoUploader.uploadVideo(vidFile.inputStream(), vidFile.name, token, chatUsername) } catch (e: Exception) { null }
+                            if (url != null) {
+                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = "video_note", isRead = false))
+                                wsManager?.send(gson.toJson(mapOf("type" to "message", "text" to "", "to" to chatUsername, "image_urls" to listOf(url), "message_type" to "video_note")))
+                            }
+                            withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                if (url != null) messages = messages.map { if (it.id == localId) it.copy(status = "sent", imageUrls = listOf(url)) else it }
+                                vidFile.delete()
+                            }
+                        }
+                    })
+                } else {
                 Surface(shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, shadowElevation = 4.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                     VoicePreviewSheet(file = lpf, onDismiss = { lockedPreviewFile = null; lpf.delete() }, onSend = { trimmed ->
                         lockedPreviewFile = null
@@ -3978,6 +4001,7 @@ MessageBubble(
                             }
                         }
                     })
+                }
                 }
             }
         }
