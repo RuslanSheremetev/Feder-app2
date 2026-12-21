@@ -47,9 +47,8 @@ fun RoundVideoNote(
     var expanded by remember { mutableStateOf(false) }
 
     val fullVideoUrl = remember(videoUrl, token) {
-        val clean = videoUrl.trim().trim('"')
-        if (clean.startsWith("http")) clean.replace(":8014/", ":8012/") + "?token=$token"
-        else "http://2.26.71.102:8012/" + clean.trimStart('/') + "?token=$token"
+        val fileName = videoUrl.substringAfterLast("/")
+        "http://2.26.71.102:8018/videos/$fileName?token=$token"
     }
 
     LaunchedEffect(fullVideoUrl) { player.prepare(fullVideoUrl) }
@@ -75,31 +74,13 @@ fun RoundVideoNote(
     val durationSec = player.duration / 1000
 
     Box(
-        modifier = Modifier.size(sizeDp + (if (expanded) 20.dp else 0.dp)),
+        modifier = Modifier.size(sizeDp),
         contentAlignment = Alignment.Center
     ) {
-        // Прогресс-ринг (только когда expanded)
-        if (expanded) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val strokeW = ringWidth.toPx()
-                val diameter = size.minDimension - strokeW
-                val topLeft = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
-                val arcSize = Size(diameter, diameter)
-                drawArc(Color.White.copy(alpha = 0.25f), -90f, 360f, false, topLeft, arcSize, style = Stroke(strokeW, cap = StrokeCap.Round))
-                if (progress > 0f) {
-                    drawArc(Color.White, -90f, 360f * progress, false, topLeft, arcSize, style = Stroke(strokeW, cap = StrokeCap.Round))
-                    val angle = Math.toRadians((-90f + 360f * progress).toDouble())
-                    val cx = size.width / 2 + (diameter / 2) * cos(angle).toFloat()
-                    val cy = size.height / 2 + (diameter / 2) * sin(angle).toFloat()
-                    drawCircle(Color.White, strokeW * 1.8f, Offset(cx, cy))
-                }
-            }
-        }
-
         // Видео
         Box(
             modifier = Modifier
-                .size(sizeDp)
+                .fillMaxSize()
                 .clip(CircleShape)
                 .background(Color.Black)
                 .pointerInput(Unit) {
@@ -122,10 +103,31 @@ fun RoundVideoNote(
             )
         }
 
+        // Прогресс-ринг ПОВЕРХ видео на краю круга (как Telegram)
+        if (expanded) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val strokeW = ringWidth.toPx()
+                val radius = (size.minDimension - strokeW) / 2f
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val topLeft = Offset(center.x - radius, center.y - radius)
+                val arcSize = Size(radius * 2, radius * 2)
+                // Фон ринга
+                drawArc(Color.White.copy(alpha = 0.3f), -90f, 360f, false, topLeft, arcSize, style = Stroke(strokeW, cap = StrokeCap.Round))
+                // Прогресс
+                if (progress > 0f) {
+                    drawArc(Color.White, -90f, 360f * progress, false, topLeft, arcSize, style = Stroke(strokeW, cap = StrokeCap.Round))
+                    val angle = Math.toRadians((-90f + 360f * progress).toDouble())
+                    val cx = center.x + radius * cos(angle).toFloat()
+                    val cy = center.y + radius * sin(angle).toFloat()
+                    drawCircle(Color.White, strokeW * 2f, Offset(cx, cy))
+                }
+            }
+        }
+
         // Drag по рингу = перемотка (только expanded)
         if (expanded) {
             val density = LocalDensity.current
-            val ringRadiusPx = with(density) { (sizeDp + 20.dp).toPx() } / 2f
+            val ringRadiusPx = with(density) { sizeDp.toPx() } / 2f
             Box(
                 modifier = Modifier.fillMaxSize().pointerInput(player.duration) {
                     detectDragGestures { change, _ ->
