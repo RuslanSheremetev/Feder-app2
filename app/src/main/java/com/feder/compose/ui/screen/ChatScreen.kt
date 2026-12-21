@@ -757,18 +757,15 @@ var showMoreMenu by remember { mutableStateOf(false) }
                             }
                         }
                     } else if (isVideoNote) {
-                        Box(Modifier.size(260.dp).clip(CircleShape)) {
-                            com.feder.compose.video.VideoBubble(
-                                videoUrl = firstUrl,
-                                token = token,
-                                isMine = isMine,
-                                time = time,
-                                msgStatus = msg.status,
-                                thumbUrl = null,
-                                isVisible = true,
-                                onLongPress = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onClick?.invoke() }
-                            )
-                        }
+                        com.feder.compose.video.RoundVideoNote(
+                            videoUrl = firstUrl,
+                            token = token,
+                            isMine = isMine,
+                            time = time,
+                            msgStatus = msg.status,
+                            isVisible = true,
+                            onLongPress = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onClick?.invoke() }
+                        )
                     } else if (isVideo) {
                         com.feder.compose.video.VideoBubble(
                             videoUrl = firstUrl,
