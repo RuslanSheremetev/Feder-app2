@@ -728,7 +728,8 @@ var showMoreMenu by remember { mutableStateOf(false) }
                     val firstUrl = msg.imageUrls.first()
                     android.util.Log.d("DEBUG_MEDIA", "firstUrl = $firstUrl")
                     val isAudio = firstUrl.contains(".m4a") || firstUrl.contains("audio_") || firstUrl.contains(".mp3")
-                    val isVideo = firstUrl.contains(".mp4") || firstUrl.contains("video_") || firstUrl.contains(".webm")
+                    val isVideoNote = msg.messageType == "video_note" || firstUrl.contains("round_")
+                    val isVideo = !isVideoNote && (firstUrl.contains(".mp4") || firstUrl.contains("video_") || firstUrl.contains(".webm"))
                     
                     if (isAudio) {
                         Box {
@@ -754,6 +755,19 @@ var showMoreMenu by remember { mutableStateOf(false) }
                             if (selectionMode) {
                                 Box(Modifier.matchParentSize().clickable { onClick?.invoke() })
                             }
+                        }
+                    } else if (isVideoNote) {
+                        Box(Modifier.size(260.dp).clip(CircleShape)) {
+                            com.feder.compose.video.VideoBubble(
+                                videoUrl = firstUrl,
+                                token = token,
+                                isMine = isMine,
+                                time = time,
+                                msgStatus = msg.status,
+                                thumbUrl = null,
+                                isVisible = true,
+                                onLongPress = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onClick?.invoke() }
+                            )
                         }
                     } else if (isVideo) {
                         com.feder.compose.video.VideoBubble(
@@ -2305,9 +2319,9 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
             if (!ch.pressed) recordDragY = 0f
             if (!ch.pressed && isRecordingState.value && !recordLocked) {
                 if (recordOffsetX < -100f) {
-                    audioRecorder.cancel()
+                    if (recordMode == 1) videoRecorder.cancel() else audioRecorder.cancel()
                 } else {
-                    val result = audioRecorder.stop()
+                    val result = if (recordMode == 1) videoRecorder.stop() else audioRecorder.stop()
                     recHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                     if (result != null) {
                         val (file, _) = result
@@ -2316,9 +2330,13 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         val nowStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
                         messages = messages + MsgItem(myUsername, chatUsername, "", nowStr, "pending", now, id = localId, imageUrls = listOf("LOCAL:" + file.absolutePath))
                         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                            val url = try { com.feder.compose.AudioUploader.uploadAudio(file.inputStream(), file.name, token, chatUsername) } catch (e: Exception) { null }
+                            val isVideoNote = recordMode == 1
+                            val url = try {
+                                if (isVideoNote) com.feder.compose.VideoUploader.uploadVideo(file.inputStream(), file.name, token, chatUsername)
+                                else com.feder.compose.AudioUploader.uploadAudio(file.inputStream(), file.name, token, chatUsername)
+                            } catch (e: Exception) { null }
                             if (url != null) {
-                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = "audio", isRead = false))
+                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = if (isVideoNote) "video_note" else "audio", isRead = false))
                             }
                             withContext(kotlinx.coroutines.Dispatchers.Main) {
                                 if (url != null) messages = messages.map { if (it.id == localId) it.copy(status = "sent", imageUrls = listOf(url)) else it }
@@ -3915,9 +3933,13 @@ MessageBubble(
                         val nowStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
                         messages = messages + MsgItem(myUsername, chatUsername, "", nowStr, "pending", now, id = localId, imageUrls = listOf("LOCAL:" + trimmed.absolutePath))
                         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                            val url = try { com.feder.compose.AudioUploader.uploadAudio(trimmed.inputStream(), trimmed.name, token, chatUsername) } catch (e: Exception) { null }
+                            val isVid = trimmed.name.endsWith(".mp4")
+                            val url = try {
+                                if (isVid) com.feder.compose.VideoUploader.uploadVideo(trimmed.inputStream(), trimmed.name, token, chatUsername)
+                                else com.feder.compose.AudioUploader.uploadAudio(trimmed.inputStream(), trimmed.name, token, chatUsername)
+                            } catch (e: Exception) { null }
                             if (url != null) {
-                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = "audio", isRead = false))
+                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = if (isVid) "video_note" else "audio", isRead = false))
                             }
                             withContext(kotlinx.coroutines.Dispatchers.Main) {
                                 if (url != null) messages = messages.map { if (it.id == localId) it.copy(status = "sent", imageUrls = listOf(url)) else it }
