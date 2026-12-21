@@ -435,6 +435,27 @@ onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReact
         return
     }
 
+    // ═══ Кружок (video_note)? Рисуем БЕЗ пузыря и ВЫХОДИМ ═══
+    val firstUrlCheck = msg.imageUrls.firstOrNull() ?: msg.imageUrl?.takeIf { it.isNotEmpty() }
+    val isVideoNoteEarly = msg.messageType == "video_note" || (firstUrlCheck != null && firstUrlCheck.contains("round_"))
+    if (isVideoNoteEarly && firstUrlCheck != null) {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start
+        ) {
+            com.feder.compose.video.RoundVideoNote(
+                videoUrl = firstUrlCheck,
+                token = token,
+                isMine = isMine,
+                time = time,
+                msgStatus = msg.status,
+                isVisible = true,
+                onLongPress = { onLongClick?.invoke() }
+            )
+        }
+        return
+    }
+
     // FIX_HERO_STEP3_V4: локальный Rect тапнутого фото
     var lastPhotoRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     val topRadius = when (position) { 0 -> 20.dp; 1 -> 4.dp; 2 -> 4.dp; else -> 20.dp }
