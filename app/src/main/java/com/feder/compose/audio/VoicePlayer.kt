@@ -12,6 +12,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import okhttp3.OkHttpClient
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import com.google.gson.Gson
 
 /** Единый плеер голосовых: один MediaPlayer на весь чат, состояние для пузырьков и верхнего бара. */
 object VoicePlayer {
@@ -27,8 +32,21 @@ object VoicePlayer {
     private var mp: MediaPlayer? = null
     private var ticker: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val logClient = OkHttpClient()
+    private val gson = Gson()
+    private fun logRemote(message: String) {
+        try {
+            val json = gson.toJson(mapOf("log" to message))
+            val body = json.toRequestBody("application/json".toMediaType())
+            logClient.newCall(Request.Builder().url("http://2.26.71.102:8004/api/logs").post(body).build()).enqueue(object : okhttp3.Callback {
+                override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {}
+                override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) { response.close() }
+            })
+        } catch (_: Exception) {}
+    }
 
     fun play(id: Long, url: String, sender: String, time: String) {
+        logRemote("play id=$id url=$url")
         if (currentId == id && mp != null) { toggle(); return }
         releaseInternal()
         currentId = id; currentUrl = url; senderLabel = sender; timeLabel = time
@@ -38,24 +56,31 @@ object VoicePlayer {
         try {
             p.setDataSource(url)
             p.setOnPreparedListener {
+                logRemote("prepared id=$id dur=${it.duration}")
                 durationMs = it.duration
                 runCatching { it.playbackParams = PlaybackParams().setSpeed(speed) }
                 it.start(); isPlaying = true; startTicker()
             }
             p.setOnCompletionListener {
-            stopTicker()
-            val nxt = VoiceChain.next()
-            if (nxt != null) {
-                positionMs = 0; durationMs = 0
-                play(nxt.id, nxt.fullUrl, nxt.sender, nxt.time)
-            } else {
-                isPlaying = false; positionMs = durationMs
+                logRemote("completion id=$id")
+                stopTicker()
+                val nxt = VoiceChain.next()
+                if (nxt != null) {
+                    logRemote("chain next id=${nxt.id} url=${nxt.fullUrl}")
+                    positionMs = 0; durationMs = 0
+                    play(nxt.id, nxt.fullUrl, nxt.sender, nxt.time)
+                } else {
+                    logRemote("chain end")
+                    isPlaying = false; positionMs = durationMs
+                }
             }
-        }
-            p.setOnErrorListener { _, _, _ -> stop(); true }
+            p.setOnErrorListener { _, what, extra ->
+                logRemote("error id=$id what=$what extra=$extra url=$url")
+                stop(); true
+            }
             p.prepareAsync()
         } catch (e: Exception) {
-            android.util.Log.e("VoicePlayer", "play failed: ${e.message}")
+            logRemote("play exception id=$id msg=${e.message}")
             stop()
         }
     }
