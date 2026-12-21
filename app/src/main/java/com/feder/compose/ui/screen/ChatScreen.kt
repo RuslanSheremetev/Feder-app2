@@ -435,7 +435,7 @@ onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReact
         return
     }
 
-    // ═══ Кружок (video_note)? Рисуем БЕЗ пузыря и ВЫХОДИМ ═══
+    // ═══ Кружок (video_note)? Без пузыря в обычном режиме, С пузырём в selection ═══
     val firstUrlCheck = msg.imageUrls.firstOrNull() ?: msg.imageUrl?.takeIf { it.isNotEmpty() }
     val isVideoNoteEarly = msg.messageType == "video_note" || (firstUrlCheck != null && firstUrlCheck.contains("round_"))
     if (isVideoNoteEarly && firstUrlCheck != null) {
@@ -456,15 +456,37 @@ onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReact
                     if (isSelected) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
                 }
             }
-            com.feder.compose.video.RoundVideoNote(
-                videoUrl = firstUrlCheck,
-                token = token,
-                isMine = isMine,
-                time = time,
-                msgStatus = msg.status,
-                isVisible = true,
-                onLongPress = { onLongClick?.invoke() }
-            )
+            if (selectionMode) {
+                // В selection mode — в пузыре как все сообщения
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = if (isMine) Primary else SurfaceContainerHigh,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                ) {
+                    Box(Modifier.padding(4.dp)) {
+                        com.feder.compose.video.RoundVideoNote(
+                            videoUrl = firstUrlCheck,
+                            token = token,
+                            isMine = isMine,
+                            time = time,
+                            msgStatus = msg.status,
+                            isVisible = true,
+                            onLongPress = { onLongClick?.invoke() }
+                        )
+                    }
+                }
+            } else {
+                // Обычный режим — без пузыря
+                com.feder.compose.video.RoundVideoNote(
+                    videoUrl = firstUrlCheck,
+                    token = token,
+                    isMine = isMine,
+                    time = time,
+                    msgStatus = msg.status,
+                    isVisible = true,
+                    onLongPress = { onLongClick?.invoke() }
+                )
+            }
         }
         return
     }
