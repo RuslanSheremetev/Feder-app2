@@ -1155,6 +1155,10 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
 
     // ═══ Запись голосовых сообщений ═══
     val audioRecorder = remember { com.feder.compose.AudioRecorder(context.applicationContext) }
+    val videoRecorder = remember { com.feder.compose.VideoRecorder(context.applicationContext) }
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    val videoPreviewView = remember { androidx.camera.view.PreviewView(context.applicationContext).apply { scaleType = androidx.camera.view.PreviewView.ScaleType.FILL_CENTER } }
+    var pendingVideoStart by remember { mutableStateOf(false) }
     var isRecording by remember { mutableStateOf(false) }
     var recordMode by remember { mutableStateOf(0) } // 0=audio, 1=round
     val isRecordingState = rememberUpdatedState(isRecording)
@@ -1167,19 +1171,51 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var voicePreviewFile by remember { mutableStateOf<java.io.File?>(null) }
     var lockedPreviewFile by remember { mutableStateOf<java.io.File?>(null) }
     val recHaptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val cameraPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            // CAMERA granted, теперь запросим RECORD_AUDIO для звука в видео
+            recordPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+        }
+    }
     val recordPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
     ) { granted ->
         android.util.Log.d("ChatScreen", "PERMISSION callback granted=$granted")
         if (granted) {
-            val f = audioRecorder.start()
+            if (recordMode == 1) {
+                // Video: PreviewView уже в дереве, стартуем через LaunchedEffect
+                pendingVideoStart = true
                 recHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-            android.util.Log.d("ChatScreen", "AUDIO start file=${f?.absolutePath}")
+            } else {
+                val f = audioRecorder.start()
+                recHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                android.util.Log.d("ChatScreen", "AUDIO start file=${f?.absolutePath}")
+                if (f != null) {
+                    if (recordReleasedBeforeStart) {
+                        audioRecorder.cancel()
+                        recordReleasedBeforeStart = false
+                    } else {
+                        isRecording = true
+                        recordTimeSec = 0
+                        recordOffsetX = 0f
+                        recordDragY = 0f
+                    }
+                }
+            }
+        }
+    }
+    // Старт видеозаписи когда PreviewView готов
+    LaunchedEffect(pendingVideoStart) {
+        if (pendingVideoStart) {
+            pendingVideoStart = false
+            val f = videoRecorder.start(lifecycleOwner, videoPreviewView)
+            android.util.Log.d("ChatScreen", "VIDEO start file=${f?.absolutePath}")
             if (f != null) {
                 if (recordReleasedBeforeStart) {
-                    audioRecorder.cancel()
+                    videoRecorder.cancel()
                     recordReleasedBeforeStart = false
-                    android.util.Log.d("ChatScreen", "Record start but user already released — cancel")
                 } else {
                     isRecording = true
                     recordTimeSec = 0
@@ -1194,8 +1230,8 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
         if (isRecording) {
             while (isRecording) {
                 kotlinx.coroutines.delay(100L)
-                recordTimeSec = audioRecorder.durationSec
-                recordAmplitude = (audioRecorder.getAmplitude().toFloat() / 32767f).coerceIn(0f, 1f)
+                recordTimeSec = if (recordMode == 1) videoRecorder.durationSec else audioRecorder.durationSec
+                recordAmplitude = if (recordMode == 1) 0f else (audioRecorder.getAmplitude().toFloat() / 32767f).coerceIn(0f, 1f)
             }
         }
     }
@@ -3895,6 +3931,23 @@ MessageBubble(
         // Поле ввода поверх сообщений
         if (!showForward && lockedPreviewFile == null && !selectionMode) {
             if (isRecording) {
+                // ═══ КРУГЛОЕ ПРЕВЬЮ КАМЕРЫ (режим кружка) ═══
+                if (recordMode == 1) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().align(Alignment.Center).padding(bottom = 120.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier.size(260.dp).clip(CircleShape).background(Color.Black),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            androidx.compose.ui.viewinterop.AndroidView(
+                                factory = { videoPreviewView },
+                                modifier = Modifier.fillMaxSize().clip(CircleShape)
+                            )
+                        }
+                    }
+                }
                 // ═══ ПАНЕЛЬ ЗАПИСИ (Telegram-style) ═══
                 Box(modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 4.dp).imePadding().navigationBarsPadding().padding(bottom = 8.dp)) {
                     // Lock floating сверху справа (как в Telegram)
@@ -3937,7 +3990,7 @@ MessageBubble(
                         if (recordLocked) {
                             Box(
                                 modifier = Modifier.size(48.dp).clip(CircleShape).background(Primary).clickable {
-                                    val result = audioRecorder.stop()
+                                    val result = if (recordMode == 1) videoRecorder.stop() else audioRecorder.stop()
                                     isRecording = false
                                     recordLocked = false
                                     if (result != null) { lockedPreviewFile = result.first }
@@ -3953,7 +4006,7 @@ MessageBubble(
                                 }.clip(CircleShape).background(Primary),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(Icons.Filled.Mic, "mic", tint = Color.White, modifier = Modifier.size(26.dp))
+                                Icon(if (recordMode == 1) Icons.Filled.Videocam else Icons.Filled.Mic, "mic", tint = Color.White, modifier = Modifier.size(26.dp))
                             }
                         }
                     }
@@ -4118,7 +4171,11 @@ MessageBubble(
                                             if (!isLong && !isRecordingState.value && System.currentTimeMillis() - startTime >= 400) {
                                                 isLong = true
                                                 android.util.Log.d("ChatScreen", "LONG-PRESS — request RECORD_AUDIO")
-                                                recordPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                                                if (recordMode == 1) {
+                        cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA)
+                    } else {
+                        recordPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                    }
                                             }
                                         } else {
                                             // ОТПУСТИЛИ
