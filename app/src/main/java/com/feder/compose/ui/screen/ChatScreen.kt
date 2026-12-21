@@ -439,10 +439,23 @@ onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReact
     val firstUrlCheck = msg.imageUrls.firstOrNull() ?: msg.imageUrl?.takeIf { it.isNotEmpty() }
     val isVideoNoteEarly = msg.messageType == "video_note" || (firstUrlCheck != null && firstUrlCheck.contains("round_"))
     if (isVideoNoteEarly && firstUrlCheck != null) {
+        val isSelected = selectedMessages.contains(msg.id.toString())
         Row(
-            Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start
+            Modifier.fillMaxWidth().padding(vertical = 4.dp).then(
+                if (selectionMode && isSelected) Modifier.background(Primary.copy(alpha = 0.12f)) else Modifier
+            ).clickable {
+                if (selectionMode) { onLongClick?.invoke() }
+            },
+            horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start,
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            if (selectionMode) {
+                Box(Modifier.padding(start = 8.dp, end = 8.dp).size(24.dp).clip(CircleShape).then(
+                    if (isSelected) Modifier.background(Primary) else Modifier.border(2.dp, OnSurfaceVariant.copy(alpha = 0.5f), CircleShape)
+                ), contentAlignment = Alignment.Center) {
+                    if (isSelected) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                }
+            }
             com.feder.compose.video.RoundVideoNote(
                 videoUrl = firstUrlCheck,
                 token = token,
