@@ -537,7 +537,8 @@ onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReact
         var imageAspectRatio by remember { mutableStateOf<Float?>(null) }
         val firstImageOrAudioUrl = msg.imageUrls.firstOrNull() ?: msg.imageUrl?.takeIf { it.isNotEmpty() }
 val isAudioMsg = firstImageOrAudioUrl != null && (firstImageOrAudioUrl.contains(".m4a") || firstImageOrAudioUrl.contains("audio_") || firstImageOrAudioUrl.contains(".mp3"))
-Box(Modifier.then(when { isAudioMsg -> Modifier.wrapContentWidth(); msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty() -> Modifier.width(280.dp); else -> Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max).widthIn(max = 280.dp) }).then(if (onClick != null) Modifier.pointerInput(msg.id) {
+val isVideoNoteMsg = msg.messageType == "video_note" || (firstImageOrAudioUrl != null && firstImageOrAudioUrl.contains("round_"))
+Box(Modifier.then(when { isAudioMsg || isVideoNoteMsg -> Modifier.wrapContentWidth(); msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty() -> Modifier.width(280.dp); else -> Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max).widthIn(max = 280.dp) }).then(if (onClick != null) Modifier.pointerInput(msg.id) {
             detectTapGestures(
                 onTap = { localOffset ->
                     onTapWithCoords?.invoke(localOffset)
@@ -549,13 +550,13 @@ Box(Modifier.then(when { isAudioMsg -> Modifier.wrapContentWidth(); msg.imageUrl
                     onLongClick?.invoke()
                 }
             )
-        } else Modifier).then(if (isHighlighted && highlightAlpha > 0f) Modifier.background(Color(0xFF339DFF).copy(alpha = 0.35f * highlightAlpha), RoundedCornerShape(ts, te, be, bs)) else Modifier).clip(RoundedCornerShape(ts, te, be, bs)).background(
+        } else Modifier).then(if (isHighlighted && highlightAlpha > 0f) Modifier.background(Color(0xFF339DFF).copy(alpha = 0.35f * highlightAlpha), RoundedCornerShape(ts, te, be, bs)) else Modifier).clip(RoundedCornerShape(ts, te, be, bs)).then(if (isVideoNoteMsg) Modifier else Modifier.background(
             Brush.verticalGradient(
                 colors = if (isMine) listOf(Color(0xFF5EA8FF), Color(0xFF339DFF))
                          else listOf(Color(0xFF3A3A48), Color(0xFF2A2A38))
             )
-        ).then(if (isHighlighted && highlightAlpha > 0f) Modifier.background(Color(0xFF339DFF).copy(alpha = 0.35f * highlightAlpha), RoundedCornerShape(ts, te, be, bs)) else Modifier)) {
-            Column(Modifier.widthIn(max = 280.dp).then(if (isAudioMsg) Modifier else Modifier).padding(if (msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty()) 2.dp else 1.dp)) {
+        )).then(if (isHighlighted && highlightAlpha > 0f) Modifier.background(Color(0xFF339DFF).copy(alpha = 0.35f * highlightAlpha), RoundedCornerShape(ts, te, be, bs)) else Modifier)) {
+            Column(Modifier.widthIn(max = 280.dp).then(if (isAudioMsg) Modifier else Modifier).padding(if (isVideoNoteMsg) 0.dp else if (msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty()) 2.dp else 1.dp)) {
                         // ═══ Reply to story preview ═══
                         // ─── Forwarded from плашка (внутри bubble) ───
                         if (!msg.forwardedFrom.isNullOrEmpty()) {
