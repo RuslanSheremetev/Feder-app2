@@ -102,17 +102,25 @@ fun RoundVideoNote(
 
     Box(
         modifier = Modifier.fillMaxWidth().pointerInput(Unit) {
-            detectTapGestures(onTap = { off ->
-                if (expanded) {
-                    val dx = off.x - size.width / 2f
-                    val dy = off.y - size.height / 2f
-                    if (kotlin.math.sqrt(dx * dx + dy * dy) > size.height / 2f) expanded = false
-                } else {
-                    expanded = true
-                    player.setMuted(false)
-                    player.play()
-                }
-            })
+            detectTapGestures(
+                onTap = { off ->
+                    if (expanded) {
+                        val dx = off.x - size.width / 2f
+                        val dy = off.y - size.height / 2f
+                        val inside = kotlin.math.sqrt(dx * dx + dy * dy) <= size.height / 2f
+                        if (inside) {
+                            if (player.isPlaying) player.pause() else { player.setMuted(false); player.play() }
+                        } else {
+                            expanded = false
+                        }
+                    } else {
+                        expanded = true
+                        player.setMuted(false)
+                        player.play()
+                    }
+                },
+                onLongPress = { onLongPress?.invoke() }
+            )
         },
         contentAlignment = if (expanded) Alignment.Center else if (isMine) Alignment.CenterEnd else Alignment.CenterStart
     ) {
@@ -136,21 +144,6 @@ fun RoundVideoNote(
                 .fillMaxSize()
                 .clip(CircleShape)
                 .background(Color.Black)
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onTap = {
-                            // FIX_TAP_V5: по видео = пауза/плэй (развёрнут) или разворот+плэй (свёрнут)
-                            if (expanded) {
-                                if (player.isPlaying) player.pause() else { player.setMuted(false); player.play() }
-                            } else {
-                                expanded = true
-                                player.setMuted(false)
-                                player.play()
-                            }
-                        },
-                        onLongPress = { onLongPress?.invoke() }
-                    )
-                }
         ) {
             VideoSurface(
                 modifier = Modifier.fillMaxSize(),
@@ -259,23 +252,6 @@ fun RoundVideoNote(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 2.dp)
             )
         }
-        }
-        if (expanded) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(8.dp)
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.12f))
-                    .pointerInput(Unit) { detectTapGestures(onTap = { expanded = false }) },
-                contentAlignment = Alignment.Center
-            ) {
-                Canvas(modifier = Modifier.size(20.dp)) {
-                    drawLine(Color.White, Offset(0f, size.height * 0.35f), Offset(size.width / 2, size.height * 0.65f), 3f)
-                    drawLine(Color.White, Offset(size.width / 2, size.height * 0.65f), Offset(size.width, size.height * 0.35f), 3f)
-                }
-            }
         }
     }
 }
