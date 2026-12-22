@@ -150,7 +150,7 @@ fun RoundVideoNote(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
-                        .offset(x = (-40).dp, y = 4.dp)
+                        .offset(x = (-44).dp, y = 30.dp)
                         .pointerInput(Unit) { detectTapGestures(onTap = { onTranscribe?.invoke() }) }
                 )
             }
