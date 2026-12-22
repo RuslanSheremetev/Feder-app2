@@ -112,7 +112,8 @@ fun RoundVideoNote(
                     detectTapGestures(
                         onTap = {
                             if (expanded) {
-                                expanded = false
+                                // FIX_TAP_PAUSE_V1: тап по развёрнутому = пауза, повторный = продолжить
+                                if (player.isPlaying) player.pause() else player.play()
                             } else {
                                 expanded = true
                             }
