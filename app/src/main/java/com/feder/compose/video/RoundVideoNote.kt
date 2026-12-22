@@ -101,8 +101,13 @@ fun RoundVideoNote(
     val durationSec = player.duration / 1000
 
     Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
+        modifier = Modifier.fillMaxWidth().pointerInput(Unit) {
+            detectTapGestures(onTap = {
+                if (expanded) expanded = false
+                else { expanded = true; player.setMuted(false); player.play() }
+            })
+        },
+        contentAlignment = if (expanded) Alignment.Center else if (isMine) Alignment.CenterEnd else Alignment.CenterStart
     ) {
         Box(modifier = Modifier.size(sizeDp), contentAlignment = Alignment.Center) {
             // FIX_A_BTN_V1: кнопка транскрипции слева снизу (как Telegram), исчезает при развороте
@@ -129,12 +134,8 @@ fun RoundVideoNote(
                 .pointerInput(Unit) {
                     detectTapGestures(
                         onTap = {
-                            if (expanded) {
-                                // FIX_TAP_PAUSE_V1: тап по развёрнутому = пауза, повторный = продолжить
-                                if (player.isPlaying) player.pause() else player.play()
-                            } else {
-                                expanded = true
-                            }
+                            // FIX_TAP_TOGGLE_V3: тап по видео = пауза, повторный = плэй
+                            if (player.isPlaying) player.pause() else { player.setMuted(false); player.play() }
                         },
                         onLongPress = { onLongPress?.invoke() }
                     )
@@ -247,6 +248,23 @@ fun RoundVideoNote(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 2.dp)
             )
         }
+        }
+        if (expanded) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(8.dp)
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.12f))
+                    .pointerInput(Unit) { detectTapGestures(onTap = { expanded = false }) },
+                contentAlignment = Alignment.Center
+            ) {
+                Canvas(modifier = Modifier.size(20.dp)) {
+                    drawLine(Color.White, Offset(0f, size.height * 0.35f), Offset(size.width / 2, size.height * 0.65f), 3f)
+                    drawLine(Color.White, Offset(size.width / 2, size.height * 0.65f), Offset(size.width, size.height * 0.35f), 3f)
+                }
+            }
         }
     }
 }
