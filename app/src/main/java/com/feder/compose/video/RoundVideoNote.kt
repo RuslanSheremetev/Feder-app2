@@ -61,6 +61,8 @@ fun RoundVideoNote(
 ) {
     val player = rememberFederVideoPlayer()
     val roundBringIntoView = remember { BringIntoViewRequester() }
+    val roundDensity = androidx.compose.ui.platform.LocalDensity.current
+    val roundBarExtra = with(roundDensity) { 96.dp.toPx() }
     var expanded by remember { mutableStateOf(false) }
 
     val fullVideoUrl = remember(videoUrl, token) {
@@ -112,8 +114,8 @@ fun RoundVideoNote(
     LaunchedEffect(expanded) { onExpandedChange?.invoke(expanded) }
     LaunchedEffect(expanded) {
         if (expanded) {
-            roundBringIntoView.bringIntoView()
-            androidx.compose.runtime.snapshotFlow { sizeDp }.collect { roundBringIntoView.bringIntoView() }
+            roundBringIntoView.bringIntoView(androidx.compose.ui.geometry.Rect(0f, 0f, 100000f, with(roundDensity) { sizeDp.toPx() } + roundBarExtra))
+            androidx.compose.runtime.snapshotFlow { sizeDp }.collect { roundBringIntoView.bringIntoView(androidx.compose.ui.geometry.Rect(0f, 0f, 100000f, with(roundDensity) { sizeDp.toPx() } + roundBarExtra)) }
         }
     }
     val curPos = seekOverride ?: tick
@@ -123,7 +125,6 @@ fun RoundVideoNote(
     Box(
         modifier = Modifier.fillMaxWidth()
             .bringIntoViewRequester(roundBringIntoView)
-            .padding(bottom = if (expanded) 120.dp else 0.dp)
             .pointerInput(Unit) {
             detectTapGestures(
                 onTap = { off ->
@@ -157,7 +158,7 @@ fun RoundVideoNote(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
-                        .offset(x = (-44).dp, y = 34.dp)
+                        .offset(x = (-56).dp, y = 8.dp)
                         .pointerInput(Unit) { detectTapGestures(onTap = { onTranscribe?.invoke() }) }
                 )
             }
@@ -252,7 +253,7 @@ fun RoundVideoNote(
                 "%d:%02d".format(durationSec / 60, durationSec % 60),
                 color = Color.White, fontSize = 12.sp,
                 modifier = Modifier.align(Alignment.BottomStart)
-                    .offset(x = (-8).dp, y = 34.dp).padding(bottom = 10.dp)
+                    .offset(x = (-20).dp, y = 8.dp).padding(bottom = 10.dp)
                     .background(Color.Black.copy(alpha = 0.5f), CircleShape)
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             )
@@ -278,7 +279,7 @@ fun RoundVideoNote(
         }
         }
         Box(
-            modifier = Modifier.align(Alignment.BottomEnd).offset(x = 8.dp, y = 34.dp)
+            modifier = Modifier.align(Alignment.BottomEnd).offset(x = 20.dp, y = 8.dp)
                 .clip(CircleShape).background(Color.Black.copy(alpha = 0.55f))
                 .padding(horizontal = 10.dp, vertical = 4.dp)
         ) {
