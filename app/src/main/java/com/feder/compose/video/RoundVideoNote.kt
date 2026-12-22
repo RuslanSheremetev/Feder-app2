@@ -1,5 +1,8 @@
 package com.feder.compose.video
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -36,6 +39,7 @@ import kotlin.math.sin
  * - Ещё тап: сворачивается обратно, mute
  * - Drag по рингу: перемотка
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun RoundVideoNote(
     videoUrl: String,
@@ -45,9 +49,11 @@ fun RoundVideoNote(
     msgStatus: String,
     isVisible: Boolean = true,
     onLongPress: (() -> Unit)? = null,
-    onTranscribe: (() -> Unit)? = null
+    onTranscribe: (() -> Unit)? = null,
+    onExpandedChange: ((Boolean) -> Unit)? = null
 ) {
     val player = rememberFederVideoPlayer()
+    val roundBringIntoView = remember { BringIntoViewRequester() }
     var expanded by remember { mutableStateOf(false) }
 
     val fullVideoUrl = remember(videoUrl, token) {
@@ -96,12 +102,19 @@ fun RoundVideoNote(
             delay(50)
         }
     }
+    LaunchedEffect(expanded) { onExpandedChange?.invoke(expanded) }
+    LaunchedEffect(expanded) {
+        if (expanded) { kotlinx.coroutines.delay(320); roundBringIntoView.bringIntoView() }
+    }
     val curPos = seekOverride ?: tick
     val progress = if (player.duration > 0) (curPos.toFloat() / player.duration.toFloat()).coerceIn(0f, 1f) else 0f
     val durationSec = player.duration / 1000
 
     Box(
-        modifier = Modifier.fillMaxWidth().pointerInput(Unit) {
+        modifier = Modifier.fillMaxWidth()
+            .padding(bottom = if (expanded) 96.dp else 0.dp)
+            .bringIntoViewRequester(roundBringIntoView)
+            .pointerInput(Unit) {
             detectTapGestures(
                 onTap = { off ->
                     if (expanded) {
