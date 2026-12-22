@@ -102,9 +102,16 @@ fun RoundVideoNote(
 
     Box(
         modifier = Modifier.fillMaxWidth().pointerInput(Unit) {
-            detectTapGestures(onTap = {
-                if (expanded) expanded = false
-                else { expanded = true; player.setMuted(false); player.play() }
+            detectTapGestures(onTap = { off ->
+                if (expanded) {
+                    val dx = off.x - size.width / 2f
+                    val dy = off.y - size.height / 2f
+                    if (kotlin.math.sqrt(dx * dx + dy * dy) > size.height / 2f) expanded = false
+                } else {
+                    expanded = true
+                    player.setMuted(false)
+                    player.play()
+                }
             })
         },
         contentAlignment = if (expanded) Alignment.Center else if (isMine) Alignment.CenterEnd else Alignment.CenterStart
@@ -134,7 +141,7 @@ fun RoundVideoNote(
                 .pointerInput(Unit) {
                     detectTapGestures(
                         onTap = {
-                            // FIX_EXPAND_V4: свёрнутый тап = разворот+плэй; развёрнутый тап = пауза/плэй
+                            // FIX_TAP_V5: по видео = пауза/плэй (развёрнут) или разворот+плэй (свёрнут)
                             if (expanded) {
                                 if (player.isPlaying) player.pause() else { player.setMuted(false); player.play() }
                             } else {
