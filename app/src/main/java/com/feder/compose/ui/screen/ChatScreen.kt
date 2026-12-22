@@ -4045,13 +4045,38 @@ MessageBubble(
                         contentAlignment = Alignment.Center
                     ) {
                         Box(
-                            modifier = Modifier.size(roundSize).clip(CircleShape).background(Color.Black),
+                            modifier = Modifier
+                                .size(roundSize + 36.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFF1F1F1F)),
                             contentAlignment = Alignment.Center
                         ) {
-                            androidx.compose.ui.viewinterop.AndroidView(
-                                factory = { videoPreviewView },
-                                modifier = Modifier.fillMaxSize().clip(CircleShape)
-                            )
+                            Box(
+                                modifier = Modifier.size(roundSize).clip(CircleShape).background(Color.Black),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                androidx.compose.ui.viewinterop.AndroidView(
+                                    factory = { videoPreviewView },
+                                    modifier = Modifier.fillMaxSize().clip(CircleShape)
+                                )
+                            }
+                            // FIX_REC_RING_V1: белое кольцо прогресса записи (как в Telegram, заполняется за 60с)
+                            val recProgress = (recordTimeSec / 60f).coerceIn(0f, 1f)
+                            androidx.compose.foundation.Canvas(modifier = Modifier.size(roundSize + 36.dp)) {
+                                val strokeW = 5.dp.toPx()
+                                val radius = (size.minDimension - strokeW) / 2f
+                                val center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+                                val topLeft = androidx.compose.ui.geometry.Offset(center.x - radius, center.y - radius)
+                                val arcSize = androidx.compose.ui.geometry.Size(radius * 2, radius * 2)
+                                drawArc(Color.White.copy(alpha = 0.25f), -90f, 360f, false, topLeft, arcSize, style = androidx.compose.ui.graphics.drawscope.Stroke(strokeW, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                                if (recProgress > 0f) {
+                                    drawArc(Color.White, -90f, 360f * recProgress, false, topLeft, arcSize, style = androidx.compose.ui.graphics.drawscope.Stroke(strokeW, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                                    val angle = Math.toRadians((-90f + 360f * recProgress).toDouble())
+                                    drawCircle(Color.White, strokeW * 1.6f, androidx.compose.ui.geometry.Offset(
+                                        center.x + radius * kotlin.math.cos(angle).toFloat(),
+                                        center.y + radius * kotlin.math.sin(angle).toFloat()))
+                                }
+                            }
                         }
                     }
                 }
