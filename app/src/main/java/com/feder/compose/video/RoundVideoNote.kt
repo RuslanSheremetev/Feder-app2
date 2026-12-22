@@ -62,8 +62,20 @@ fun RoundVideoNote(
     LaunchedEffect(expanded) {
         if (player.isPrepared) {
             player.setMuted(!expanded)
-            if (expanded && !player.isPlaying) player.play()
+            if (expanded) {
+                player.seekTo(0)
+                if (!player.isPlaying) player.play()
+            }
         }
+    }
+
+    // FIX_AUTOCOLLAPSE_V1: после окончания проигрывания кружок сворачивается обратно (как в Telegram)
+    DisposableEffect(player) {
+        player.onCompleted = {
+            expanded = false
+            player.seekTo(0)
+        }
+        onDispose { player.onCompleted = null }
     }
 
     val sizeDp by animateDpAsState(
@@ -117,7 +129,7 @@ fun RoundVideoNote(
         }
 
         // Прогресс-ринг ПОВЕРХ видео на краю круга (как Telegram)
-        if (true) {
+        if (expanded) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val strokeW = ringWidth.toPx()
                 val radius = (size.minDimension - strokeW) / 2f
