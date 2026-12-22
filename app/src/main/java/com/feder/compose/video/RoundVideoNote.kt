@@ -134,8 +134,14 @@ fun RoundVideoNote(
                 .pointerInput(Unit) {
                     detectTapGestures(
                         onTap = {
-                            // FIX_TAP_TOGGLE_V3: тап по видео = пауза, повторный = плэй
-                            if (player.isPlaying) player.pause() else { player.setMuted(false); player.play() }
+                            // FIX_EXPAND_V4: свёрнутый тап = разворот+плэй; развёрнутый тап = пауза/плэй
+                            if (expanded) {
+                                if (player.isPlaying) player.pause() else { player.setMuted(false); player.play() }
+                            } else {
+                                expanded = true
+                                player.setMuted(false)
+                                player.play()
+                            }
                         },
                         onLongPress = { onLongPress?.invoke() }
                     )
