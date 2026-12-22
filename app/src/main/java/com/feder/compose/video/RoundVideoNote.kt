@@ -279,8 +279,8 @@ fun RoundVideoNote(
         }
         Box(
             modifier = Modifier.align(Alignment.BottomEnd).offset(x = 8.dp, y = 34.dp)
-                .clip(CircleShape).background(Color.Black.copy(alpha = 0.45f))
-                .padding(horizontal = 8.dp, vertical = 3.dp)
+                .clip(CircleShape).background(Color.Black.copy(alpha = 0.55f))
+                .padding(horizontal = 10.dp, vertical = 4.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(time, color = Color.White, fontSize = 11.sp)
@@ -288,7 +288,7 @@ fun RoundVideoNote(
                 Icon(
                     imageVector = if (msgStatus == "read") Icons.Filled.DoneAll else Icons.Filled.Done,
                     contentDescription = null,
-                    tint = if (msgStatus == "read") Color(0xFF4CAF50) else Color.White.copy(alpha = 0.7f),
+                    tint = Color.White,
                     modifier = Modifier.size(14.dp)
                 )
             }
