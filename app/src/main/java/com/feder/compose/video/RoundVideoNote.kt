@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -72,7 +73,7 @@ fun RoundVideoNote(
     )
     val ringWidth = 4.dp
     val scope = rememberCoroutineScope()
-    var tick by remember { mutableIntStateOf(0) }
+    var tick by remember { mutableStateOf(0) }
     var isSeeking by remember { mutableStateOf(false) }
     var seekOverride by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(player) {
