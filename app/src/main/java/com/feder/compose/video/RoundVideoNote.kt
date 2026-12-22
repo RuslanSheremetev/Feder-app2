@@ -1,5 +1,12 @@
 package com.feder.compose.video
 
+import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -150,7 +157,7 @@ fun RoundVideoNote(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
-                        .offset(x = (-44).dp, y = 30.dp)
+                        .offset(x = (-44).dp, y = 34.dp)
                         .pointerInput(Unit) { detectTapGestures(onTap = { onTranscribe?.invoke() }) }
                 )
             }
@@ -244,7 +251,8 @@ fun RoundVideoNote(
             Text(
                 "%d:%02d".format(durationSec / 60, durationSec % 60),
                 color = Color.White, fontSize = 12.sp,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp)
+                modifier = Modifier.align(Alignment.BottomStart)
+                    .offset(x = (-8).dp, y = 34.dp).padding(bottom = 10.dp)
                     .background(Color.Black.copy(alpha = 0.5f), CircleShape)
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             )
@@ -268,6 +276,22 @@ fun RoundVideoNote(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 2.dp)
             )
         }
+        }
+        Box(
+            modifier = Modifier.align(Alignment.BottomEnd).offset(x = 8.dp, y = 34.dp)
+                .clip(CircleShape).background(Color.Black.copy(alpha = 0.45f))
+                .padding(horizontal = 8.dp, vertical = 3.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(time, color = Color.White, fontSize = 11.sp)
+                Spacer(Modifier.width(2.dp))
+                Icon(
+                    imageVector = if (msgStatus == "read") Icons.Filled.DoneAll else Icons.Filled.Done,
+                    contentDescription = null,
+                    tint = if (msgStatus == "read") Color(0xFF4CAF50) else Color.White.copy(alpha = 0.7f),
+                    modifier = Modifier.size(14.dp)
+                )
+            }
         }
     }
 }
