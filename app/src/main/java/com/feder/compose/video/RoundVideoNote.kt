@@ -104,7 +104,10 @@ fun RoundVideoNote(
     }
     LaunchedEffect(expanded) { onExpandedChange?.invoke(expanded) }
     LaunchedEffect(expanded) {
-        if (expanded) { kotlinx.coroutines.delay(320); roundBringIntoView.bringIntoView() }
+        if (expanded) {
+            roundBringIntoView.bringIntoView()
+            androidx.compose.runtime.snapshotFlow { sizeDp }.collect { roundBringIntoView.bringIntoView() }
+        }
     }
     val curPos = seekOverride ?: tick
     val progress = if (player.duration > 0) (curPos.toFloat() / player.duration.toFloat()).coerceIn(0f, 1f) else 0f
