@@ -4034,16 +4034,18 @@ MessageBubble(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.75f))
+                        .background(Color.Black.copy(alpha = 0.95f))
                 )
                 // ═══ КРУГЛОЕ ПРЕВЬЮ КАМЕРЫ (режим кружка) ═══
                 if (recordMode == 1) {
+                    val _cfg = androidx.compose.ui.platform.LocalConfiguration.current
+                    val roundSize = (minOf(_cfg.screenWidthDp, _cfg.screenHeightDp) - 48).dp
                     Box(
-                        modifier = Modifier.fillMaxWidth().align(Alignment.Center).padding(bottom = 120.dp),
+                        modifier = Modifier.fillMaxWidth().align(Alignment.Center),
                         contentAlignment = Alignment.Center
                     ) {
                         Box(
-                            modifier = Modifier.size(260.dp).clip(CircleShape).background(Color.Black),
+                            modifier = Modifier.size(roundSize).clip(CircleShape).background(Color.Black),
                             contentAlignment = Alignment.Center
                         ) {
                             androidx.compose.ui.viewinterop.AndroidView(
