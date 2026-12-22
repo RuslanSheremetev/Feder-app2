@@ -79,7 +79,7 @@ fun RoundVideoNote(
     }
 
     val sizeDp by animateDpAsState(
-        targetValue = if (expanded) 280.dp else 200.dp,
+        targetValue = if (expanded) (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp - 32).dp else 200.dp,
         animationSpec = tween(250),
         label = "roundSize"
     )
@@ -99,9 +99,10 @@ fun RoundVideoNote(
     val durationSec = player.duration / 1000
 
     Box(
-        modifier = Modifier.size(sizeDp),
+        modifier = Modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
+        Box(modifier = Modifier.size(sizeDp), contentAlignment = Alignment.Center) {
         // Видео
         Box(
             modifier = Modifier
@@ -228,6 +229,7 @@ fun RoundVideoNote(
                 color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 2.dp)
             )
+        }
         }
     }
 }
