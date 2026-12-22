@@ -22,6 +22,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -70,7 +71,18 @@ fun RoundVideoNote(
         label = "roundSize"
     )
     val ringWidth = 4.dp
-    val progress = if (player.duration > 0) (player.position.toFloat() / player.duration.toFloat()).coerceIn(0f, 1f) else 0f
+    val scope = rememberCoroutineScope()
+    var tick by remember { mutableIntStateOf(0) }
+    var isSeeking by remember { mutableStateOf(false) }
+    var seekOverride by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(player) {
+        while (true) {
+            if (!isSeeking) tick = player.position
+            delay(50)
+        }
+    }
+    val curPos = seekOverride ?: tick
+    val progress = if (player.duration > 0) (curPos.toFloat() / player.duration.toFloat()).coerceIn(0f, 1f) else 0f
     val durationSec = player.duration / 1000
 
     Box(
@@ -104,7 +116,7 @@ fun RoundVideoNote(
         }
 
         // Прогресс-ринг ПОВЕРХ видео на краю круга (как Telegram)
-        if (expanded) {
+        if (true) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val strokeW = ringWidth.toPx()
                 val radius = (size.minDimension - strokeW) / 2f
@@ -130,15 +142,43 @@ fun RoundVideoNote(
             val ringRadiusPx = with(density) { sizeDp.toPx() } / 2f
             Box(
                 modifier = Modifier.fillMaxSize().pointerInput(player.duration) {
-                    detectDragGestures { change, _ ->
-                        val center = Offset(size.width / 2f, size.height / 2f)
-                        val dx = change.position.x - center.x
-                        val dy = change.position.y - center.y
-                        val dist = kotlin.math.sqrt(dx * dx + dy * dy)
-                        if (dist > ringRadiusPx * 0.7f) {
+                    var lastSeekAt = 0L
+                    detectDragGestures(
+                        onDragStart = { pos ->
+                            val center = Offset(size.width / 2f, size.height / 2f)
+                            val dx = pos.x - center.x
+                            val dy = pos.y - center.y
+                            val dist = kotlin.math.sqrt(dx * dx + dy * dy)
+                            if (dist > ringRadiusPx * 0.55f) {
+                                isSeeking = true
+                                seekOverride = player.position
+                            }
+                        },
+                        onDragEnd = {
+                            if (isSeeking) {
+                                seekOverride?.let { player.seekTo(it) }
+                                isSeeking = false
+                                scope.launch { delay(250); seekOverride = null }
+                            }
+                        },
+                        onDragCancel = {
+                            isSeeking = false
+                            seekOverride = null
+                        }
+                    ) { change, _ ->
+                        if (isSeeking) {
+                            val center = Offset(size.width / 2f, size.height / 2f)
+                            val dx = change.position.x - center.x
+                            val dy = change.position.y - center.y
                             var angle = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat() + 90f
                             if (angle < 0) angle += 360f
-                            player.seekTo((angle / 360f * player.duration).toInt())
+                            val target = (angle / 360f * player.duration).toInt()
+                            seekOverride = target
+                            val now = System.currentTimeMillis()
+                            if (now - lastSeekAt > 120) {
+                                player.seekTo(target)
+                                lastSeekAt = now
+                            }
                             change.consume()
                         }
                     }
