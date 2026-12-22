@@ -117,20 +117,18 @@ fun RoundVideoNote(
         contentAlignment = if (expanded) Alignment.Center else if (isMine) Alignment.CenterEnd else Alignment.CenterStart
     ) {
         Box(modifier = Modifier.size(sizeDp), contentAlignment = Alignment.Center) {
-            // FIX_A_BTN_V1: кнопка транскрипции слева снизу (как Telegram), исчезает при развороте
+            // FIX_A_TXT_V2: только буква →A без зелёного круга, слева снизу, только в свёрнутом виде
             if (!expanded) {
-                Box(
+                Text(
+                    "→A",
+                    color = Color(0xFF34C759),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
-                        .offset(x = (-44).dp, y = 8.dp)
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF34C759))
-                        .pointerInput(Unit) { detectTapGestures(onTap = { onTranscribe?.invoke() }) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("→A", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                }
+                        .offset(x = (-40).dp, y = 4.dp)
+                        .pointerInput(Unit) { detectTapGestures(onTap = { onTranscribe?.invoke() }) }
+                )
             }
         // Видео
         Box(
