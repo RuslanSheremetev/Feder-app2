@@ -441,9 +441,7 @@ onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReact
     if (isVideoNoteEarly && firstUrlCheck != null) {
         val isSelected = selectedMessages.contains(msg.id.toString())
         Row(
-            Modifier.fillMaxWidth().padding(vertical = 4.dp).then(
-                if (selectionMode && isSelected) Modifier.background(Primary.copy(alpha = 0.12f)) else Modifier
-            ).clickable {
+            Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable {
                 if (selectionMode) { onLongClick?.invoke() }
             },
             horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start,
