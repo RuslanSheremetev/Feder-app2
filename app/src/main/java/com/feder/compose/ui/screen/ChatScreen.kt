@@ -4030,6 +4030,12 @@ MessageBubble(
         // Поле ввода поверх сообщений
         if (!showForward && lockedPreviewFile == null && !selectionMode) {
             if (isRecording) {
+                // Тёмный фон при записи кружка
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.75f))
+                )
                 // ═══ КРУГЛОЕ ПРЕВЬЮ КАМЕРЫ (режим кружка) ═══
                 if (recordMode == 1) {
                     Box(
