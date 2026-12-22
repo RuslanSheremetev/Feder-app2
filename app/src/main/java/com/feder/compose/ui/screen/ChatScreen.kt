@@ -4039,30 +4039,25 @@ MessageBubble(
                 // ═══ КРУГЛОЕ ПРЕВЬЮ КАМЕРЫ (режим кружка) ═══
                 if (recordMode == 1) {
                     val _cfg = androidx.compose.ui.platform.LocalConfiguration.current
-                    val roundSize = (minOf(_cfg.screenWidthDp, _cfg.screenHeightDp) - 48).dp
+                    val roundSize = (_cfg.screenWidthDp - 12).dp
                     Box(
                         modifier = Modifier.fillMaxWidth().align(Alignment.Center),
                         contentAlignment = Alignment.Center
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(roundSize + 36.dp)
+                                .size(roundSize)
                                 .clip(CircleShape)
-                                .background(Color(0xFF1F1F1F)),
+                                .background(Color.Black),
                             contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                modifier = Modifier.size(roundSize).clip(CircleShape).background(Color.Black),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                androidx.compose.ui.viewinterop.AndroidView(
-                                    factory = { videoPreviewView },
-                                    modifier = Modifier.fillMaxSize().clip(CircleShape)
-                                )
-                            }
+                            androidx.compose.ui.viewinterop.AndroidView(
+                                factory = { videoPreviewView },
+                                modifier = Modifier.fillMaxSize().clip(CircleShape)
+                            )
                             // FIX_REC_RING_V1: белое кольцо прогресса записи (как в Telegram, заполняется за 60с)
                             val recProgress = (recordTimeSec / 60f).coerceIn(0f, 1f)
-                            androidx.compose.foundation.Canvas(modifier = Modifier.size(roundSize + 36.dp)) {
+                            androidx.compose.foundation.Canvas(modifier = Modifier.size(roundSize)) {
                                 val strokeW = 5.dp.toPx()
                                 val radius = (size.minDimension - strokeW) / 2f
                                 val center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
