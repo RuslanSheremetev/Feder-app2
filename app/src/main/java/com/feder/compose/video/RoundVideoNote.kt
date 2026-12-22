@@ -112,8 +112,8 @@ fun RoundVideoNote(
 
     Box(
         modifier = Modifier.fillMaxWidth()
-            .padding(bottom = if (expanded) 96.dp else 0.dp)
             .bringIntoViewRequester(roundBringIntoView)
+            .padding(bottom = if (expanded) 120.dp else 0.dp)
             .pointerInput(Unit) {
             detectTapGestures(
                 onTap = { off ->
