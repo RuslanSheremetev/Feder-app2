@@ -450,43 +450,17 @@ onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReact
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (selectionMode) {
-                Box(Modifier.padding(start = 8.dp, end = 8.dp).size(24.dp).clip(CircleShape).then(
-                    if (isSelected) Modifier.background(Primary) else Modifier.border(2.dp, OnSurfaceVariant.copy(alpha = 0.5f), CircleShape)
-                ), contentAlignment = Alignment.Center) {
-                    if (isSelected) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
-                }
             }
-            if (selectionMode) {
-                // В selection mode — в пузыре как все сообщения
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = if (isMine) Primary else SurfaceContainerHigh,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                ) {
-                    Box(Modifier.padding(4.dp)) {
-                        com.feder.compose.video.RoundVideoNote(
-                            videoUrl = firstUrlCheck,
-                            token = token,
-                            isMine = isMine,
-                            time = time,
-                            msgStatus = msg.status,
-                            isVisible = true,
-                            onLongPress = { onLongClick?.invoke() }
-                        )
-                    }
-                }
-            } else {
-                // Обычный режим — без пузыря
-                com.feder.compose.video.RoundVideoNote(
-                    videoUrl = firstUrlCheck,
-                    token = token,
-                    isMine = isMine,
-                    time = time,
-                    msgStatus = msg.status,
-                    isVisible = true,
-                    onLongPress = { onLongClick?.invoke() }
-                )
-            }
+            // Selection mode — кружок без пузыря (галочку даёт строка списка)
+            com.feder.compose.video.RoundVideoNote(
+                videoUrl = firstUrlCheck,
+                token = token,
+                isMine = isMine,
+                time = time,
+                msgStatus = msg.status,
+                isVisible = true,
+                onLongPress = { onLongClick?.invoke() }
+            )
         }
         return
     }
