@@ -43,7 +43,8 @@ fun RoundVideoNote(
     time: String,
     msgStatus: String,
     isVisible: Boolean = true,
-    onLongPress: (() -> Unit)? = null
+    onLongPress: (() -> Unit)? = null,
+    onTranscribe: (() -> Unit)? = null
 ) {
     val player = rememberFederVideoPlayer()
     var expanded by remember { mutableStateOf(false) }
@@ -103,6 +104,21 @@ fun RoundVideoNote(
         contentAlignment = Alignment.Center
     ) {
         Box(modifier = Modifier.size(sizeDp), contentAlignment = Alignment.Center) {
+            // FIX_A_BTN_V1: кнопка транскрипции слева снизу (как Telegram), исчезает при развороте
+            if (!expanded) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .offset(x = (-44).dp, y = 8.dp)
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFF34C759))
+                        .pointerInput(Unit) { detectTapGestures(onTap = { onTranscribe?.invoke() }) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("→A", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         // Видео
         Box(
             modifier = Modifier
