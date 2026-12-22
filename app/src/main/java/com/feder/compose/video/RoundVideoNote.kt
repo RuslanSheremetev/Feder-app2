@@ -1,5 +1,6 @@
 package com.feder.compose.video
 
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
