@@ -4003,12 +4003,14 @@ MessageBubble(
         // Поле ввода поверх сообщений
         if (!showForward && lockedPreviewFile == null && !selectionMode) {
             if (isRecording) {
-                // Тёмный фон при записи кружка
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.95f))
-                )
+                // Тёмный фон ТОЛЬКО при записи кружка, не при аудио
+                if (recordMode == 1) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.95f))
+                    )
+                }
                 // ═══ КРУГЛОЕ ПРЕВЬЮ КАМЕРЫ (режим кружка) ═══
                 if (recordMode == 1) {
                     val _cfg = androidx.compose.ui.platform.LocalConfiguration.current
