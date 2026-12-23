@@ -3065,7 +3065,7 @@ MessageBubble(
                             )
                         }
                         IconButton(onClick = { showEmojiSheet = true }, modifier = Modifier.size(40.dp)) {
-                            Icon(painter = FederIcons.Stickers, contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(26.dp))
+                            Icon(imageVector = FederIcons.Stickers, contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(26.dp))
                         }
                         Box(
                             modifier = Modifier
@@ -4246,7 +4246,7 @@ MessageBubble(
                     }
                     if (!inputText.contains("\n")) {
                         IconButton(onClick = { showEmojiSheet = true }, modifier = Modifier.size(40.dp)) {
-                            Icon(painter = FederIcons.Stickers, contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(26.dp))
+                            Icon(imageVector = FederIcons.Stickers, contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(26.dp))
                         }
                     }
                     if (inputText.contains("\n")) {
