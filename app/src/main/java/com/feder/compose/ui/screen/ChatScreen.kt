@@ -1,4 +1,5 @@
 package com.feder.compose.ui.screen
+import com.feder.compose.ui.icons.FederIcons
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.viewinterop.AndroidView
@@ -2554,7 +2555,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 ) {
                                     Column(modifier = Modifier.padding(vertical = 8.dp)) {
                                         Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; searchMode = true }.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.Search, "Search", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Search", color = OnSurface, fontSize = 14.sp) }
-                                        Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false }.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.Videocam, "Video Call", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Video Call", color = OnSurface, fontSize = 14.sp) }
+                                        Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false }.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { Icon(FederIcons.VideoCall, "Video Call", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Video Call", color = OnSurface, fontSize = 14.sp) }
                                         Row(modifier = Modifier.fillMaxWidth().clickable {
                                             showMoreMenu = false
                                             scope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -3064,7 +3065,7 @@ MessageBubble(
                             )
                         }
                         IconButton(onClick = { showEmojiSheet = true }, modifier = Modifier.size(40.dp)) {
-                            Icon(painter = painterResource(R.drawable.ic_stickers), contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(26.dp))
+                            Icon(painter = FederIcons.Stickers, contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(26.dp))
                         }
                         Box(
                             modifier = Modifier
@@ -4137,7 +4138,7 @@ MessageBubble(
                                 }.clip(CircleShape).background(Primary),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(if (recordMode == 1) Icons.Filled.Videocam else Icons.Filled.Mic, "mic", tint = Color.White, modifier = Modifier.size(26.dp))
+                                Icon(if (recordMode == 1) FederIcons.VideoCall else Icons.Filled.Mic, "mic", tint = Color.White, modifier = Modifier.size(26.dp))
                             }
                         }
                     }
@@ -4245,7 +4246,7 @@ MessageBubble(
                     }
                     if (!inputText.contains("\n")) {
                         IconButton(onClick = { showEmojiSheet = true }, modifier = Modifier.size(40.dp)) {
-                            Icon(painter = painterResource(R.drawable.ic_stickers), contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(26.dp))
+                            Icon(painter = FederIcons.Stickers, contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(26.dp))
                         }
                     }
                     if (inputText.contains("\n")) {
@@ -4393,7 +4394,7 @@ MessageBubble(
                     ) {
                         Icon(
                             when {
-                                isRecording -> if (recordMode == 1) Icons.Filled.Videocam else Icons.Filled.Mic
+                                isRecording -> if (recordMode == 1) FederIcons.VideoCall else Icons.Filled.Mic
                                 inputText.isNotEmpty() || selectedPhotos.isNotEmpty() -> Icons.Filled.Send
                                 recordMode == 1 -> Icons.Filled.PhotoCamera
                                 else -> Icons.Filled.Mic
