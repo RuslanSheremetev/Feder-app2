@@ -202,37 +202,37 @@ fun RoundVideoNote(
                     }
                 }
             }
-            if (!expanded) {
-                Text(
-                    "→A",
-                    color = Color(0xFF34C759),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.align(Alignment.BottomStart).offset(x = (-56).dp, y = 8.dp)
-                        .pointerInput(Unit) { detectTapGestures(onTap = { onTranscribe?.invoke() }) }
-                )
-            }
-            Box(
-                modifier = Modifier.align(Alignment.BottomStart).offset(x = (-20).dp, y = 8.dp)
-                    .clip(CircleShape).background(Color.Black.copy(alpha = 0.55f))
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
-            ) {
-                Text(String.format("%d:%02d", durationSec / 60, durationSec % 60), color = Color.White, fontSize = 11.sp)
-            }
-            Box(
-                modifier = Modifier.align(Alignment.BottomEnd).offset(x = 20.dp, y = 8.dp)
-                    .clip(CircleShape).background(Color.Black.copy(alpha = 0.55f))
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            Row(
+                modifier = Modifier.align(Alignment.BottomStart).offset(y = 6.dp).width(sizeDp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(time, color = Color.White, fontSize = 11.sp)
-                    Spacer(Modifier.width(2.dp))
-                    Icon(
-                        imageVector = if (msgStatus == "read") Icons.Filled.DoneAll else Icons.Filled.Done,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(14.dp)
-                    )
+                    if (!expanded) {
+                        Text(
+                            "→A",
+                            color = Color(0xFF34C759),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(end = 6.dp)
+                                .pointerInput(Unit) { detectTapGestures(onTap = { onTranscribe?.invoke() }) }
+                        )
+                    }
+                    Box(modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                        Text(String.format("%d:%02d", durationSec / 60, durationSec % 60), color = Color.White, fontSize = 11.sp)
+                    }
+                }
+                Box(modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(time, color = Color.White, fontSize = 11.sp)
+                        Spacer(Modifier.width(2.dp))
+                        Icon(
+                            imageVector = if (msgStatus == "read") Icons.Filled.DoneAll else Icons.Filled.Done,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
                 }
             }
         }
