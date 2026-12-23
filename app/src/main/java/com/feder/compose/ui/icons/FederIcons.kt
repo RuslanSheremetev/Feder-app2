@@ -1,7 +1,7 @@
 package com.feder.compose.ui.icons
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 
 object FederIcons {
     val VideoCall: ImageVector = Icons.Outlined.Videocam
-    val AudioCall: ImageVector = Icons.Outlined.Phone
+    val AudioCall: ImageVector = Icons.Filled.Phone
 
     val Stickers: ImageVector by lazy {
         ImageVector.Builder(
