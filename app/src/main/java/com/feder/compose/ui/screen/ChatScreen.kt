@@ -2531,7 +2531,6 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             }
                         }
                         if (chatUsername != myUsername && chatUsername != "saved_messages" && !isGroup && !chatUsername.startsWith("group:")) {
-                            IconButton(onClick = { }) { Icon(imageVector = FederIcons.VideoCall, contentDescription = "video", tint = OnSurfaceVariant, modifier = Modifier.size(24.dp)) }
                             IconButton(onClick = { }) { Icon(imageVector = FederIcons.AudioCall, contentDescription = "call", tint = OnSurfaceVariant, modifier = Modifier.size(24.dp)) }
                         }
                     }
