@@ -2513,7 +2513,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 Text(if (chatUsername == "saved_messages") "Saved Messages" else chatName, color = OnSurface, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 if (isMuted) {
                                     Spacer(Modifier.width(6.dp))
-                                    Icon(Icons.Filled.VolumeOff, "muted", tint = OutlineVariant, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Filled.VolumeOff, "muted", tint = OutlineVariant, modifier = Modifier.size(18.dp))
                                 }
                             }
                             if (chatUsername != "saved_messages") {
