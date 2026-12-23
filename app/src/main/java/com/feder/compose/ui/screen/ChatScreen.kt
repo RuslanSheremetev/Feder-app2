@@ -2531,8 +2531,8 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             }
                         }
                         if (chatUsername != myUsername && chatUsername != "saved_messages" && !isGroup && !chatUsername.startsWith("group:")) {
-                            IconButton(onClick = { }) { Icon(painter = painterResource(R.drawable.ic_video_outline), contentDescription = "video", tint = OnSurfaceVariant, modifier = Modifier.size(24.dp)) }
-                            IconButton(onClick = { }) { Icon(painter = painterResource(R.drawable.ic_phone_outline), contentDescription = "call", tint = OnSurfaceVariant, modifier = Modifier.size(24.dp)) }
+                            IconButton(onClick = { }) { Icon(imageVector = FederIcons.VideoCall, contentDescription = "video", tint = OnSurfaceVariant, modifier = Modifier.size(24.dp)) }
+                            IconButton(onClick = { }) { Icon(imageVector = FederIcons.AudioCall, contentDescription = "call", tint = OnSurfaceVariant, modifier = Modifier.size(24.dp)) }
                         }
                     }
                     var showMoreMenu by remember { mutableStateOf(false) }
@@ -3065,7 +3065,7 @@ MessageBubble(
                             )
                         }
                         IconButton(onClick = { showEmojiSheet = true }, modifier = Modifier.size(40.dp)) {
-                            Icon(imageVector = FederIcons.Stickers, contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(26.dp))
+                            Icon(imageVector = FederIcons.Stickers, contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(28.dp))
                         }
                         Box(
                             modifier = Modifier
@@ -4246,7 +4246,7 @@ MessageBubble(
                     }
                     if (!inputText.contains("\n")) {
                         IconButton(onClick = { showEmojiSheet = true }, modifier = Modifier.size(40.dp)) {
-                            Icon(imageVector = FederIcons.Stickers, contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(26.dp))
+                            Icon(imageVector = FederIcons.Stickers, contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(28.dp))
                         }
                     }
                     if (inputText.contains("\n")) {
