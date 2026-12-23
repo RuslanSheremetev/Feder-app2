@@ -2627,9 +2627,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             .background(Color(0xFF1C2733))
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(24.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)).clickable { vp.toggle() }, contentAlignment = Alignment.Center) {
-                                Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color.White, modifier = Modifier.size(13.dp))
-                            }
+                            Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF), modifier = Modifier.size(22.dp).clickable { vp.toggle() }) // TG_SLIM
                             Spacer(Modifier.width(8.dp))
                             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                                 Text(vp.senderLabel.ifEmpty { "Voice" }, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
