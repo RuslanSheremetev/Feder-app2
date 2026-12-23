@@ -1,4 +1,5 @@
 package com.feder.compose.ui.screen
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -1202,6 +1203,17 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var isRecording by remember { mutableStateOf(false) }
     var recordMode by remember { mutableStateOf(0) } // 0=audio, 1=round
     val isRecordingState = rememberUpdatedState(isRecording)
+    var pinToast by remember { mutableStateOf<String?>(null) } // PIN_TOAST_V2
+    val prevPinnedIdsRef = remember { mutableStateOf<Set<Long>>(emptySet()) }
+    LaunchedEffect(pinnedMessages) {
+        val cur = pinnedMessages.map { it.id }.toSet()
+        val prev = prevPinnedIdsRef.value
+        val added = cur - prev
+        val removed = prev - cur
+        if (added.isNotEmpty()) pinToast = "Message pinned."
+        else if (removed.isNotEmpty()) pinToast = "Message unpinned."
+        prevPinnedIdsRef.value = cur
+    }
     var recordLocked by remember { mutableStateOf(false) }
     var recordTimeSec by remember { mutableStateOf(0) }
     var recordAmplitude by remember { mutableStateOf(0f) }
@@ -4001,6 +4013,25 @@ MessageBubble(
             }
         }
         // Поле ввода поверх сообщений
+        // PIN_TOAST_V2: снакбар в стиле Telegram
+        if (pinToast != null) {
+            LaunchedEffect(pinToast) { kotlinx.coroutines.delay(2500); pinToast = null }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color(0xE6222B34))
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.PushPin, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Text(pinToast!!, color = Color.White, fontSize = 16.sp)
+                }
+            }
+        }
+
         if (!showForward && lockedPreviewFile == null && !selectionMode) {
             if (isRecording) {
                 // Тёмный фон ТОЛЬКО при записи кружка, не при аудио
