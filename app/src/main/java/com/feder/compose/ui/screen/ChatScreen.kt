@@ -4498,7 +4498,7 @@ MessageBubble(
 
         if (fullScreenPhoto == null) {
         AnimatedVisibility(
-            visible = (listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index?.let { it < listState.layoutInfo.totalItemsCount - 2 } ?: false) && !showAttachSheet && !showEmojiSheet && !selectionMode,
+            visible = (listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index?.let { it < listState.layoutInfo.totalItemsCount - 2 } ?: false) && !showAttachSheet && !showEmojiSheet && !selectionMode && !com.feder.compose.video.RoundExpandState.expanded,
             modifier = Modifier.padding(end = 20.dp, bottom = 80.dp).align(Alignment.BottomEnd),
             enter = fadeIn() + scaleIn(),
             exit = fadeOut() + scaleOut()

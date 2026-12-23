@@ -1,5 +1,6 @@
 package com.feder.compose.video
 
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.Icons
@@ -39,6 +40,11 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
+object RoundExpandState {
+    var expanded by androidx.compose.runtime.mutableStateOf(false)
+}
+
+
 /**
  * Кружок-видеосообщение как в Telegram:
  * - В чате: 200dp, autoplay muted
@@ -64,6 +70,8 @@ fun RoundVideoNote(
     val roundDensity = androidx.compose.ui.platform.LocalDensity.current
     val roundBarExtra = with(roundDensity) { 96.dp.toPx() }
     var expanded by remember { mutableStateOf(false) }
+
+    DisposableEffect(Unit) { onDispose { RoundExpandState.expanded = false } }
 
     val fullVideoUrl = remember(videoUrl, token) {
         val fileName = videoUrl.substringAfterLast("/")
@@ -111,7 +119,7 @@ fun RoundVideoNote(
             delay(50)
         }
     }
-    LaunchedEffect(expanded) { onExpandedChange?.invoke(expanded) }
+    LaunchedEffect(expanded) { onExpandedChange?.invoke(expanded); RoundExpandState.expanded = expanded }
     LaunchedEffect(expanded) {
         if (expanded) {
             roundBringIntoView.bringIntoView(androidx.compose.ui.geometry.Rect(0f, 0f, 100000f, with(roundDensity) { sizeDp.toPx() } + roundBarExtra))
