@@ -75,7 +75,7 @@ internal fun Modifier.swipeBack(onBack: () -> Unit): Modifier = this.pointerInpu
 
 @Composable
 fun MyProfileScreen(
-    username: String = "demo",
+    username: String = "",
     displayName: String = "Demo User",
     phone: String = "",
     bio: String = "",
@@ -255,7 +255,7 @@ fun MyProfileScreen(
                 Column(Modifier.padding(16.dp)) {
                     if (phone.isNotEmpty()) {
                         ProfileInfoRow(value = phone, label = "Mobile", editLabel = "Replace number", editIcon = Icons.Filled.SimCard, onEdit = { editField = "phone"; editText = phone; showFieldDialog = true })
-                        val shownBio = bio.ifBlank { if (username == "demo") "Feder dev" else "" }
+                        val shownBio = bio.ifBlank { if (username.isEmpty()) "Feder dev" else "" }
                         if (shownBio.isNotBlank()) {
                             Box {
                                 Column(Modifier.fillMaxWidth().clickable { menuBio = true }) {

@@ -376,7 +376,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 val httpClient = okhttp3.OkHttpClient()
                 var tok = token
                 try {
-                    val authJson = gson.toJson(mapOf("username" to currentUsername.ifEmpty { "demo" }, "password" to loginPass))
+                    val authJson = gson.toJson(mapOf("username" to currentUsername, "password" to loginPass))
                     val authBody = authJson.toRequestBody("application/json".toMediaType())
                     val authResp = httpClient.newCall(
                         okhttp3.Request.Builder().url("$server/api/login").post(authBody).build()
@@ -500,7 +500,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 android.util.Log.e("MainActivity", "WS message parse error: ${e.message}")
             }
         }
-        if (token.isNotEmpty()) { ws.connect(currentUsername.ifEmpty { "demo" }, token) } else { android.util.Log.e("WS_MAIN", "Token is empty, cannot connect") }
+        if (token.isNotEmpty()) { ws.connect(currentUsername, token) } else { android.util.Log.e("WS_MAIN", "Token is empty, cannot connect") }
         
         try {
             val logJson = gson.toJson(mapOf("log" to "WS_MAIN: ws.connect called, token=${token.take(20)}"))
@@ -624,7 +624,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
         // HTTP чатов + историй сразу (убирает мигание бейджей и колец)
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val url = "$server/api/chats?user=${currentUsername.ifEmpty { "demo" }}"
+                val url = "$server/api/chats?user=${currentUsername}"
                 val req = okhttp3.Request.Builder().url(url)
                     .addHeader("Authorization", "Bearer $token").build()
                 val resp = okhttp3.OkHttpClient().newCall(req).execute()
@@ -632,7 +632,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 val typeToken = object : com.google.gson.reflect.TypeToken<List<ChatItem>>() {}.type
                 val loadedChats = gson.fromJson<List<ChatItem>>(body, typeToken)
                 val feed = try {
-                    com.feder.compose.stories.StoryApi.fetchFeed(currentUsername.ifEmpty { "demo" }, token)
+                    com.feder.compose.stories.StoryApi.fetchFeed(currentUsername, token)
                 } catch (e: Exception) { emptyList() }
                 withContext(Dispatchers.Main) {
                     wsListApplied = true
@@ -690,7 +690,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
             if (!wsListApplied) {
                 android.util.Log.d("LOADCHATS", "WS timeout — HTTP fallback")
                 try {
-                    val url = "$server/api/chats?user=${currentUsername.ifEmpty { "demo" }}"
+                    val url = "$server/api/chats?user=${currentUsername}"
                     val req = okhttp3.Request.Builder().url(url)
                         .addHeader("Authorization", "Bearer $token").build()
                     val resp = okhttp3.OkHttpClient().newCall(req).execute()
@@ -792,7 +792,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
         if (token.isNotEmpty()) {
             try {
                 android.util.Log.d("LOADCHATS", "Connecting to WS 8008...")
-                chatsWs.connect(currentUsername.ifEmpty { "demo" }, token, "2.26.71.102", 8008)
+                chatsWs.connect(currentUsername, token, "2.26.71.102", 8008)
             } catch (e: Exception) {
                 android.util.Log.e("ChatsWS", "Cannot connect to 8008: ${e.message}")
                 isLoading = false
@@ -804,7 +804,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 try {
                     withContext(kotlinx.coroutines.Dispatchers.IO) {
                         val req = okhttp3.Request.Builder()
-                            .url("$server/api/chats?user=${currentUsername.ifEmpty { "demo" }}")
+                            .url("$server/api/chats?user=${currentUsername}")
                             .addHeader("Authorization", "Bearer $token").build()
                         val resp = client.newCall(req).execute()
                         val body = resp.body?.string() ?: "[]"
@@ -884,7 +884,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
     fun updateProfileField(field: String, value: String) {
     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
         try {
-            val json = org.json.JSONObject().apply { put("user", currentUsername.ifEmpty { "demo" }); put(field, value) }
+            val json = org.json.JSONObject().apply { put("user", currentUsername); put(field, value) }
             val req = okhttp3.Request.Builder().url("$server/api/user/update").addHeader("Authorization", "Bearer $token").put(json.toString().toRequestBody("application/json".toMediaType())).build()
             val resp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { client.newCall(req).execute() }
             resp.close()
@@ -897,7 +897,7 @@ fun loadMyProfile() {
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
             try {
                 val request = okhttp3.Request.Builder()
-                    .url("$server/api/user/${currentUsername.ifEmpty { "demo" }}")
+                    .url("$server/api/user/${currentUsername}")
                     .header("Authorization", "Bearer $token")
                     .build()
                 val response = withContext(Dispatchers.IO) { client.newCall(request).execute() }
@@ -958,7 +958,7 @@ fun loadMyProfile() {
             // 2. Удаляем из Room
             try {
                 withContext(Dispatchers.IO) {
-                    repository?.deleteConversation(username, currentUsername.ifEmpty { "demo" })
+                    repository?.deleteConversation(username, currentUsername)
                 }
             } catch (_: Exception) { }
 
@@ -973,7 +973,7 @@ fun loadMyProfile() {
 
                     if (isGroupChat) {
                         val groupName = if (username.startsWith("channel:") || username.startsWith("group:")) username.removePrefix("channel:").removePrefix("group:") else username
-                        val body = "{\"name\":\"$groupName\",\"user\":\"${currentUsername.ifEmpty { "demo" }}\"}"
+                        val body = "{\"name\":\"$groupName\",\"user\":\"${currentUsername}\"}"
                         val request = Request.Builder()
                             .url("$server/api/group/leave")
                             .header("Authorization", "Bearer $token")
@@ -997,7 +997,7 @@ fun uploadAvatar(input: java.io.InputStream) {
         sendLogToServer("FederAvatar: uploadAvatar called")
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
             try {
-                val me = currentUsername.ifEmpty { "demo" }
+                val me = currentUsername
                 val uploaded = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     FederFileUploader.uploadPhoto(input, "avatar_$me.jpg", token, me)
                 }
@@ -1064,7 +1064,7 @@ fun setGroupAvatarViaOkHttp(name: String, avatarUri: android.net.Uri, context: a
                     uploaded.startsWith("/") -> "http://2.26.71.102:8012$uploaded"
                     else -> "http://2.26.71.102:8012/uploads/$uploaded"
                 }
-                val json = org.json.JSONObject().apply { put("name", name); put("user", currentUsername.ifEmpty { "demo" }); put("avatar_url", fullUrl) }
+                val json = org.json.JSONObject().apply { put("name", name); put("user", currentUsername); put("avatar_url", fullUrl) }
                 val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/group/set_avatar").addHeader("Authorization", "Bearer $token").post(json.toString().toRequestBody("application/json".toMediaType())).build()
                 val resp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { client.newCall(req).execute() }
                 sendLogToServer("GroupAvatar: change set_avatar code=${resp.code}"); resp.close()
@@ -1078,7 +1078,7 @@ fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android
     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
         try {
             val json = org.json.JSONObject().apply {
-                put("created_by", currentUsername.ifEmpty { "demo" })
+                put("created_by", currentUsername)
                 put("name", name)
                 put("members", org.json.JSONArray(members))
             }
@@ -1137,7 +1137,7 @@ fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android
                                 }
                                 val json = org.json.JSONObject().apply {
                                     put("name", name)
-                                    put("user", currentUsername.ifEmpty { "demo" })
+                                    put("user", currentUsername)
                                     put("avatar_url", fullUrl)
                                 }
                                 val req = okhttp3.Request.Builder()
@@ -1310,7 +1310,7 @@ fun FederApp() {
     LaunchedEffect(viewModel.token) {
         if (viewModel.token.isNotEmpty()) {
             viewModel.storiesFeed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                StoryApi.fetchFeed(viewModel.currentUsername.ifEmpty { "demo" }, viewModel.token)
+                StoryApi.fetchFeed(viewModel.currentUsername, viewModel.token)
             }
         }
     }
@@ -1335,12 +1335,12 @@ fun FederApp() {
                 showStorySheet = false
                 viewModel.isUploadingStory = true
                 kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                    val result = StoryPicker.uploadUri(storyCtx, uri, viewModel.currentUsername.ifEmpty { "demo" }, viewModel.token)
+                    val result = StoryPicker.uploadUri(storyCtx, uri, viewModel.currentUsername, viewModel.token)
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                         viewModel.isUploadingStory = false
                         if (result is StoryPicker.Result.Success) {
                             viewModel.storiesFeed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                StoryApi.fetchFeed(viewModel.currentUsername.ifEmpty { "demo" }, viewModel.token)
+                                StoryApi.fetchFeed(viewModel.currentUsername, viewModel.token)
                             }
                         }
                     }
@@ -1349,7 +1349,7 @@ fun FederApp() {
         )
     }
     val storyPicker = StoryPicker.rememberStoryPicker(
-        user = viewModel.currentUsername.ifEmpty { "demo" },
+        user = viewModel.currentUsername,
         token = viewModel.token,
         onResult = { result ->
             viewModel.isUploadingStory = false
@@ -1358,7 +1358,7 @@ fun FederApp() {
                     android.util.Log.d("Feder", "Story uploaded: ${result.filename}")
                     kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.Main) {
                         viewModel.storiesFeed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            StoryApi.fetchFeed(viewModel.currentUsername.ifEmpty { "demo" }, viewModel.token)
+                            StoryApi.fetchFeed(viewModel.currentUsername, viewModel.token)
                         }
                     }
                 }
@@ -1407,7 +1407,7 @@ fun FederApp() {
                         contacts = viewModel.chats.filter {
                             it.username != viewModel.currentUsername && it.username != "123" && it.username != "saved_messages"
                         },
-                        myUsername = viewModel.currentUsername.ifEmpty { "demo" },
+                        myUsername = viewModel.currentUsername,
                         token = viewModel.token,
                         onBack = { viewModel.showAddMembers = null; viewModel.showGroupInfo = null },
                         onAdded = {
@@ -1420,7 +1420,7 @@ fun FederApp() {
                 viewModel.showGroupEdit != null -> {
                     GroupEditScreen(
                         groupName = viewModel.showGroupEdit!!.removePrefix("channel:").removePrefix("group:"),
-                        myUsername = viewModel.currentUsername.ifEmpty { "demo" },
+                        myUsername = viewModel.currentUsername,
                         token = viewModel.token,
                         onBack = { viewModel.showGroupEdit = null },
                         onSaved = { viewModel.showGroupEdit = null; viewModel.groupReloadCounter++ }
@@ -1431,7 +1431,7 @@ fun FederApp() {
                     GroupInfoScreen(
                             onSetAvatar = { uri -> viewModel.setGroupAvatarViaOkHttp(viewModel.showGroupInfo ?: "", uri, ctxForGroupAvatar) },
                         groupName = viewModel.showGroupInfo!!.removePrefix("channel:").removePrefix("group:"),
-                        myUsername = viewModel.currentUsername.ifEmpty { "demo" },
+                        myUsername = viewModel.currentUsername,
                         token = viewModel.token,
                         reloadKey = viewModel.groupReloadCounter,
                         onBack = { viewModel.showGroupInfo = null },
@@ -1465,7 +1465,7 @@ fun FederApp() {
                     val gName = viewModel.showGroupMembers!!.removePrefix("channel:").removePrefix("group:")
                     GroupMembersScreen(
                         groupName = gName,
-                        myUsername = viewModel.currentUsername.ifEmpty { "demo" },
+                        myUsername = viewModel.currentUsername,
                         token = viewModel.token,
                         onBack = { viewModel.showGroupMembers = null },
                         onAddMembers = {
@@ -1528,7 +1528,7 @@ fun FederApp() {
                                     !it.isGroup && !it.username.startsWith("group:") && !it.username.startsWith("channel:") &&
                                     it.chatType != "channel" && it.groupType != "channel" && it.groupType != "group"
                             },
-                            myUsername = viewModel.currentUsername.ifEmpty { "demo" },
+                            myUsername = viewModel.currentUsername,
                             onBack = { viewModel.showNewChannel = false; viewModel.channelStep = 0 },
                             onContinue = { subs ->
                                 viewModel.pendingGroupMembers = subs
@@ -1544,7 +1544,7 @@ fun FederApp() {
                                 !it.isGroup && !it.username.startsWith("group:") && !it.username.startsWith("channel:") &&
                                 it.chatType != "channel" && it.groupType != "channel" && it.groupType != "group"
                         },
-                        myUsername = viewModel.currentUsername.ifEmpty { "demo" },
+                        myUsername = viewModel.currentUsername,
                         onBack = { viewModel.showNewGroup = false },
                         onContinue = { members ->
                             viewModel.pendingGroupMembers = members
@@ -1557,7 +1557,7 @@ fun FederApp() {
                     val appCtxForGroup = androidx.compose.ui.platform.LocalContext.current.applicationContext
                     GroupDetailsScreen(
                         members = viewModel.pendingGroupMembers,
-                        myUsername = viewModel.currentUsername.ifEmpty { "demo" },
+                        myUsername = viewModel.currentUsername,
                         onBack = { viewModel.showGroupDetails = false },
                         onCreate = { name, members, avatarUri ->
                             viewModel.showGroupDetails = false
@@ -1638,7 +1638,7 @@ fun FederApp() {
                     ChatScreen(
                     chatName = displayName,
                     chatUsername = viewModel.selectedChat ?: "",
-                    myUsername = viewModel.currentUsername.ifEmpty { "demo" },
+                    myUsername = viewModel.currentUsername,
                     token = viewModel.token,
                     avatarUrl = selectedChatItem?.avatarUrl,
                     lastSeen = selectedChatItem?.lastSeen ?: 0,
@@ -1868,7 +1868,7 @@ fun FederApp() {
                         ContactsScreen(contacts = viewModel.chats.filter { it.username != viewModel.currentUsername && it.username != "123" && it.username != "saved_messages" && !it.isGroup }, onBack = { viewModel.selectedTab = 0 }, onContactClick = { username -> viewModel.selectedChat = username; viewModel.markChatRead(username) }, onNewGroup = { viewModel.showNewGroup = true }, onNewChannel = { viewModel.showNewChannel = true }, isSearchVisible = viewModel.isSearchVisible, searchQuery = viewModel.searchQuery, onSearchChange = { viewModel.searchQuery = it }, onToggleSearch = { viewModel.isSearchVisible = !viewModel.isSearchVisible })
                     } else if (targetTab == 2) {
                         MyProfileScreen(
-                            username = viewModel.currentUsername.ifEmpty { "demo" },
+                            username = viewModel.currentUsername,
                             displayName = viewModel.chats.find { it.username == viewModel.currentUsername }?.name ?: "Demo",
                             phone = viewModel.myPhone ?: "",
                             bio = viewModel.myBio,
@@ -1882,7 +1882,7 @@ fun FederApp() {
                             onBack = { viewModel.selectedTab = 0 }
                         )
                     } else if (targetTab == 3) {
-                        ProfileSettingsScreen(onBack = { viewModel.selectedTab = 0 }, onAccount = { viewModel.selectedTab = 2 }, avatarUrl = viewModel.myAvatarUrl, displayName = viewModel.chats.find { it.username == viewModel.currentUsername }?.name ?: viewModel.currentUsername.ifEmpty { "Demo" }, phone = viewModel.myPhone ?: "", username = viewModel.currentUsername.ifEmpty { "demo" })
+                        ProfileSettingsScreen(onBack = { viewModel.selectedTab = 0 }, onAccount = { viewModel.selectedTab = 2 }, avatarUrl = viewModel.myAvatarUrl, displayName = viewModel.chats.find { it.username == viewModel.currentUsername }?.name ?: viewModel.currentUsername.ifEmpty { "Demo" }, phone = viewModel.myPhone ?: "", username = viewModel.currentUsername)
                     } else {
                     if (viewModel.isRefreshing) {
                         androidx.compose.material3.CircularProgressIndicator(
@@ -1975,7 +1975,7 @@ fun FederApp() {
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             // My Story fallback: своя аватарка с бейджем, если меня нет в feed
-                            val me = viewModel.currentUsername.ifEmpty { "demo" }
+                            val me = viewModel.currentUsername
                             if (viewModel.storiesFeed.none { it.username == me }) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Box {
@@ -2077,7 +2077,7 @@ fun FederApp() {
                                             contentScale = ContentScale.Crop
                                         )
                                     }
-                                    if (user.username == viewModel.currentUsername.ifEmpty { "demo" }) {
+                                    if (user.username == viewModel.currentUsername) {
                                         Box(
                                             modifier = Modifier
                                                 .align(Alignment.BottomEnd)
@@ -2438,7 +2438,7 @@ if (chat.isGroup) {
                             Column(Modifier.weight(1f).fillMaxHeight().background(if (selected) Color(0xFF2E3A47) else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 2.dp).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { viewModel.showStories = false; viewModel.selectedTab = i; viewModel.isSearchVisible = false; viewModel.searchQuery = "" }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 if (i == 2) {
                                     // Profile tab — круглая аватарка (как в Telegram)
-                                    val meUsername = viewModel.currentUsername.ifEmpty { "demo" }
+                                    val meUsername = viewModel.currentUsername
                                     val meAvatar = remember(meUsername, viewModel.chats, viewModel.myAvatarUrl) {
                                         viewModel.myAvatarUrl ?: viewModel.chats.find { it.username == meUsername }?.avatarUrl
                                     }
@@ -2553,7 +2553,7 @@ if (chat.isGroup) {
             StoryViewer(
                 users = viewModel.storiesFeed,
                 startUserIndex = viewModel.storyUserIndex,
-                myUsername = "demo",
+                myUsername = viewModel.currentUsername,
                 token = viewModel.token,
                 onClose = {
                     revealScope.launch {
