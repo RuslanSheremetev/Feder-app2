@@ -3046,7 +3046,7 @@ MessageBubble(
                         verticalAlignment = Alignment.Bottom
                     ) {
                         IconButton(onClick = { showAttachSheet = true; showContactPicker = false; showFilePicker = false }, modifier = Modifier.size(40.dp)) {
-                            Icon(painter = painterResource(R.drawable.ic_attach_clip), contentDescription = "attach", tint = Color.White, modifier = Modifier.size(24.dp))
+                            Icon(painter = painterResource(R.drawable.ic_attach_clip), contentDescription = "attach", tint = OnSurfaceVariant, modifier = Modifier.size(24.dp))
                         }
                         Box(modifier = Modifier.weight(1f)) {
                             BasicTextField(
@@ -3064,7 +3064,7 @@ MessageBubble(
                             )
                         }
                         IconButton(onClick = { showEmojiSheet = true }, modifier = Modifier.size(40.dp)) {
-                            Icon(imageVector = FederIcons.Stickers, contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(32.dp))
+                            Icon(imageVector = FederIcons.Stickers, contentDescription = "sticker", tint = OnSurfaceVariant, modifier = Modifier.size(32.dp))
                         }
                         Box(
                             modifier = Modifier
@@ -4221,7 +4221,7 @@ MessageBubble(
                     }
                     Row(Modifier.fillMaxWidth().then(if (expandInput) Modifier.fillMaxHeight() else Modifier).padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.Bottom) {
                     IconButton(onClick = { showAttachSheet = !showAttachSheet; showContactPicker = false; showFilePicker = false; selectedPhotos = emptySet() }, modifier = Modifier.size(40.dp)) {
-                        Icon(painter = painterResource(R.drawable.ic_attach_clip), contentDescription = "attach", tint = Color.White, modifier = Modifier.size(24.dp))
+                        Icon(painter = painterResource(R.drawable.ic_attach_clip), contentDescription = "attach", tint = OnSurfaceVariant, modifier = Modifier.size(24.dp))
                     }
                     Box(modifier = Modifier.weight(1f).then(if (expandInput) Modifier.fillMaxHeight() else Modifier)) {
                         BasicTextField(value = inputText, onValueChange = {
@@ -4245,7 +4245,7 @@ MessageBubble(
                     }
                     if (!inputText.contains("\n")) {
                         IconButton(onClick = { showEmojiSheet = true }, modifier = Modifier.size(40.dp)) {
-                            Icon(imageVector = FederIcons.Stickers, contentDescription = "sticker", tint = Color.White, modifier = Modifier.size(32.dp))
+                            Icon(imageVector = FederIcons.Stickers, contentDescription = "sticker", tint = OnSurfaceVariant, modifier = Modifier.size(32.dp))
                         }
                     }
                     if (inputText.contains("\n")) {
