@@ -388,7 +388,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 } catch (_: Exception) {}
                 val resp = httpClient.newCall(
                     okhttp3.Request.Builder()
-                        .url("$server/api/messages/$username")
+                        .url("$server/api/messages/$username?user=$currentUsername")
                         .header("Authorization", "Bearer $tok")
                         .build()
                 ).execute()
