@@ -41,6 +41,7 @@ import android.content.Context
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import com.feder.compose.ui.screen.LoginScreen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.slideInHorizontally
@@ -276,7 +277,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         } catch (_: Exception) {}
     }
     private val gson = Gson()
-    private val server = "http://2.26.71.102:8004"
+    var serverIp by mutableStateOf(prefs.getString("server_ip", "2.26.71.102") ?: "2.26.71.102")
+    private val server get() = "http://$serverIp:8004"
+    var authError by mutableStateOf<String?>(null)
+    var authLoading by mutableStateOf(false)
+    private var loginUser = prefs.getString("username", "") ?: ""
+    private var loginPass = prefs.getString("password", "") ?: ""
     private var database: FederDatabase? = null
     var repository: ChatRepository? = null
     var linkPreviewRepository: com.feder.compose.repository.LinkPreviewRepository? = null
@@ -295,8 +301,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             linkPreviewRepository = com.feder.compose.repository.LinkPreviewRepository(database!!.linkPreviewDao())
         }
     }
-    var token by mutableStateOf("")
-    var currentUsername by mutableStateOf("")
+    var token by mutableStateOf(prefs.getString("token", "") ?: "")
+    var currentUsername by mutableStateOf(prefs.getString("username", "") ?: "")
     var wsManager: ProWebSocket? = null
     var chats by mutableStateOf<List<ChatItem>>(emptyList())
     var myPhone by mutableStateOf<String?>(null)
@@ -481,7 +487,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 android.util.Log.e("MainActivity", "WS message parse error: ${e.message}")
             }
         }
-        if (token.isNotEmpty()) { ws.connect("demo", token) } else { android.util.Log.e("WS_MAIN", "Token is empty, cannot connect") }
+        if (token.isNotEmpty()) { ws.connect(currentUsername.ifEmpty { "demo" }, token) } else { android.util.Log.e("WS_MAIN", "Token is empty, cannot connect") }
         
         try {
             val logJson = gson.toJson(mapOf("log" to "WS_MAIN: ws.connect called, token=${token.take(20)}"))
@@ -492,7 +498,32 @@ logWs("ProfileMedia: URLS=${urls.size}")
             })
         } catch (_: Exception) {}
     }
+    fun login(u: String, p: String, s: String) {
+        serverIp = s.ifBlank { "2.26.71.102" }; loginUser = u; loginPass = p
+        authError = null; authLoading = true
+        prefs.edit().putString("server_ip", serverIp).putString("username", u).putString("password", p).apply()
+        loginAndLoad()
+    }
+    fun register(u: String, p: String, s: String) {
+        serverIp = s.ifBlank { "2.26.71.102" }
+        authLoading = true; authError = null
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try {
+                val json = gson.toJson(mapOf("username" to u, "password" to p, "name" to u))
+                val resp = client.newCall(Request.Builder().url("$server/api/register")
+                    .post(json.toRequestBody("application/json".toMediaType())).build()).execute()
+                val body = resp.body?.string() ?: ""
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    if (resp.isSuccessful) { login(u, p, serverIp) }
+                    else { authLoading = false; authError = org.json.JSONObject(body).optString("error", "register failed") }
+                }
+            } catch (e: Exception) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { authLoading = false; authError = "Сервер недоступен" }
+            }
+        }
+    }
     fun loginAndLoad() {
+        if (loginUser.isEmpty()) return
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
             // 1. Загружаем из Room (работает оффлайн)
             repository?.let { repo ->
@@ -544,11 +575,15 @@ logWs("ProfileMedia: URLS=${urls.size}")
             // 2. Пробуем обновить с сервера
             try {
                 withContext(Dispatchers.IO) {
-                    val json = gson.toJson(LoginRequest("demo", "demo"))
+                    val json = gson.toJson(LoginRequest(loginUser, loginPass))
                     val body = json.toRequestBody("application/json".toMediaType())
                     val request = Request.Builder().url("$server/api/login").post(body).build()
                     val response = client.newCall(request).execute()
-                    token = gson.fromJson(response.body?.string(), LoginResponse::class.java).accessToken
+                    val lr = gson.fromJson(response.body?.string(), LoginResponse::class.java)
+                    token = lr.accessToken
+                    currentUsername = loginUser
+                    prefs.edit().putString("token", token).putString("username", loginUser).apply()
+                    authLoading = false
                 }
                 connectWebSocket()
                 loadChats()
@@ -1202,6 +1237,17 @@ fun FederApp() {
     val viewModel: ChatViewModel = viewModel()
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    if (viewModel.token.isEmpty()) {
+        LoginScreen(
+            initialServer = viewModel.serverIp,
+            error = viewModel.authError,
+            loading = viewModel.authLoading,
+            onLogin = { s, u, p -> viewModel.login(u, p, s) },
+            onRegister = { s, u, p -> viewModel.register(u, p, s) },
+            onQr = { }
+        )
+        return
+    }
     LaunchedEffect(Unit) {
         val cm = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
         val callback = object : android.net.ConnectivityManager.NetworkCallback() {
@@ -1216,7 +1262,7 @@ fun FederApp() {
     LaunchedEffect(viewModel.token) {
         if (viewModel.token.isNotEmpty()) {
             try {
-                val url = "http://2.26.71.102:8004/api/mute/list?user=demo"
+                val url = "http://2.26.71.102:8004/api/mute/list?user=${viewModel.currentUsername}"
                 val req = okhttp3.Request.Builder().url(url)
                     .addHeader("Authorization", "Bearer ${viewModel.token}")
                     .build()
@@ -1242,7 +1288,7 @@ fun FederApp() {
     LaunchedEffect(viewModel.token) {
         if (viewModel.token.isNotEmpty()) {
             viewModel.storiesFeed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                StoryApi.fetchFeed("demo", viewModel.token)
+                StoryApi.fetchFeed(viewModel.currentUsername.ifEmpty { "demo" }, viewModel.token)
             }
         }
     }
@@ -1272,7 +1318,7 @@ fun FederApp() {
                         viewModel.isUploadingStory = false
                         if (result is StoryPicker.Result.Success) {
                             viewModel.storiesFeed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                StoryApi.fetchFeed("demo", viewModel.token)
+                                StoryApi.fetchFeed(viewModel.currentUsername.ifEmpty { "demo" }, viewModel.token)
                             }
                         }
                     }
@@ -1290,7 +1336,7 @@ fun FederApp() {
                     android.util.Log.d("Feder", "Story uploaded: ${result.filename}")
                     kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.Main) {
                         viewModel.storiesFeed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            StoryApi.fetchFeed("demo", viewModel.token)
+                            StoryApi.fetchFeed(viewModel.currentUsername.ifEmpty { "demo" }, viewModel.token)
                         }
                     }
                 }
