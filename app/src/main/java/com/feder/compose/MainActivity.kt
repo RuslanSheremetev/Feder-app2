@@ -956,7 +956,7 @@ fun loadMyProfile() {
             val chatsToSync = chats.take(30)
             for (chat in chatsToSync) {
                 try {
-                    val url = "$server/api/messages/${chat.username}"
+                    val url = "$server/api/messages/${chat.username}?user=$currentUsername"
                     val req = okhttp3.Request.Builder().url(url)
                         .addHeader("Authorization", "Bearer $token").build()
                     val resp = httpClient.newCall(req).execute()
