@@ -15,11 +15,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Bg = Color(0xFF0E1621)
-private val Surface = Color(0xFF17212B)
-private val Border = Color(0xFF242F3D)
-private val Accent = Color(0xFF339DFF)
-private val Muted = Color(0xFF708499)
+private val Bg @Composable get() = MaterialTheme.colorScheme.background
+private val Surface @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+private val Border @Composable get() = MaterialTheme.colorScheme.outlineVariant
+private val Accent @Composable get() = MaterialTheme.colorScheme.primary
+private val Muted @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
 @Composable
 fun LoginScreen(
