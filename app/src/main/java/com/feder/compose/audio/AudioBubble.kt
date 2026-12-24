@@ -92,13 +92,13 @@ fun AudioBubble(
     ) {
         Box(
             Modifier.size(40.dp).clip(CircleShape)
-                .background(if (isMine) Color.White.copy(alpha = 0.25f) else Color.White),
+                .background(Color.White),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                 "play",
-                tint = if (isMine) Color.White else Color(0xFF339DFF),
+                tint = Color(0xFF339DFF),
                 modifier = Modifier.size(24.dp)
             )
         }

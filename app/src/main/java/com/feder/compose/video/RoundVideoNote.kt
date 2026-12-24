@@ -221,7 +221,7 @@ fun RoundVideoNote(
                     if (!expanded) {
                         Text(
                             "→A",
-                            color = Color(0xFF339DFF),
+                            color = Color.White,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(end = 6.dp)
