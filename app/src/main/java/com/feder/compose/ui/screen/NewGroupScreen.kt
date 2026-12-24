@@ -34,7 +34,7 @@ import com.feder.compose.ChatItem
 @Composable
 fun NewGroupScreen(
     contacts: List<ChatItem>,
-    myUsername: String = "demo",
+    myUsername: String = "",
     onBack: () -> Unit,
     onContinue: (members: List<ChatItem>) -> Unit
 ) {

@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
  *
  * Использование:
  *   val picker = StoryPicker.rememberStoryPicker(
- *       user = "demo",
+ *       user = "",
  *       token = "eyJ...",
  *       onResult = { result -> ... }
  *   )

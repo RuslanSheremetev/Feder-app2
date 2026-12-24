@@ -38,7 +38,7 @@ import com.feder.compose.ChatItem
 @Composable
 fun ChannelDetailsScreen(
     members: List<ChatItem>,
-    myUsername: String = "demo",
+    myUsername: String = "",
     onBack: () -> Unit,
     onCreate: (name: String, members: List<String>, avatarUri: android.net.Uri?) -> Unit
 ) {
