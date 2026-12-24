@@ -20,6 +20,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -221,13 +222,13 @@ fun RoundVideoNote(
                             modifier = Modifier
                                 .size(width = 32.dp, height = 26.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color.White.copy(alpha = 0.35f))
+                                .background(Color.White)
                                 .clickable { onTranscribe?.invoke() },
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 "→A",
-                                color = Color.White,
+                                color = Color(0xFF339DFF),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )

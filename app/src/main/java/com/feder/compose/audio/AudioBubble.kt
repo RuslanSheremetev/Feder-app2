@@ -133,9 +133,7 @@ fun AudioBubble(
                         .size(width = 32.dp, height = 26.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(
-                            if (transcript != null) Color(0xFF4CAF50).copy(alpha = 0.35f)
-                            else if (isMine) Color.White.copy(alpha = 0.35f)
-                            else Color(0xFF339DFF).copy(alpha = 0.25f)
+                            if (transcript != null) Color(0xFF4CAF50) else Color.White
                         )
                         .clickable { requestTranscript() },
                     contentAlignment = Alignment.Center
@@ -149,7 +147,7 @@ fun AudioBubble(
                     } else {
                         Text(
                             if (transcript != null) "✓A" else "→A",
-                            color = if (isMine) Color.White else Color(0xFF339DFF),
+                            color = if (transcript != null) Color.White else Color(0xFF339DFF),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
