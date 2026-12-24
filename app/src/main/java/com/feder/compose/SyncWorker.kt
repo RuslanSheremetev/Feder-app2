@@ -25,7 +25,8 @@ class SyncWorker(
             val server = "http://2.26.71.102:8004"
             
             // Логин
-            val loginJson = gson.toJson(mapOf("username" to "demo", "password" to "demo"))
+            val sp = applicationContext.getSharedPreferences("feder_prefs", 0)
+            val loginJson = gson.toJson(mapOf("username" to (sp.getString("username","") ?: ""), "password" to (sp.getString("password","") ?: "")))
             val loginBody = loginJson.toByteArray()
             val loginRequest = Request.Builder()
                 .url("$server/api/login")

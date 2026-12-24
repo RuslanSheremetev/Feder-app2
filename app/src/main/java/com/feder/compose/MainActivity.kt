@@ -363,7 +363,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 val httpClient = okhttp3.OkHttpClient()
                 var tok = token
                 try {
-                    val authJson = gson.toJson(mapOf("username" to currentUsername.ifEmpty { "demo" }, "password" to currentUsername.ifEmpty { "demo" }))
+                    val authJson = gson.toJson(mapOf("username" to currentUsername.ifEmpty { "demo" }, "password" to loginPass))
                     val authBody = authJson.toRequestBody("application/json".toMediaType())
                     val authResp = httpClient.newCall(
                         okhttp3.Request.Builder().url("$server/api/login").post(authBody).build()
@@ -473,7 +473,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                                 com.feder.compose.data.entity.MessageEntity(
                                     id = msgId.toLong(),
                                     fromUser = sender,
-                                    toUser = "demo",
+                                    toUser = currentUsername,
                                     text = msgText,
                                     timeVal = timeVal,
                                     isRead = selectedChat == sender
@@ -559,7 +559,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                         repository?.let { repo ->
                             val statuses = mutableMapOf<String, String>()
                             chats.forEach { chat ->
-                                val msgs = repo.getMessages("demo", chat.username)
+                                val msgs = repo.getMessages(currentUsername, chat.username)
                                 if (msgs.isNotEmpty()) {
                                     val last = msgs.last()
                                     statuses[chat.username] = if (last.isRead) "read" else "sent"
