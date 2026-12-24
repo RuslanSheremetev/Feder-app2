@@ -49,7 +49,8 @@ private val OutlineVariant   = Color(0xFF404752)
 fun SavedMessagesProfile(
     onBack: () -> Unit = {},
     mediaUrls: List<String> = emptyList(),
-    messages: List<com.feder.compose.ui.screen.MsgItem> = emptyList()
+    messages: List<com.feder.compose.ui.screen.MsgItem> = emptyList(),
+    myUsername: String = ""
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var photoViewerIndex by remember { mutableStateOf<Int?>(null) }

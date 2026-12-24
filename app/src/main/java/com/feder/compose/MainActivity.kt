@@ -1598,7 +1598,8 @@ fun FederApp() {
                     com.feder.compose.ui.screen.SavedMessagesProfile(
                         onBack = { viewModel.showSavedProfile = false },
                         mediaUrls = viewModel.profileMediaUrls,
-                        messages = viewModel.profileMessages
+                        messages = viewModel.profileMessages,
+                        myUsername = viewModel.currentUsername
                     )
                 }
                 viewModel.selectedProfile != null -> {
