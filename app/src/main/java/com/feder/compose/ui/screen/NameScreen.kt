@@ -28,7 +28,7 @@ import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NameScreen(onBack: () -> Unit) {
+fun NameScreen(onBack: () -> Unit, username: String = "") {
     val scrollState = rememberScrollState()
     var firstName by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
@@ -61,7 +61,7 @@ fun NameScreen(onBack: () -> Unit) {
     fun saveProfile() {
         try {
             val client = OkHttpClient()
-            val json = """{"username":"demo","first_name":"$firstName","last_name":"$lastName","bio":"$bio","phone":"$phone","birthday":"$birthday"}"""
+            val json = """{"username":"$username","first_name":"$firstName","last_name":"$lastName","bio":"$bio","phone":"$phone","birthday":"$birthday"}"""
             val body = RequestBody.create("application/json".toMediaType(), json)
             val request = Request.Builder().url("http://2.26.71.102:8004/api/user/update").put(body).build()
             val response = client.newCall(request).execute()
