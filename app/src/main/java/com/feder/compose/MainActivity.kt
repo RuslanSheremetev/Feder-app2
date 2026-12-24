@@ -592,10 +592,13 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     val body = json.toRequestBody("application/json".toMediaType())
                     val request = Request.Builder().url("$server/api/login").post(body).build()
                     val response = client.newCall(request).execute()
-                    val lr = gson.fromJson(response.body?.string(), LoginResponse::class.java)
+                    val rawBody = response.body?.string() ?: ""
+                    val lr = gson.fromJson(rawBody, LoginResponse::class.java)
                     token = lr.accessToken
-                    currentUsername = loginUser
-                    prefs.edit().putString("token", token).putString("username", loginUser).apply()
+                    val canon = org.json.JSONObject(rawBody).optString("username", loginUser)
+                    currentUsername = canon
+                    loginUser = canon
+                    prefs.edit().putString("token", token).putString("username", canon).apply()
                     authLoading = false
                 }
                 connectWebSocket()
