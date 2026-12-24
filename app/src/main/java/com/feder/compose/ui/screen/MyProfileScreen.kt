@@ -74,7 +74,7 @@ internal fun Modifier.swipeBack(onBack: () -> Unit): Modifier = this.pointerInpu
 }
 
 @Composable
-fun MyProfileScreen(onLogout: () -> Unit = {},
+fun MyProfileScreen(onLogoutClick: () -> Unit = {},
     username: String = "",
     displayName: String = "Demo User",
     phone: String = "",
@@ -517,7 +517,7 @@ fun EditInfoScreen(onBack: () -> Unit = {}, displayName: String = "", phone: Str
         Text("Add a bot to answer messages on your behalf.", color = gray, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
         Spacer(Modifier.height(16.dp))
         Column(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth().clickable { onLogout() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clickable { onLogoutClick() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Logout, null, tint = Color(0xFFE57373), modifier = Modifier.size(26.dp))
                 Spacer(Modifier.width(16.dp))
                 Text("Log Out", color = Color(0xFFE57373), fontSize = 17.sp)
