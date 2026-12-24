@@ -188,7 +188,7 @@ fun SavedMessagesProfile(
                             if (u != null) {
                                 com.feder.compose.audio.AudioBubble(
                                     audioUrl = u, token = "",
-                                    isMine = msg.from == "demo",
+                                    isMine = msg.from == myUsername,
                                     time = msg.time, msgStatus = msg.status,
                                     onLongClick = { }
                                 )

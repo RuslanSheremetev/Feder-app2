@@ -37,7 +37,7 @@ fun AddMembersScreen(
     groupName: String,
     existingMembers: List<String>,
     contacts: List<ChatItem>,
-    myUsername: String = "demo",
+    myUsername: String = "",
     token: String,
     onBack: () -> Unit,
     onAdded: () -> Unit = {}

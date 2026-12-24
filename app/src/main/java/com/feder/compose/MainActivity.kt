@@ -596,6 +596,12 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     val lr = gson.fromJson(rawBody, LoginResponse::class.java)
                     token = lr.accessToken
                     val canon = org.json.JSONObject(rawBody).optString("username", loginUser)
+                    if (canon.isNotEmpty() && canon != currentUsername) {
+                        // Смена аккаунта — чистим локальный кэш
+                        database?.clearAllTables()
+                        chats = emptyList()
+                        pinnedChats = emptySet()
+                    }
                     currentUsername = canon
                     loginUser = canon
                     prefs.edit().putString("token", token).putString("username", canon).apply()
@@ -1374,7 +1380,7 @@ fun FederApp() {
     }
     LaunchedEffect(viewModel.showSavedProfile) {
         if (viewModel.showSavedProfile) {
-            viewModel.loadProfileMedia("demo")
+            viewModel.loadProfileMedia(viewModel.currentUsername)
         }
     }
     LaunchedEffect(viewModel.wsStatus) {
@@ -1399,7 +1405,7 @@ fun FederApp() {
                         groupName = viewModel.showAddMembers!!.removePrefix("channel:").removePrefix("group:"),
                         existingMembers = emptyList(),
                         contacts = viewModel.chats.filter {
-                            it.username != "demo" && it.username != "123" && it.username != "saved_messages"
+                            it.username != viewModel.currentUsername && it.username != "123" && it.username != "saved_messages"
                         },
                         myUsername = viewModel.currentUsername.ifEmpty { "demo" },
                         token = viewModel.token,
@@ -1518,7 +1524,7 @@ fun FederApp() {
                     } else {
                         NewChannelScreen(
                             contacts = viewModel.chats.filter {
-                                it.username != "demo" && it.username != "123" && it.username != "saved_messages" &&
+                                it.username != viewModel.currentUsername && it.username != "123" && it.username != "saved_messages" &&
                                     !it.isGroup && !it.username.startsWith("group:") && !it.username.startsWith("channel:") &&
                                     it.chatType != "channel" && it.groupType != "channel" && it.groupType != "group"
                             },
@@ -1534,7 +1540,7 @@ fun FederApp() {
                 viewModel.showNewGroup -> {
                     NewGroupScreen(
                         contacts = viewModel.chats.filter {
-                            it.username != "demo" && it.username != "123" && it.username != "saved_messages" &&
+                            it.username != viewModel.currentUsername && it.username != "123" && it.username != "saved_messages" &&
                                 !it.isGroup && !it.username.startsWith("group:") && !it.username.startsWith("channel:") &&
                                 it.chatType != "channel" && it.groupType != "channel" && it.groupType != "group"
                         },
@@ -1858,11 +1864,11 @@ fun FederApp() {
                     ) { targetTab ->
                     // Если выбраны Contacts или Settings — показываем их
                     if (targetTab == 1) {
-                        ContactsScreen(contacts = viewModel.chats.filter { it.username != "demo" && it.username != "123" && it.username != "saved_messages" && !it.isGroup }, onBack = { viewModel.selectedTab = 0 }, onContactClick = { username -> viewModel.selectedChat = username; viewModel.markChatRead(username) }, onNewGroup = { viewModel.showNewGroup = true }, onNewChannel = { viewModel.showNewChannel = true }, isSearchVisible = viewModel.isSearchVisible, searchQuery = viewModel.searchQuery, onSearchChange = { viewModel.searchQuery = it }, onToggleSearch = { viewModel.isSearchVisible = !viewModel.isSearchVisible })
+                        ContactsScreen(contacts = viewModel.chats.filter { it.username != viewModel.currentUsername && it.username != "123" && it.username != "saved_messages" && !it.isGroup }, onBack = { viewModel.selectedTab = 0 }, onContactClick = { username -> viewModel.selectedChat = username; viewModel.markChatRead(username) }, onNewGroup = { viewModel.showNewGroup = true }, onNewChannel = { viewModel.showNewChannel = true }, isSearchVisible = viewModel.isSearchVisible, searchQuery = viewModel.searchQuery, onSearchChange = { viewModel.searchQuery = it }, onToggleSearch = { viewModel.isSearchVisible = !viewModel.isSearchVisible })
                     } else if (targetTab == 2) {
                         MyProfileScreen(
                             username = viewModel.currentUsername.ifEmpty { "demo" },
-                            displayName = viewModel.chats.find { it.username == "demo" }?.name ?: "Demo",
+                            displayName = viewModel.chats.find { it.username == viewModel.currentUsername }?.name ?: "Demo",
                             phone = viewModel.myPhone ?: "",
                             bio = viewModel.myBio,
                             avatarUrl = viewModel.myAvatarUrl,
@@ -2257,7 +2263,7 @@ if (chat.isGroup) {
 
                                     }
                                     SelectionCheckBadge(selected = chat.username in viewModel.selectedChats, modifier = Modifier.size(24.dp).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp))
-                                    if (chat.username !in viewModel.selectedChats && chat.online && chat.username != "demo") {
+                                    if (chat.username !in viewModel.selectedChats && chat.online && chat.username != viewModel.currentUsername) {
                                         Box(Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF41B35D)).align(Alignment.BottomEnd).offset(x = 2.dp, y = 2.dp))
                                     }
                                 }
