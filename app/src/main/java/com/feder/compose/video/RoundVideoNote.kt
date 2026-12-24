@@ -219,21 +219,14 @@ fun RoundVideoNote(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (!expanded) {
-                        Box(
-                            modifier = Modifier
-                                .size(width = 32.dp, height = 26.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Color.White)
-                                .clickable { onTranscribe?.invoke() },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                "→A",
-                                color = Color(0xFF339DFF),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        Text(
+                            "→A",
+                            color = Color(0xFF339DFF),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(end = 6.dp)
+                                .pointerInput(Unit) { detectTapGestures(onTap = { onTranscribe?.invoke() }) }
+                        )
                     }
                     Box(modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
                         Text(String.format("%d:%02d", durationSec / 60, durationSec % 60), color = Color.White, fontSize = 11.sp)
