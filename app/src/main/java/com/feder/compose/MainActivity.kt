@@ -920,6 +920,27 @@ fun loadMyProfile() {
         }
     }
 
+    fun logout() {
+        // Полный сброс сессии
+        prefs.edit().remove("token").remove("username").remove("password").apply()
+        token = ""
+        currentUsername = ""
+        loginUser = ""
+        loginPass = ""
+        try { database?.clearAllTables() } catch (_: Exception) {}
+        chats = emptyList()
+        pinnedChats = emptySet()
+        selectedChat = null
+        showSavedProfile = false
+        isLoading = false
+        error = null
+        wsManager?.close()
+        chatsWsManager?.close()
+        wsManager = null
+        chatsWsManager = null
+        android.util.Log.d("LOGOUT", "Session cleared, back to login")
+    }
+
     fun refresh() { isLoading = true; error = null; if (token.isEmpty()) loginAndLoad() else loadChats() }
     fun pullRefresh() {
         isRefreshing = true

@@ -28,7 +28,7 @@ import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NameScreen(onBack: () -> Unit, username: String = "") {
+fun NameScreen(onBack: () -> Unit, username: String = "", onLogout: () -> Unit = {}) {
     val scrollState = rememberScrollState()
     var firstName by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
@@ -192,7 +192,7 @@ fun NameScreen(onBack: () -> Unit, username: String = "") {
 
             // Log Out
             Surface(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { },
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onLogout() },
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
