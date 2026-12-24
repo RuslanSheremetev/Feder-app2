@@ -1953,6 +1953,7 @@ fun FederApp() {
                         ContactsScreen(contacts = viewModel.chats.filter { it.username != viewModel.currentUsername && it.username != "123" && it.username != "saved_messages" && !it.isGroup }, onBack = { viewModel.selectedTab = 0 }, onContactClick = { username -> viewModel.selectedChat = username; viewModel.markChatRead(username) }, onNewGroup = { viewModel.showNewGroup = true }, onNewChannel = { viewModel.showNewChannel = true }, isSearchVisible = viewModel.isSearchVisible, searchQuery = viewModel.searchQuery, onSearchChange = { viewModel.searchQuery = it }, onToggleSearch = { viewModel.isSearchVisible = !viewModel.isSearchVisible })
                     } else if (targetTab == 2) {
                         MyProfileScreen(
+                            onLogout = { viewModel.logout() },
                             username = viewModel.currentUsername,
                             displayName = viewModel.chats.find { it.username == viewModel.currentUsername }?.name ?: "Demo",
                             phone = viewModel.myPhone ?: "",

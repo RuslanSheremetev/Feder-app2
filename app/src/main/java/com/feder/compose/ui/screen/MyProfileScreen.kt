@@ -84,9 +84,9 @@ fun MyProfileScreen(onLogout: () -> Unit = {},
     onSetPhoto: (java.io.InputStream) -> Unit = {},
     onSettings: () -> Unit = {},
     onAddPost: () -> Unit = {},
-    onBack: () -> Unit = {}
-, onSubScreenChanged: (Boolean) -> Unit = {}
-, onSaveField: (String, String) -> Unit = { _, _ -> }
+    onBack: () -> Unit = {},
+    onSubScreenChanged: (Boolean) -> Unit = {},
+    onSaveField: (String, String) -> Unit = { _, _ -> }
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val avatarContext = androidx.compose.ui.platform.LocalContext.current
