@@ -1588,7 +1588,15 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     loadedFromRoom = true
                     val list = cachedMessages.map { entity ->
                         MsgItem(
-                            imageUrls = entity.imageUrls?.split(",")?.filter { it.isNotBlank() } ?: emptyList(),
+                            imageUrls = try {
+                                if (!entity.imageUrls.isNullOrBlank()) {
+                                    if (entity.imageUrls.startsWith("[")) {
+                                        gson.fromJson(entity.imageUrls, object : com.google.gson.reflect.TypeToken<List<String>>() {}.type) ?: emptyList()
+                                    } else {
+                                        entity.imageUrls.split(",").map { it.trim() }.filter { it.isNotBlank() }
+                                    }
+                                } else emptyList()
+                            } catch (_: Exception) { emptyList() },
                             from = entity.fromUser ?: "unknown",
                             to = entity.toUser ?: "unknown",
                             text = entity.text ?: "",
