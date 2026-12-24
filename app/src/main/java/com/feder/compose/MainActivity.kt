@@ -640,6 +640,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     if (feed.isNotEmpty()) storiesFeed = feed
                     isLoading = false
                     android.util.Log.d("LOADCHATS", "HTTP applied: ${chats.size} chats, stories: ${storiesFeed.size}")
+                    syncAllMessages()  // Автозагрузка сообщений для всех чатов
                 }
             } catch (e: Exception) {
                 android.util.Log.e("LOADCHATS", "HTTP failed: ${e.message}")
@@ -939,6 +940,69 @@ fun loadMyProfile() {
         wsManager = null
         chatsWsManager = null
         android.util.Log.d("LOGOUT", "Session cleared, back to login")
+    }
+
+
+    // ═══ АВТОСИНХРОНИЗАЦИЯ СООБЩЕНИЙ ═══
+    // После загрузки списка чатов — подгружаем последние сообщения для каждого
+    // чтобы при входе с нового устройства всё было на месте (аудио, кружки, стикеры, реакции)
+    private fun syncAllMessages() {
+        if (chats.isEmpty() || token.isEmpty()) return
+        android.util.Log.d("SYNC", "=== syncAllMessages: ${chats.size} chats ===")
+        viewModelScope.launch(Dispatchers.IO) {
+            val httpClient = okhttp3.OkHttpClient()
+            var totalSaved = 0
+            // Ограничиваем синхронизацию первыми 30 чатами, чтобы не спамить сервер
+            val chatsToSync = chats.take(30)
+            for (chat in chatsToSync) {
+                try {
+                    val url = "$server/api/messages/${chat.username}"
+                    val req = okhttp3.Request.Builder().url(url)
+                        .addHeader("Authorization", "Bearer $token").build()
+                    val resp = httpClient.newCall(req).execute()
+                    val body = resp.body?.string() ?: "[]"
+                    resp.close()
+                    val type = object : com.google.gson.reflect.TypeToken<List<com.feder.compose.ui.screen.MsgItem>>() {}.type
+                    val messages: List<com.feder.compose.ui.screen.MsgItem> = gson.fromJson(body, type) ?: emptyList()
+                    if (messages.isNotEmpty()) {
+                        val entities = messages.map { msg ->
+                            // imageUrls: List<String> → JSON-строка
+                            val imageUrlsJson = try {
+                                if (msg.imageUrls.isNotEmpty()) gson.toJson(msg.imageUrls) else null
+                            } catch (_: Exception) { null }
+                            // reactions: List<Reaction> → JSON-строка
+                            val reactionsJson = try {
+                                if (msg.reactions.isNotEmpty()) gson.toJson(msg.reactions) else null
+                            } catch (_: Exception) { null }
+                            // time: String (epoch) → Long
+                            val timeVal = msg.time.toLongOrNull() ?: msg.timeVal
+                            com.feder.compose.data.entity.MessageEntity(
+                                id = msg.id,
+                                fromUser = msg.from,
+                                toUser = msg.to,
+                                text = msg.text,
+                                timeVal = timeVal,
+                                isRead = msg.status == "read",
+                                messageType = msg.messageType,
+                                stickerId = msg.stickerId?.takeIf { it.isNotEmpty() },
+                                stickerText = msg.stickerText?.takeIf { it.isNotEmpty() },
+                                isStarred = false,
+                                posX = msg.posX.takeIf { it != 0f },
+                                posY = msg.posY.takeIf { it != 0f },
+                                imageUrls = imageUrlsJson,
+                                reactionsJson = reactionsJson
+                            )
+                        }
+                        repository?.saveMessages(entities)
+                        totalSaved += entities.size
+                        android.util.Log.d("SYNC", "  ${chat.username}: ${entities.size} msgs saved")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("SYNC", "  ${chat.username}: failed — ${e.message}")
+                }
+            }
+            android.util.Log.d("SYNC", "=== Total saved: $totalSaved messages ===")
+        }
     }
 
     fun refresh() { isLoading = true; error = null; if (token.isEmpty()) loginAndLoad() else loadChats() }
