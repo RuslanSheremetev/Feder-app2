@@ -1662,6 +1662,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     rlog("ChatScreen", "API response code=${msgResp.code} body_len=${body.length}")
                     val type = object : com.google.gson.reflect.TypeToken<List<MsgItem>>() {}.type
                     val loaded = gson.fromJson<List<MsgItem>>(body, type)
+                    android.util.Log.d("CHAT_LOAD", "loaded ${loaded.size} msgs, first=${loaded.firstOrNull()?.messageType}")
                     rlog("ChatScreen", "JSON parsed: ${loaded.size} msgs")
                     val withPhotosCount = loaded.count { it.imageUrls.isNotEmpty() || it.imageUrl != null }
                     rlog("ChatScreen", "JSON_WITH_PHOTOS: $withPhotosCount / ${loaded.size}")
