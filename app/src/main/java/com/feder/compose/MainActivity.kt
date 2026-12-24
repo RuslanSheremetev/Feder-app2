@@ -928,7 +928,6 @@ fun loadMyProfile() {
         currentUsername = ""
         loginUser = ""
         loginPass = ""
-        try { database?.clearAllTables() } catch (_: Exception) {}
         chats = emptyList()
         pinnedChats = emptySet()
         selectedChat = null
