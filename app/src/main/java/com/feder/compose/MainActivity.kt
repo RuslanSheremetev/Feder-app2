@@ -259,6 +259,19 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var selectedChat by mutableStateOf<String?>(null)
     var isChatSelectionMode by mutableStateOf(false)
     var pinnedChats by mutableStateOf(setOf<String>())
+    fun loadPins() {
+        val u = currentUsername
+        if (u.isEmpty()) return
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try {
+                val resp = client.newCall(Request.Builder().url("$server/api/chat/pins?user=$u").build()).execute()
+                val arr = org.json.JSONObject(resp.body?.string() ?: "{}").optJSONArray("pins")
+                val s = mutableSetOf<String>()
+                if (arr != null) for (i in 0 until arr.length()) s.add(arr.optString(i))
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { pinnedChats = s }
+            } catch (_: Exception) {}
+        }
+    }
     var selectedChats by mutableStateOf<Set<String>>(emptySet())
     var selectedProfile by mutableStateOf<String?>(null)
     var profileMediaUrls by mutableStateOf<List<String>>(emptyList())
@@ -1672,7 +1685,7 @@ fun FederApp() {
                 viewModel.showSavedProfile
             AnimatedVisibility(visible = !hideTopBar, enter = fadeIn(tween(200)) + expandVertically(tween(200)), exit = fadeOut(tween(200)) + shrinkVertically(tween(200))) {
             val pinCtx = LocalContext.current
-            LaunchedEffect(Unit) { viewModel.pinnedChats = pinCtx.getSharedPreferences("feder_pins", 0).getStringSet("pinned", emptySet())!!.toSet() }
+            LaunchedEffect(viewModel.currentUsername) { viewModel.loadPins() }
             var showMoreMenu by remember { mutableStateOf(false) }
             Box(
                 modifier = Modifier.fillMaxWidth().statusBarsPadding().background(Surface).padding(horizontal = if (viewModel.isChatSelectionMode || (viewModel.selectedTab == 1 && viewModel.isSearchVisible)) 4.dp else 16.dp, vertical = 6.dp)
@@ -1801,7 +1814,7 @@ fun FederApp() {
                             Surface(modifier = Modifier.padding(top = 8.dp, end = 16.dp).width(IntrinsicSize.Max), shape = RoundedCornerShape(16.dp), color = SurfaceContainerHigh, shadowElevation = 8.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                                     if (viewModel.isChatSelectionMode) {
-                                        Row(modifier = Modifier.fillMaxWidth().clickable { val sel = viewModel.selectedChats; val prev = viewModel.pinnedChats; val allP = sel.isNotEmpty() && sel.all { u -> u in prev }; viewModel.pinnedChats = if (allP) prev - sel else prev + sel; pinCtx.getSharedPreferences("feder_pins", 0).edit().putStringSet("pinned", viewModel.pinnedChats).apply(); kotlin.concurrent.thread { val u = viewModel.currentUsername; val added = viewModel.pinnedChats - prev; val removed = prev - viewModel.pinnedChats; (added.map { it to 1 } + removed.map { it to 0 }).forEach { (ch, pv) -> try { val conn = java.net.URL("http://2.26.71.102:8004/api/chat/pin_chat?user=" + u + "&chat=" + ch + "&pinned=" + pv).openConnection() as java.net.HttpURLConnection; conn.requestMethod = "GET"; conn.responseCode; conn.disconnect() } catch (_: Exception) {} } }; showMoreMenu = false; viewModel.isChatSelectionMode = false; viewModel.selectedChats = emptySet() }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.PushPin, "Pin", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text(if (viewModel.selectedChats.isNotEmpty() && viewModel.selectedChats.all { it in viewModel.pinnedChats }) "Unpin" else "Pin", color = OnSurface, fontSize = 14.sp) }
+                                        Row(modifier = Modifier.fillMaxWidth().clickable { val sel = viewModel.selectedChats; val prev = viewModel.pinnedChats; val allP = sel.isNotEmpty() && sel.all { u -> u in prev }; viewModel.pinnedChats = if (allP) prev - sel else prev + sel;  kotlin.concurrent.thread { val u = viewModel.currentUsername; val added = viewModel.pinnedChats - prev; val removed = prev - viewModel.pinnedChats; (added.map { it to 1 } + removed.map { it to 0 }).forEach { (ch, pv) -> try { val conn = java.net.URL("http://2.26.71.102:8004/api/chat/pin_chat?user=" + u + "&chat=" + ch + "&pinned=" + pv).openConnection() as java.net.HttpURLConnection; conn.requestMethod = "GET"; conn.responseCode; conn.disconnect() } catch (_: Exception) {} } }; showMoreMenu = false; viewModel.isChatSelectionMode = false; viewModel.selectedChats = emptySet() }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.PushPin, "Pin", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text(if (viewModel.selectedChats.isNotEmpty() && viewModel.selectedChats.all { it in viewModel.pinnedChats }) "Unpin" else "Pin", color = OnSurface, fontSize = 14.sp) }
                                         Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* add to folder */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.DriveFileMove, "Add to folder", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Add to folder", color = OnSurface, fontSize = 14.sp) }
                                         Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* mark as read */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.MarkChatRead, "Mark as read", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Mark as read", color = OnSurface, fontSize = 14.sp) }
                                         Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* delete from cache */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.CleaningServices, "Delete from cache", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Delete from cache", color = OnSurface, fontSize = 14.sp) }
