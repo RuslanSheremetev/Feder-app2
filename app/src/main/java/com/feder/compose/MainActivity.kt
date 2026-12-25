@@ -720,6 +720,8 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     val loadedChats = gson.fromJson<List<ChatItem>>(data, typeToken).map { it.copy(createdBy = it.createdBy ?: "", groupType = it.groupType ?: "", chatType = it.chatType ?: "", isGroup = it.isGroup == true) }
                     wsListApplied = true
                     chats = loadedChats.map { it.copy(groupType = if (it.chatType == "channel" || it.groupType == "channel" || it.username.startsWith("channel:")) "channel" else if (it.chatType == "group" || it.isGroup || it.username.startsWith("group:")) "group" else it.groupType) }
+                    // Синхронизируем локальные пины с сервером
+                    pinnedChats = loadedChats.filter { it.isPinned }.map { it.username }.toSet()
                     logWs("CHATS_APPLIED: " + chats.joinToString(",") { it.username + "=" + it.groupType })
                     isLoading = false
                     // === PREFETCH_GROUP_MEMBERS_V1 ===
