@@ -48,7 +48,7 @@ fun AddMembersScreen(
     LaunchedEffect(groupName) {
         try {
             val encoded = java.net.URLEncoder.encode(groupName, "UTF-8")
-            val url = "http://2.26.71.102:8004/api/group/info?name=$encoded"
+            val url = "http://2.26.71.102:8002/api/group/info?name=$encoded"
             val req = okhttp3.Request.Builder().url(url)
                 .addHeader("Authorization", "Bearer $token").build()
             val resp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -93,7 +93,7 @@ fun AddMembersScreen(
                                     put("user", username)
                                 }
                                 val req = okhttp3.Request.Builder()
-                                    .url("http://2.26.71.102:8004/api/group/add_member")
+                                    .url("http://2.26.71.102:8002/api/group/add_member")
                                     .addHeader("Authorization", "Bearer $token")
                                     .post(okhttp3.RequestBody.create(
                                         "application/json".toMediaType(),

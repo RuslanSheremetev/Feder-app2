@@ -1183,7 +1183,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var isMuted by remember { mutableStateOf(false) }
     LaunchedEffect(chatUsername) {
         try {
-            val url = "http://2.26.71.102:8004/api/mute/list?user=$myUsername"
+            val url = "http://2.26.71.102:8002/api/mute/list?user=$myUsername"
             val req = okhttp3.Request.Builder().url(url)
                 .addHeader("Authorization", "Bearer $effectiveToken").build()
             val resp = withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -1399,7 +1399,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
         try {
             val logJson = gson.toJson(mapOf("log" to message))
             val logBody = logJson.toRequestBody("application/json".toMediaType())
-            httpClient.newCall(Request.Builder().url("http://2.26.71.102:8004/api/logs").post(logBody).build()).enqueue(object : okhttp3.Callback {
+            httpClient.newCall(Request.Builder().url("http://2.26.71.102:8002/api/logs").post(logBody).build()).enqueue(object : okhttp3.Callback {
                 override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {}
                 override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) { response.close() }
             })
@@ -1475,7 +1475,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     try {
                         val sendJson = gson.toJson(mapOf("to" to chatUser, "text" to "", "image_urls" to urls))
                         val body = sendJson.toRequestBody("application/json".toMediaType())
-                        val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/chat/send").addHeader("Authorization", "Bearer $t").post(body).build()
+                        val req = okhttp3.Request.Builder().url("http://2.26.71.102:8002/api/chat/send").addHeader("Authorization", "Bearer $t").post(body).build()
                         httpClient.newCall(req).execute().close()
                     } catch (e: Exception) { android.util.Log.e("FILE_SEND", "send fail", e) }
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
@@ -1577,7 +1577,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 try {
                     val json = """{"id":${msg.id},"x":${msg.posX},"y":${msg.posY}}"""
                     val body = json.toRequestBody("application/json".toMediaType())
-                    httpClient.newCall(Request.Builder().url("http://2.26.71.102:8004/api/message_pos").header("Authorization", "Bearer ${internalToken.ifEmpty { token }}").post(body).build()).execute().close()
+                    httpClient.newCall(Request.Builder().url("http://2.26.71.102:8002/api/message_pos").header("Authorization", "Bearer ${internalToken.ifEmpty { token }}").post(body).build()).execute().close()
                 } catch (_: Exception) {}
             }
         }
@@ -1658,7 +1658,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         val authJson = gson.toJson(mapOf("username" to myUsername, "password" to myUsername))
                         val authBody = authJson.toRequestBody("application/json".toMediaType())
                         val authResp = httpClient.newCall(Request.Builder()
-                            .url("http://2.26.71.102:8004/api/login").post(authBody).build()).execute()
+                            .url("http://2.26.71.102:8002/api/login").post(authBody).build()).execute()
                         val freshToken = JsonParser.parseString(authResp.body?.string() ?: "")
                             .asJsonObject.get("access_token")?.asString ?: ""
                         if (freshToken.isNotEmpty()) {
@@ -1672,7 +1672,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
                     rlog("ChatScreen", "API request /api/messages/$actualChatUsername")
                     val msgResp = httpClient.newCall(Request.Builder()
-                        .url(if (isGroupChat) "http://2.26.71.102:8004/api/group/messages?name=${actualChatUsername.removePrefix("channel:").removePrefix("group:")}" else "http://2.26.71.102:8004/api/messages/$actualChatUsername?user=$myUsername")
+                        .url(if (isGroupChat) "http://2.26.71.102:8002/api/group/messages?name=${actualChatUsername.removePrefix("channel:").removePrefix("group:")}" else "http://2.26.71.102:8002/api/messages/$actualChatUsername?user=$myUsername")
                         .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}").build()).execute()
                     val body = msgResp.body?.string() ?: "[]"
                     rlog("ChatScreen", "API response code=${msgResp.code} body_len=${body.length}")
@@ -1691,7 +1691,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     val rxMap = try {
                         val ids = loaded.joinToString(",") { it.id.toString() }
                         val rxResp = httpClient.newCall(Request.Builder()
-                            .url("http://2.26.71.102:8004/api/reactions?ids=$ids")
+                            .url("http://2.26.71.102:8002/api/reactions?ids=$ids")
                             .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}").build()).execute()
                         val rxBody = rxResp.body?.string() ?: "{}"
                         rxResp.close()
@@ -1780,7 +1780,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     }
 
                     httpClient.newCall(Request.Builder()
-                        .url("http://2.26.71.102:8004/api/mark_read/$actualChatUsername")
+                        .url("http://2.26.71.102:8002/api/mark_read/$actualChatUsername")
                         .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}")
                         .post(RequestBody.create("application/json".toMediaType(), "")).build()
                     ).enqueue(object : okhttp3.Callback {
@@ -2032,7 +2032,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     val authBody = authJson.toRequestBody("application/json".toMediaType())
                     val authResp = httpClient.newCall(
                         Request.Builder()
-                            .url("http://2.26.71.102:8004/api/login")
+                            .url("http://2.26.71.102:8002/api/login")
                             .post(authBody).build()
                     ).execute()
                     val freshToken = JsonParser.parseString(authResp.body?.string() ?: "")
@@ -2079,7 +2079,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 try {
                     val body = gson.toJson(mapOf("id" to msgId, "text" to newText))
                     val req = okhttp3.Request.Builder()
-                        .url("http://2.26.71.102:8004/api/chat/edit")
+                        .url("http://2.26.71.102:8002/api/chat/edit")
                         .addHeader("Authorization", "Bearer ${internalToken.ifEmpty { token }}")
                         .post(body.toRequestBody("application/json".toMediaType()))
                         .build()
@@ -2200,7 +2200,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         val sendBody = sendJson.toRequestBody("application/json".toMediaType())
                         val resp = httpClient.newCall(
                             Request.Builder()
-                                .url(if (isGroupChat || isChannel) "http://2.26.71.102:8004/api/group/send" else "http://2.26.71.102:8004/api/chat/send")
+                                .url(if (isGroupChat || isChannel) "http://2.26.71.102:8002/api/group/send" else "http://2.26.71.102:8002/api/chat/send")
                                 .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}")
                                 .post(sendBody).build()
                         ).execute()
@@ -2461,7 +2461,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                         put("forAll", true)      // FIX_FORALL_TRUE: массовое удаление = у всех
                                         put("user", myUsername)
                                     }
-                                    val conn = java.net.URL("http://2.26.71.102:8004/api/chat/delete").openConnection() as java.net.HttpURLConnection
+                                    val conn = java.net.URL("http://2.26.71.102:8002/api/chat/delete").openConnection() as java.net.HttpURLConnection
                                     conn.requestMethod = "POST"
                                     conn.setRequestProperty("Content-Type", "application/json")
                                     if (token.isNotEmpty()) conn.setRequestProperty("Authorization", "Bearer $token")
@@ -2582,7 +2582,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                                         put("muted", !isMuted)
                                                     }
                                                     val req = okhttp3.Request.Builder()
-                                                        .url("http://2.26.71.102:8004/api/mute")
+                                                        .url("http://2.26.71.102:8002/api/mute")
                                                         .addHeader("Authorization", "Bearer $effectiveToken")
                                                         .post(json.toString().toRequestBody("application/json".toMediaType()))
                                                         .build()
@@ -2680,7 +2680,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                                 scope.launch(kotlinx.coroutines.Dispatchers.IO) {
                                                     try {
                                                         val json = org.json.JSONObject().apply { put("id", mId); put("pinned", false) }
-                                                        val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/chat/pin")
+                                                        val req = okhttp3.Request.Builder().url("http://2.26.71.102:8002/api/chat/pin")
                                                             .addHeader("Authorization", "Bearer $token")
                                                             .addHeader("Content-Type", "application/json")
                                                             .post(json.toString().toRequestBody("application/json".toMediaType())).build()
@@ -2849,7 +2849,7 @@ MessageBubble(
                                         val reqBody = reqJson.toRequestBody("application/json".toMediaType())
                                         httpClient.newCall(
                                             Request.Builder()
-                                                .url("http://2.26.71.102:8004/api/reactions/toggle")
+                                                .url("http://2.26.71.102:8002/api/reactions/toggle")
                                                 .header("Authorization", "Bearer ${internalToken.ifEmpty { token }}")
                                                 .post(reqBody).build()
                                         ).execute().close()
@@ -2957,7 +2957,7 @@ MessageBubble(
                                     Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Box(Modifier.size(20.dp).clip(CircleShape).background(Primary.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
                                             if (!c.avatarUrl.isNullOrEmpty()) {
-                                                AsyncImage(model = ImageRequest.Builder(LocalContext.current).data(if (c.avatarUrl.startsWith("/")) "http://2.26.71.102:8004${c.avatarUrl}" else c.avatarUrl).build(), contentDescription = null, modifier = Modifier.size(20.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                                                AsyncImage(model = ImageRequest.Builder(LocalContext.current).data(if (c.avatarUrl.startsWith("/")) "http://2.26.71.102:8002${c.avatarUrl}" else c.avatarUrl).build(), contentDescription = null, modifier = Modifier.size(20.dp).clip(CircleShape), contentScale = ContentScale.Crop)
                                             } else {
                                                 Text(c.name.take(1), color = Primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                             }
@@ -3009,7 +3009,7 @@ MessageBubble(
                             Box(contentAlignment = Alignment.Center) {
                                 Box(Modifier.size(40.dp).clip(CircleShape).background(Primary.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
                                     if (avatar.isNotEmpty()) {
-                                        AsyncImage(model = ImageRequest.Builder(LocalContext.current).data(if (avatar.startsWith("/")) "http://2.26.71.102:8004$avatar" else avatar).crossfade(false).diskCachePolicy(coil.request.CachePolicy.ENABLED).memoryCachePolicy(coil.request.CachePolicy.ENABLED).build(), contentDescription = name, modifier = Modifier.size(40.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                                        AsyncImage(model = ImageRequest.Builder(LocalContext.current).data(if (avatar.startsWith("/")) "http://2.26.71.102:8002$avatar" else avatar).crossfade(false).diskCachePolicy(coil.request.CachePolicy.ENABLED).memoryCachePolicy(coil.request.CachePolicy.ENABLED).build(), contentDescription = name, modifier = Modifier.size(40.dp).clip(CircleShape), contentScale = ContentScale.Crop)
                                     } else {
                                         Text(name.take(1), color = Primary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     }
@@ -3109,7 +3109,7 @@ MessageBubble(
                                                             put("imageUrls", org.json.JSONArray(origMsg.imageUrls))
                                                         }
                                                     }
-                                                    val conn = java.net.URL("http://2.26.71.102:8004/api/chat/send").openConnection() as java.net.HttpURLConnection
+                                                    val conn = java.net.URL("http://2.26.71.102:8002/api/chat/send").openConnection() as java.net.HttpURLConnection
                                                     conn.requestMethod = "POST"
                                                     conn.setRequestProperty("Content-Type", "application/json")
                                                     if (token.isNotEmpty()) conn.setRequestProperty("Authorization", "Bearer $token")
@@ -3247,7 +3247,7 @@ MessageBubble(
                                         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
                                             try {
                                                 val json = org.json.JSONObject().apply { put("id", msgId); put("pinned", false); put("user", myUsername); put("for_both", true) }
-                                                val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/chat/pin")
+                                                val req = okhttp3.Request.Builder().url("http://2.26.71.102:8002/api/chat/pin")
                                                     .addHeader("Authorization", "Bearer $token")
                                                     .addHeader("Content-Type", "application/json")
                                                     .post(json.toString().toRequestBody("application/json".toMediaType())).build()
@@ -3294,7 +3294,7 @@ MessageBubble(
                                                         put("forAll", false)
                                                         put("user", myUsername)
                                                     }
-                                                    val conn = java.net.URL("http://2.26.71.102:8004/api/chat/delete").openConnection() as java.net.HttpURLConnection
+                                                    val conn = java.net.URL("http://2.26.71.102:8002/api/chat/delete").openConnection() as java.net.HttpURLConnection
                                                     conn.requestMethod = "POST"
                                                     conn.setRequestProperty("Content-Type", "application/json")
                                                     if (token.isNotEmpty()) conn.setRequestProperty("Authorization", "Bearer $token")
@@ -3324,7 +3324,7 @@ MessageBubble(
                                                             put("forAll", true)
                                                             put("user", myUsername)
                                                         }
-                                                        val conn = java.net.URL("http://2.26.71.102:8004/api/chat/delete").openConnection() as java.net.HttpURLConnection
+                                                        val conn = java.net.URL("http://2.26.71.102:8002/api/chat/delete").openConnection() as java.net.HttpURLConnection
                                                         conn.requestMethod = "POST"
                                                         conn.setRequestProperty("Content-Type", "application/json")
                                                         if (token.isNotEmpty()) conn.setRequestProperty("Authorization", "Bearer $token")
@@ -3503,7 +3503,7 @@ MessageBubble(
                         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
                             try {
                                 val req = okhttp3.Request.Builder()
-                                    .url("http://2.26.71.102:8004/api/users")
+                                    .url("http://2.26.71.102:8002/api/users")
                                     .build()
                                 val client = okhttp3.OkHttpClient()
                                 client.newCall(req).execute().use { resp ->
@@ -3580,7 +3580,7 @@ MessageBubble(
                                                     req.toString()
                                                 )
                                                 val request = okhttp3.Request.Builder()
-                                                    .url(if (isGroupChat || isChannel) "http://2.26.71.102:8004/api/group/send" else "http://2.26.71.102:8004/api/chat/send")
+                                                    .url(if (isGroupChat || isChannel) "http://2.26.71.102:8002/api/group/send" else "http://2.26.71.102:8002/api/chat/send")
                                                     .post(body)
                                                     .build()
                                                 val resp = client.newCall(request).execute()
@@ -3894,7 +3894,7 @@ MessageBubble(
                                                             put("forwardedName", post.from ?: "")
                                                             put("forwardedText", post.text ?: "")
                                                         }
-                                                        val conn = java.net.URL("http://2.26.71.102:8004/api/chat/send").openConnection() as java.net.HttpURLConnection
+                                                        val conn = java.net.URL("http://2.26.71.102:8002/api/chat/send").openConnection() as java.net.HttpURLConnection
                                                         conn.requestMethod = "POST"
                                                         conn.setRequestProperty("Content-Type", "application/json")
                                                         if (token.isNotEmpty()) conn.setRequestProperty("Authorization", "Bearer $token")
@@ -4464,7 +4464,7 @@ MessageBubble(
                                         put("forAll", deleteForAll)
                                         put("user", myUsername)
                                     }
-                                    val conn = java.net.URL("http://2.26.71.102:8004/api/chat/delete").openConnection() as java.net.HttpURLConnection
+                                    val conn = java.net.URL("http://2.26.71.102:8002/api/chat/delete").openConnection() as java.net.HttpURLConnection
                                     conn.requestMethod = "POST"
                                     conn.setRequestProperty("Content-Type", "application/json")
                                     if (token.isNotEmpty()) conn.setRequestProperty("Authorization", "Bearer $token")
@@ -4576,7 +4576,7 @@ MessageBubble(
                                 put("user", myUsername)
                                 put("for_both", pinForBoth)
                             }
-                            val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/chat/pin")
+                            val req = okhttp3.Request.Builder().url("http://2.26.71.102:8002/api/chat/pin")
                                 .addHeader("Authorization", "Bearer $token")
                                 .addHeader("Content-Type", "application/json")
                                 .post(json.toString().toRequestBody("application/json".toMediaType())).build()

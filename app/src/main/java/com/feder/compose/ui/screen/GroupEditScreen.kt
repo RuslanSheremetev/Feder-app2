@@ -75,7 +75,7 @@ fun GroupEditScreen(
                 
                 // GET settings
                 val settingsReq = Request.Builder()
-                    .url("http://2.26.71.102:8004/api/group/settings?name=$enc")
+                    .url("http://2.26.71.102:8002/api/group/settings?name=$enc")
                     .addHeader("Authorization", "Bearer $token")
                     .build()
                 val settingsResp = withContext(Dispatchers.IO) {
@@ -101,7 +101,7 @@ fun GroupEditScreen(
 
                 // GET info (для avatar и members)
                 val infoReq = Request.Builder()
-                    .url("http://2.26.71.102:8004/api/group/info?name=$enc")
+                    .url("http://2.26.71.102:8002/api/group/info?name=$enc")
                     .addHeader("Authorization", "Bearer $token")
                     .build()
                 val infoResp = withContext(Dispatchers.IO) {
@@ -161,7 +161,7 @@ fun GroupEditScreen(
                                         put("permissions", JSONObject(permissions).toString())
                                     }
                                     val settingsReq = Request.Builder()
-                                        .url("http://2.26.71.102:8004/api/group/settings?name=$enc")
+                                        .url("http://2.26.71.102:8002/api/group/settings?name=$enc")
                                         .addHeader("Authorization", "Bearer $token")
                                         .post(settingsJson.toString().toRequestBody("application/json".toMediaType()))
                                         .build()
@@ -177,7 +177,7 @@ fun GroupEditScreen(
                                             put("description", description)
                                         }
                                         val descReq = Request.Builder()
-                                            .url("http://2.26.71.102:8004/api/group/set_description")
+                                            .url("http://2.26.71.102:8002/api/group/set_description")
                                             .addHeader("Authorization", "Bearer $token")
                                             .post(descJson.toString().toRequestBody("application/json".toMediaType()))
                                             .build()
@@ -195,7 +195,7 @@ fun GroupEditScreen(
                                             put("user", myUsername)
                                         }
                                         val renameReq = Request.Builder()
-                                            .url("http://2.26.71.102:8004/api/group/rename")
+                                            .url("http://2.26.71.102:8002/api/group/rename")
                                             .addHeader("Authorization", "Bearer $token")
                                             .post(renameJson.toString().toRequestBody("application/json".toMediaType()))
                                             .build()

@@ -71,7 +71,7 @@ fun TelegramContactProfile(
     androidx.compose.runtime.LaunchedEffect(contactUsername) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             try {
-                val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/user/$contactUsername").addHeader("Authorization", "Bearer $token").build()
+                val req = okhttp3.Request.Builder().url("http://2.26.71.102:8002/api/user/$contactUsername").addHeader("Authorization", "Bearer $token").build()
                 val resp = okhttp3.OkHttpClient().newCall(req).execute()
                 val body = resp.body?.string(); resp.close()
                 if (body != null) {

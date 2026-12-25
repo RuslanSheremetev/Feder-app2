@@ -103,7 +103,7 @@ fun GroupInfoScreen(
         try {
             val enc = java.net.URLEncoder.encode(groupName, "UTF-8")
             val req = okhttp3.Request.Builder()
-                .url("http://2.26.71.102:8004/api/group/media?name=$enc")
+                .url("http://2.26.71.102:8002/api/group/media?name=$enc")
                 .addHeader("Authorization", "Bearer $token")
                 .build()
             val resp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -212,7 +212,7 @@ fun GroupInfoScreen(
         // === /GROUPINFO_NO_FETCH_IF_CACHED_V1 ===
         try {
             val encoded = java.net.URLEncoder.encode(groupName, "UTF-8")
-            val url = "http://2.26.71.102:8004/api/group/info?name=$encoded"
+            val url = "http://2.26.71.102:8002/api/group/info?name=$encoded"
             val req = okhttp3.Request.Builder().url(url)
                 .addHeader("Authorization", "Bearer $token").build()
             val resp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -606,7 +606,7 @@ fun GroupInfoScreen(
                                     put("admin", myUsername)
                                 }
                                 val req = okhttp3.Request.Builder()
-                                    .url("http://2.26.71.102:8004/api/group/remove_member")
+                                    .url("http://2.26.71.102:8002/api/group/remove_member")
                                     .addHeader("Authorization", "Bearer $token")
                                     .post(okhttp3.RequestBody.create(
                                         "application/json".toMediaType(),
@@ -618,7 +618,7 @@ fun GroupInfoScreen(
                                 // перезагружаем участников
                                 val encoded = java.net.URLEncoder.encode(groupName, "UTF-8")
                                 val r2 = okhttp3.Request.Builder()
-                                    .url("http://2.26.71.102:8004/api/group/info?name=$encoded").build()
+                                    .url("http://2.26.71.102:8002/api/group/info?name=$encoded").build()
                                 val resp2 = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                                     okhttp3.OkHttpClient().newCall(r2).execute()
                                 }
@@ -663,7 +663,7 @@ fun GroupInfoScreen(
                                     put("user", myUsername)
                                 }
                                 val req = okhttp3.Request.Builder()
-                                    .url("http://2.26.71.102:8004/api/group/rename")
+                                    .url("http://2.26.71.102:8002/api/group/rename")
                                     .addHeader("Authorization", "Bearer $token")
                                     .post(okhttp3.RequestBody.create(
                                         "application/json".toMediaType(),

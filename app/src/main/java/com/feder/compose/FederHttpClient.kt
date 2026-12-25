@@ -374,9 +374,9 @@ object FederFileUploader {
         val encodedToken = encodeTokenForUrl(token)
         val encodedToUser = URLEncoder.encode(toUser, "UTF-8")
         
-        android.util.Log.d("FederFileUploader", "Uploading to: http://2.26.71.102:8004/api/upload")
+        android.util.Log.d("FederFileUploader", "Uploading to: http://2.26.71.102:8002/api/upload")
         return client.upload(
-            url = "http://2.26.71.102:8004/api/upload",
+            url = "http://2.26.71.102:8002/api/upload",
             fileName = fileName,
             fileBytes = bytes,
             token = token,

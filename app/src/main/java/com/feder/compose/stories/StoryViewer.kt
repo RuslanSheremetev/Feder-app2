@@ -392,7 +392,7 @@ fun StoryViewer(
                                                     isReplyFocused = false
                                                     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                                                         try {
-                                                            val url = java.net.URL("http://2.26.71.102:8004/api/chat/send")
+                                                            val url = java.net.URL("http://2.26.71.102:8002/api/chat/send")
                                                             val conn = url.openConnection() as java.net.HttpURLConnection
                                                             conn.requestMethod = "POST"
                                                             conn.setRequestProperty("Content-Type", "application/json")

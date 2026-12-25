@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
  */
 class LinkPreviewRepository(
     private val dao: LinkPreviewDao,
-    private val server: String = "http://2.26.71.102:8004"
+    private val server: String = "http://2.26.71.102:8002"
 ) {
     private val gson = Gson()
     private val http = OkHttpClient.Builder()

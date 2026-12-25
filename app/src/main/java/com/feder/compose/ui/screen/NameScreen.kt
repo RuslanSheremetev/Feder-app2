@@ -40,7 +40,7 @@ fun NameScreen(onBack: () -> Unit, username: String = "", onLogout: () -> Unit =
     LaunchedEffect(Unit) {
         try {
             val client = OkHttpClient()
-            val request = Request.Builder().url("http://2.26.71.102:8004/api/user/demo").build()
+            val request = Request.Builder().url("http://2.26.71.102:8002/api/user/demo").build()
             val response = client.newCall(request).execute()
             val body = response.body?.string()
             if (body != null) {
@@ -63,7 +63,7 @@ fun NameScreen(onBack: () -> Unit, username: String = "", onLogout: () -> Unit =
             val client = OkHttpClient()
             val json = """{"username":"$username","first_name":"$firstName","last_name":"$lastName","bio":"$bio","phone":"$phone","birthday":"$birthday"}"""
             val body = RequestBody.create("application/json".toMediaType(), json)
-            val request = Request.Builder().url("http://2.26.71.102:8004/api/user/update").put(body).build()
+            val request = Request.Builder().url("http://2.26.71.102:8002/api/user/update").put(body).build()
             val response = client.newCall(request).execute()
         } catch (_: Exception) { }
     }

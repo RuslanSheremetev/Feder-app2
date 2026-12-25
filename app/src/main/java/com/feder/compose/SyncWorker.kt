@@ -22,7 +22,7 @@ class SyncWorker(
                 .connectTimeout(10, TimeUnit.SECONDS)
                 .build()
             val gson = Gson()
-            val server = "http://2.26.71.102:8004"
+            val server = "http://2.26.71.102:8002"
             
             // Логин
             val sp = applicationContext.getSharedPreferences("feder_prefs", 0)

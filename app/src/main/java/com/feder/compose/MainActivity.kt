@@ -243,7 +243,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun shareContact(toUser: String, contactName: String, contactPhones: String, contactAvatar: String) {
         kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             try {
-                val conn = java.net.URL("http://2.26.71.102:8004/api/chat/send").openConnection() as java.net.HttpURLConnection
+                val conn = java.net.URL("http://2.26.71.102:8002/api/chat/send").openConnection() as java.net.HttpURLConnection
                 conn.requestMethod = "POST"
                 conn.setRequestProperty("Content-Type", "application/json")
                 conn.doOutput = true
@@ -729,7 +729,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                         loadedChats.filter { it.isGroup }.forEach { chat ->
                             val gname = chat.username.removePrefix("channel:").removePrefix("group:")
                             try {
-                                val url = "http://2.26.71.102:8004/api/group/info?name=" +
+                                val url = "http://2.26.71.102:8002/api/group/info?name=" +
                                     java.net.URLEncoder.encode(gname, "UTF-8")
                                 val req = okhttp3.Request.Builder().url(url)
                                     .addHeader("Authorization", "Bearer $token").build()
@@ -1098,7 +1098,7 @@ fun uploadAvatar(input: java.io.InputStream) {
                     put("avatar_url", full); put("avatar", full)
                 }
                 val req = okhttp3.Request.Builder()
-                    .url("http://2.26.71.102:8004/api/user/update")
+                    .url("http://2.26.71.102:8002/api/user/update")
                     .addHeader("Authorization", "Bearer $token")
                     .put(json.toString().toRequestBody("application/json".toMediaType()))
                     .build()
@@ -1149,7 +1149,7 @@ fun setGroupAvatarViaOkHttp(name: String, avatarUri: android.net.Uri, context: a
                     else -> "http://2.26.71.102:8012/uploads/$uploaded"
                 }
                 val json = org.json.JSONObject().apply { put("name", name); put("user", currentUsername); put("avatar_url", fullUrl) }
-                val req = okhttp3.Request.Builder().url("http://2.26.71.102:8004/api/group/set_avatar").addHeader("Authorization", "Bearer $token").post(json.toString().toRequestBody("application/json".toMediaType())).build()
+                val req = okhttp3.Request.Builder().url("http://2.26.71.102:8002/api/group/set_avatar").addHeader("Authorization", "Bearer $token").post(json.toString().toRequestBody("application/json".toMediaType())).build()
                 val resp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { client.newCall(req).execute() }
                 sendLogToServer("GroupAvatar: change set_avatar code=${resp.code}"); resp.close()
                 chats = chats.map { if (it.username == name) it.copy(avatarUrl = fullUrl) else it }
@@ -1171,7 +1171,7 @@ fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android
                 json.toString()
             )
             val req = okhttp3.Request.Builder()
-                .url("http://2.26.71.102:8004/api/group/create")
+                .url("http://2.26.71.102:8002/api/group/create")
                 .addHeader("Authorization", "Bearer $token")
                 .post(body)
                 .build()
@@ -1225,7 +1225,7 @@ fun createGroupViaOkHttp(name: String, members: List<String>, avatarUri: android
                                     put("avatar_url", fullUrl)
                                 }
                                 val req = okhttp3.Request.Builder()
-                                    .url("http://2.26.71.102:8004/api/group/set_avatar")
+                                    .url("http://2.26.71.102:8002/api/group/set_avatar")
                                     .addHeader("Authorization", "Bearer $token")
                                     .post(json.toString().toRequestBody("application/json".toMediaType()))
                                     .build()
@@ -1265,7 +1265,7 @@ class MainActivity : ComponentActivity() {
             request
         )
     }
-    private val server = "http://2.26.71.102:8004"
+    private val server = "http://2.26.71.102:8002"
     private val client = OkHttpClient()
 
     private fun logToDb(message: String) {
@@ -1368,7 +1368,7 @@ fun FederApp() {
     LaunchedEffect(viewModel.token) {
         if (viewModel.token.isNotEmpty()) {
             try {
-                val url = "http://2.26.71.102:8004/api/mute/list?user=${viewModel.currentUsername}"
+                val url = "http://2.26.71.102:8002/api/mute/list?user=${viewModel.currentUsername}"
                 val req = okhttp3.Request.Builder().url(url)
                     .addHeader("Authorization", "Bearer ${viewModel.token}")
                     .build()
@@ -1908,7 +1908,7 @@ fun FederApp() {
                             Surface(modifier = Modifier.padding(top = 8.dp, end = 16.dp).width(IntrinsicSize.Max), shape = RoundedCornerShape(16.dp), color = SurfaceContainerHigh, shadowElevation = 8.dp, border = BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.3f))) {
                                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                                     if (viewModel.isChatSelectionMode) {
-                                        Row(modifier = Modifier.fillMaxWidth().clickable { val sel = viewModel.selectedChats; val prev = viewModel.pinnedChats; val allP = sel.isNotEmpty() && sel.all { u -> u in prev }; viewModel.pinnedChats = if (allP) prev - sel else prev + sel;  kotlin.concurrent.thread { val u = viewModel.currentUsername; val added = viewModel.pinnedChats - prev; val removed = prev - viewModel.pinnedChats; (added.map { it to 1 } + removed.map { it to 0 }).forEach { (ch, pv) -> try { val conn = java.net.URL("http://2.26.71.102:8004/api/chat/pin_chat?user=" + u + "&chat=" + ch + "&pinned=" + pv).openConnection() as java.net.HttpURLConnection; conn.requestMethod = "GET"; conn.responseCode; conn.disconnect() } catch (_: Exception) {} } }; showMoreMenu = false; viewModel.isChatSelectionMode = false; viewModel.selectedChats = emptySet() }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.PushPin, "Pin", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text(if (viewModel.selectedChats.isNotEmpty() && viewModel.selectedChats.all { it in viewModel.pinnedChats }) "Unpin" else "Pin", color = OnSurface, fontSize = 14.sp) }
+                                        Row(modifier = Modifier.fillMaxWidth().clickable { val sel = viewModel.selectedChats; val prev = viewModel.pinnedChats; val allP = sel.isNotEmpty() && sel.all { u -> u in prev }; viewModel.pinnedChats = if (allP) prev - sel else prev + sel;  kotlin.concurrent.thread { val u = viewModel.currentUsername; val added = viewModel.pinnedChats - prev; val removed = prev - viewModel.pinnedChats; (added.map { it to 1 } + removed.map { it to 0 }).forEach { (ch, pv) -> try { val conn = java.net.URL("http://2.26.71.102:8002/api/chat/pin_chat?user=" + u + "&chat=" + ch + "&pinned=" + pv).openConnection() as java.net.HttpURLConnection; conn.requestMethod = "GET"; conn.responseCode; conn.disconnect() } catch (_: Exception) {} } }; showMoreMenu = false; viewModel.isChatSelectionMode = false; viewModel.selectedChats = emptySet() }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.PushPin, "Pin", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text(if (viewModel.selectedChats.isNotEmpty() && viewModel.selectedChats.all { it in viewModel.pinnedChats }) "Unpin" else "Pin", color = OnSurface, fontSize = 14.sp) }
                                         Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* add to folder */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.DriveFileMove, "Add to folder", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Add to folder", color = OnSurface, fontSize = 14.sp) }
                                         Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* mark as read */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.MarkChatRead, "Mark as read", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Mark as read", color = OnSurface, fontSize = 14.sp) }
                                         Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; /* delete from cache */ }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.CleaningServices, "Delete from cache", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Delete from cache", color = OnSurface, fontSize = 14.sp) }
@@ -2020,7 +2020,7 @@ fun FederApp() {
                                                     try {
                                                         val json = org.json.JSONObject().apply { put("log", "StoryGesture: accDown=$accDown showStories=${viewModel.showStories}") }
                                                         val request = okhttp3.Request.Builder()
-                                                            .url("http://2.26.71.102:8004/api/logs")
+                                                            .url("http://2.26.71.102:8002/api/logs")
                                                             .post(json.toString().toRequestBody("application/json".toMediaType()))
                                                             .build()
                                                         okhttp3.OkHttpClient().newCall(request).execute().close()
