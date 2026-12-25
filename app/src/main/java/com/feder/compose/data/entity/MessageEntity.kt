@@ -20,3 +20,19 @@ data class MessageEntity(
     val imageUrls: String? = null,
     val reactionsJson: String? = null
 )
+
+
+// Extension функция для парсинга imageUrls из строки в список
+fun String?.parseImageUrls(): List<String> {
+    if (this == null) return emptyList()
+    // Если строка в формате JSON-массива ["url1","url2"]
+    if (this.startsWith("[") && this.endsWith("]")) {
+        return this.trim('[', ']').split(",").map { it.trim().trim('"') }.filter { it.isNotEmpty() }
+    }
+    // Если строка в формате url1,url2
+    if (this.contains(",")) {
+        return this.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+    }
+    // Если одиночный URL
+    return listOf(this.trim())
+}
