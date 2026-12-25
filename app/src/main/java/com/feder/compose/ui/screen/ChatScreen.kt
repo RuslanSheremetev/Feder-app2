@@ -157,6 +157,7 @@ private val loggerClient: okhttp3.OkHttpClient by lazy {
 
 
 // FIX_HERO_CLOSE_V1: fullScreenPhoto должен быть state, иначе закрытие не триггерит рекомпозицию
+val brokenMediaIds = androidx.compose.runtime.mutableStateListOf<Long>()
 var fullScreenPhoto by mutableStateOf<String?>(null)
 var showAttachCamera by mutableStateOf(false)
 var fullScreenCaption by mutableStateOf<String?>(null)
@@ -867,7 +868,14 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                         .then(if (msg.imageUrls.size > 1) Modifier.aspectRatio(1f) else Modifier)
                                         .clip(RoundedCornerShape(ts, te, be, bs))
                                         .border(0.5.dp, androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.08f), RoundedCornerShape(if (index == 0) 16.dp else 8.dp)),
-                                    contentScale = ContentScale.FillWidth
+                                    contentScale = ContentScale.FillWidth,
+                                    onError = {
+                                        android.util.Log.d("ChatScreen", "IMG_ERR msg=${msg.id} url=$url err=${it.result.throwable}")
+                                        if (!brokenMediaIds.contains(msg.id)) brokenMediaIds.add(msg.id)
+                                    },
+                                    onSuccess = {
+                                        if (brokenMediaIds.contains(msg.id)) brokenMediaIds.remove(msg.id)
+                                    }
                                 )
                                 if (index == msg.imageUrls.lastIndex && msg.reactions.isEmpty()) {
                                     Surface(
@@ -2750,7 +2758,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             }
                         }
                         items(
-                            msgs,
+                            msgs.filterNot { m -> m.id in brokenMediaIds && m.imageUrls.isNotEmpty() },
                             key = { it.id },
                             contentType = { msg ->
                                 when {
