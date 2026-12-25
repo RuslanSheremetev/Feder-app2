@@ -4696,6 +4696,7 @@ fun getFileIconAndColor(name: String): Pair<androidx.compose.ui.graphics.vector.
     }
 }
 
+
 // --- Helper function to parse imageUrls ---
 fun parseImageUrls(imageUrls: String?): List<String> {
     if (imageUrls.isNullOrBlank()) return emptyList()
@@ -4710,5 +4711,5 @@ fun parseImageUrls(imageUrls: String?): List<String> {
     }
 }
 
-// Extension function на случай, если вызов был через message.imageUrls.parseImageUrls()
+// Extension function на случай вызова вида: message.imageUrls.parseImageUrls()
 fun String?.parseImageUrls(): List<String> = parseImageUrls(this)
