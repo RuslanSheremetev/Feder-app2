@@ -1,6 +1,7 @@
 package com.feder.compose.audio
 
 import android.media.MediaPlayer
+import android.util.Log
 import android.media.PlaybackParams
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,8 +55,10 @@ object VoicePlayer {
         val p = MediaPlayer()
         mp = p
         try {
+            Log.d("VoicePlayer", "Loading URL: $url")
             p.setDataSource(url)
             p.setOnPreparedListener {
+                Log.d("VoicePlayer", "Prepared id=$id dur=${it.duration}")
                 logRemote("prepared id=$id dur=${it.duration}")
                 durationMs = it.duration
                 runCatching { it.playbackParams = PlaybackParams().setSpeed(speed) }
