@@ -4695,3 +4695,20 @@ fun getFileIconAndColor(name: String): Pair<androidx.compose.ui.graphics.vector.
         else -> Pair(androidx.compose.material.icons.Icons.Filled.InsertDriveFile, androidx.compose.ui.graphics.Color(0xFF81C784))
     }
 }
+
+// --- Helper function to parse imageUrls ---
+fun parseImageUrls(imageUrls: String?): List<String> {
+    if (imageUrls.isNullOrBlank()) return emptyList()
+    val cleaned = imageUrls.trim()
+    return if (cleaned.startsWith("[") && cleaned.endsWith("]")) {
+        cleaned.substring(1, cleaned.length - 1)
+            .split(",")
+            .map { it.trim().removeSurrounding("\"") }
+            .filter { it.isNotBlank() }
+    } else {
+        listOf(cleaned.removeSurrounding("\"").trim())
+    }
+}
+
+// Extension function на случай, если вызов был через message.imageUrls.parseImageUrls()
+fun String?.parseImageUrls(): List<String> = parseImageUrls(this)
