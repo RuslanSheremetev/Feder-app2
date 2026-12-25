@@ -312,9 +312,9 @@ fun ChannelPostBubble(
                     val chUrl = when {
                         firstImg.startsWith("http") -> if (token.isNotEmpty() && !firstImg.contains("token=")) firstImg + (if (firstImg.contains("?")) "&" else "?") + "token=" + token else firstImg
                         firstImg.startsWith("content://") || firstImg.startsWith("file://") -> firstImg
-                        firstImg.startsWith("/uploads/") -> "http://2.26.71.102:8012" + firstImg + chTok
-                        firstImg.startsWith("/") -> "http://2.26.71.102:8012" + firstImg + chTok
-                        else -> "http://2.26.71.102:8012/uploads/" + firstImg + chTok
+                        firstImg.startsWith("/uploads/") -> "http://2.26.71.102:8014" + firstImg + chTok
+                        firstImg.startsWith("/") -> "http://2.26.71.102:8014" + firstImg + chTok
+                        else -> "http://2.26.71.102:8014/uploads/" + firstImg + chTok
                     }
                     coil.compose.AsyncImage(
                         model = chUrl,
@@ -501,7 +501,7 @@ onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReact
             if (firstUrl.startsWith("content://") || firstUrl.startsWith("file://")) firstUrl
             else if (firstUrl.contains("?")) firstUrl
             else if (firstUrl.startsWith("http")) "$firstUrl?token=$token"
-            else "http://2.26.71.102:8012/uploads/$firstUrl?token=$token"
+            else "http://2.26.71.102:8014/uploads/$firstUrl?token=$token"
         } else null
         val measurePainter = if (fullUrl != null)
             coil.compose.rememberAsyncImagePainter(model = fullUrl) else null
@@ -778,7 +778,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                 val list = messages
                                     .filter { m: MsgItem -> m.from == msg.from && (m.imageUrls.firstOrNull()?.let { u -> audioKeys.any { u.contains(it) } } ?: false) }
                                     .sortedBy { m: MsgItem -> m.timeVal }
-                                    .map { m: MsgItem -> val u = (m.imageUrls.firstOrNull() ?: "").trim().trim('"'); val full = if (u.startsWith("http")) u.replace(":8014/", ":8012/") + "?token=$token" else "http://2.26.71.102:8012/" + u.trimStart('/') + "?token=$token"; com.feder.compose.audio.VoiceChain.Track(m.id, full, m.from, m.time) }
+                                    .map { m: MsgItem -> val u = (m.imageUrls.firstOrNull() ?: "").trim().trim('"'); val full = if (u.startsWith("http")) u.replace(":8014/", ":8012/") + "?token=$token" else "http://2.26.71.102:8014/" + u.trimStart('/') + "?token=$token"; com.feder.compose.audio.VoiceChain.Track(m.id, full, m.from, m.time) }
                                 android.util.Log.d("CHAIN", "tracks=" + list.size + " for msg=" + msg.id + " from=" + msg.from)
                                 list
                             }
@@ -824,7 +824,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                         if (url.startsWith("content://") || url.startsWith("file://")) url
                                         else if (url.contains("?")) url 
                                         else if (url.startsWith("http")) "$url?token=$token" 
-                                        else "http://2.26.71.102:8012/uploads/$url?token=$token"
+                                        else "http://2.26.71.102:8014/uploads/$url?token=$token"
                                     )
                                         .size(360, 480)
                                         .crossfade(false)
@@ -1457,7 +1457,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         context.contentResolver.openInputStream(uri)?.use { input ->
                             val uploaded = PhotoUploader.uploadPhoto(input, "file.$ext", t, chatUser)
                             if (uploaded != null) {
-                                val full = if (uploaded.startsWith("http")) uploaded else "http://2.26.71.102:8012/uploads/$uploaded"
+                                val full = if (uploaded.startsWith("http")) uploaded else "http://2.26.71.102:8014/uploads/$uploaded"
                                 urls.add(full)
                             }
                         }
@@ -1801,7 +1801,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         val fullUrl = if (url.startsWith("http")) {
                             if (url.startsWith("content://") || url.startsWith("file://")) url
                             else if (url.contains("?")) url else "$url?token=${internalToken.ifEmpty { token }}"
-                        } else "http://2.26.71.102:8012/uploads/$url?token=${internalToken.ifEmpty { token }}"
+                        } else "http://2.26.71.102:8014/uploads/$url?token=${internalToken.ifEmpty { token }}"
                         try {
                             val cacheKey = fullUrl.substringBefore("?")
                             val req = ImageRequest.Builder(ctx)
@@ -2159,7 +2159,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 uploadResults.forEach { (tempId, uploadedUrl) ->
                     if (uploadedUrl != null) {
                         val fullUrl = if (uploadedUrl.startsWith("http")) uploadedUrl
-                                      else "http://2.26.71.102:8012/uploads/$uploadedUrl"
+                                      else "http://2.26.71.102:8014/uploads/$uploadedUrl"
                         serverUrls.add(fullUrl)
 
                         // Обновляем UI
