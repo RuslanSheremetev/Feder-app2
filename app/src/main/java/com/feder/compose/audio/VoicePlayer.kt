@@ -39,7 +39,7 @@ object VoicePlayer {
         try {
             val json = gson.toJson(mapOf("log" to message))
             val body = json.toRequestBody("application/json".toMediaType())
-            logClient.newCall(Request.Builder().url("http://2.26.71.102:8004/api/logs").post(body).build()).enqueue(object : okhttp3.Callback {
+            logClient.newCall(Request.Builder().url("http://2.26.71.102:8002/api/logs").post(body).build()).enqueue(object : okhttp3.Callback {
                 override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {}
                 override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) { response.close() }
             })
