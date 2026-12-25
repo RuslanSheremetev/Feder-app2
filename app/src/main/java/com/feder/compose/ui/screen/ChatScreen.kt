@@ -535,10 +535,10 @@ onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReact
         val photoWidth = computedSize.first.dp
         val photoHeight = computedSize.second.dp
         var imageAspectRatio by remember { mutableStateOf<Float?>(null) }
-        val firstImageOrAudioUrl = msg.imageUrls.parseImageUrls().firstOrNull() ?: msg.imageUrl?.takeIf { it.isNotEmpty() }
+        val firstImageOrAudioUrl = msg.imageUrls.firstOrNull() ?: msg.imageUrl?.takeIf { it.isNotEmpty() }
 val isAudioMsg = firstImageOrAudioUrl != null && (firstImageOrAudioUrl.contains(".m4a") || firstImageOrAudioUrl.contains("audio_") || firstImageOrAudioUrl.contains(".mp3"))
 val isVideoNoteMsg = msg.messageType == "video_note" || (firstImageOrAudioUrl != null && firstImageOrAudioUrl.contains("round_"))
-Box(Modifier.then(when { isAudioMsg || isVideoNoteMsg -> Modifier.wrapContentWidth(); msg.imageUrls.parseImageUrls().isNotEmpty() || !msg.imageUrl.isNullOrEmpty() -> Modifier.width(280.dp); else -> Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max).widthIn(max = 280.dp) }).then(if (onClick != null) Modifier.pointerInput(msg.id) {
+Box(Modifier.then(when { isAudioMsg || isVideoNoteMsg -> Modifier.wrapContentWidth(); msg.imageUrls.isNotEmpty() || !msg.imageUrl.isNullOrEmpty() -> Modifier.width(280.dp); else -> Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max).widthIn(max = 280.dp) }).then(if (onClick != null) Modifier.pointerInput(msg.id) {
             detectTapGestures(
                 onTap = { localOffset ->
                     onTapWithCoords?.invoke(localOffset)
@@ -4697,19 +4697,3 @@ fun getFileIconAndColor(name: String): Pair<androidx.compose.ui.graphics.vector.
 }
 
 
-// --- Helper function to parse imageUrls ---
-fun parseImageUrls(imageUrls: String?): List<String> {
-    if (imageUrls.isNullOrBlank()) return emptyList()
-    val cleaned = imageUrls.trim()
-    return if (cleaned.startsWith("[") && cleaned.endsWith("]")) {
-        cleaned.substring(1, cleaned.length - 1)
-            .split(",")
-            .map { it.trim().removeSurrounding("\"") }
-            .filter { it.isNotBlank() }
-    } else {
-        listOf(cleaned.removeSurrounding("\"").trim())
-    }
-}
-
-// Extension function на случай вызова вида: message.imageUrls.parseImageUrls()
-fun String?.parseImageUrls(): List<String> = parseImageUrls(this)
