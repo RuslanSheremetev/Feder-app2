@@ -1874,10 +1874,6 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     android.os.Handler(android.os.Looper.getMainLooper()).post {
                         if (messages.none { it.id == newMsg.id && it.id > 0 }) {
                             messages = messages + newMsg
-                            val stId = sticker.id; val stText = sticker.text ?: ""
-                            withContext(Dispatchers.IO) {
-                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = msgId, fromUser = myUsername, toUser = actualChatUsername, text = stText, timeVal = System.currentTimeMillis()/1000, messageType = "sticker", stickerId = stId, stickerText = stText, isRead = false))
-                            }
                         }
                     }
                     CoroutineScope(Dispatchers.IO).launch {
@@ -3970,6 +3966,10 @@ MessageBubble(
                                 stickerText = sticker.text,
                             )
                             messages = messages + newMsg
+                            val stId = sticker.id; val stText = sticker.text ?: ""
+                            withContext(Dispatchers.IO) {
+                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = msgId, fromUser = myUsername, toUser = actualChatUsername, text = stText, timeVal = System.currentTimeMillis()/1000, messageType = "sticker", stickerId = stId, stickerText = stText, isRead = false))
+                            }
                         } catch (e: Exception) {
                             android.util.Log.e("STICKER", "error: ${e.message}")
                         }
