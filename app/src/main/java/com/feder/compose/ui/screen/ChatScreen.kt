@@ -1874,6 +1874,10 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     android.os.Handler(android.os.Looper.getMainLooper()).post {
                         if (messages.none { it.id == newMsg.id && it.id > 0 }) {
                             messages = messages + newMsg
+                            val stId = sticker.id; val stText = sticker.text ?: ""
+                            withContext(Dispatchers.IO) {
+                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = msgId, fromUser = myUsername, toUser = actualChatUsername, text = stText, timeVal = System.currentTimeMillis()/1000, messageType = "sticker", stickerId = stId, stickerText = stText, isRead = false))
+                            }
                         }
                     }
                     CoroutineScope(Dispatchers.IO).launch {
@@ -3942,7 +3946,7 @@ MessageBubble(
                             val body = json.toString()
                                 .toRequestBody("application/json".toMediaType())
                             val req = okhttp3.Request.Builder()
-                                .url("http://2.26.71.102:8018/api/stickers/send")
+                                .url("http://2.26.71.102:8002/api/stickers/send")
                                 .addHeader("Authorization", "Bearer $effectiveToken")
                                 .post(body)
                                 .build()
@@ -3950,6 +3954,9 @@ MessageBubble(
                                 client.newCall(req).execute()
                             }
                             android.util.Log.d("STICKER", "sent: ${resp.code}")
+                            val respBody = resp.body?.string() ?: ""
+                            val srvId = try { org.json.JSONObject(respBody).optLong("id", 0L) } catch (_: Exception) { 0L }
+                            val msgId = if (srvId > 0) srvId else System.currentTimeMillis()
                             // Оптимистично добавляем в чат
                             val newMsg = MsgItem(
                                 from = myUsername,
@@ -3957,7 +3964,7 @@ MessageBubble(
                                 text = sticker.text,
                                 time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date()),
                                 status = "sent",
-                                id = System.currentTimeMillis(),
+                                id = msgId,
                                 messageType = "sticker",
                                 stickerId = sticker.id,
                                 stickerText = sticker.text,
