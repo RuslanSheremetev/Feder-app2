@@ -338,7 +338,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             if (chat.username == username) chat.copy(isMuted = muted) else chat
         }
         // Сохраняем на сервер
-        val token = com.feder.compose.data.TokenManager.getToken(applicationContext) ?: return
+        val token = this.token
         val json = org.json.JSONObject().apply {
             put("to_user", username.removePrefix("channel:").removePrefix("group:"))
             put("muted", muted)
