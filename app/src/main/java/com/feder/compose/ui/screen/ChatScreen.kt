@@ -779,7 +779,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                 val list = messages
                                     .filter { m: MsgItem -> m.from == msg.from && (m.imageUrls.firstOrNull()?.let { u -> audioKeys.any { u.contains(it) } } ?: false) }
                                     .sortedBy { m: MsgItem -> m.timeVal }
-                                    .map { m: MsgItem -> val u = (m.imageUrls.firstOrNull() ?: "").trim().trim('"'); val full = if (u.startsWith("http")) u + "?token=$token" else "http://2.26.71.102:8014/" + u.trimStart('/') + "?token=$token"; com.feder.compose.audio.VoiceChain.Track(m.id, full, m.from, m.time) }
+                                    .map { m: MsgItem -> val u = (m.imageUrls.firstOrNull() ?: "").trim().trim('"'); val full = "http://2.26.71.102:8002/audio/" + u.substringAfterLast('/') + "?token=$token"; com.feder.compose.audio.VoiceChain.Track(m.id, full, m.from, m.time) }
                                 android.util.Log.d("CHAIN", "tracks=" + list.size + " for msg=" + msg.id + " from=" + msg.from)
                                 list
                             }
