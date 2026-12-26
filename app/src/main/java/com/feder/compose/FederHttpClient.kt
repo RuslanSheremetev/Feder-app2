@@ -411,7 +411,7 @@ object FederFileUploader {
         val encodedToUser = URLEncoder.encode(toUser, "UTF-8")
         android.util.Log.d("FederFileUploader", "Uploading audio to: http://2.26.71.102:8012/upload?token=${encodedToken.take(20)}...&to_user=$encodedToUser (${bytes.size} bytes)")
         return client.upload(
-            url = "http://2.26.71.102:8012/upload?token=$encodedToken&to_user=$encodedToUser",
+            url = "http://2.26.71.102:8002/api/upload_audio?token=$encodedToken&to_user=$encodedToUser",
             fileName = fileName,
             fileBytes = bytes,
             token = token,

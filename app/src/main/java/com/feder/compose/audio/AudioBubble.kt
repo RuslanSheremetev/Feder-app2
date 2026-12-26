@@ -42,7 +42,8 @@ fun AudioBubble(
     chainProvider: () -> List<VoiceChain.Track> = { emptyList() }
 ) {
     val cleanUrl = audioUrl.trim().trim('"')
-    val fullUrl = "http://2.26.71.102:8002/audio/" + cleanUrl.substringAfterLast('/') + "?token=$token"
+    val fullUrl = if (cleanUrl.startsWith("LOCAL:")) cleanUrl.removePrefix("LOCAL:")
+                  else "http://2.26.71.102:8002/audio/" + cleanUrl.substringAfterLast('/') + "?token=$token"
 
     val activeId = if (msgId != 0L) msgId else audioUrl.hashCode().toLong()
     val isThis = VoicePlayer.currentId == activeId

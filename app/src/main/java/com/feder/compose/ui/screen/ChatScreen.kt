@@ -779,7 +779,7 @@ var showMoreMenu by remember { mutableStateOf(false) }
                                 val list = messages
                                     .filter { m: MsgItem -> m.from == msg.from && (m.imageUrls.firstOrNull()?.let { u -> audioKeys.any { u.contains(it) } } ?: false) }
                                     .sortedBy { m: MsgItem -> m.timeVal }
-                                    .map { m: MsgItem -> val u = (m.imageUrls.firstOrNull() ?: "").trim().trim('"'); val full = "http://2.26.71.102:8002/audio/" + u.substringAfterLast('/') + "?token=$token"; com.feder.compose.audio.VoiceChain.Track(m.id, full, m.from, m.time) }
+                                    .map { m: MsgItem -> val u = (m.imageUrls.firstOrNull() ?: "").trim().trim('"'); val full = if (u.startsWith("LOCAL:")) u.removePrefix("LOCAL:") else "http://2.26.71.102:8002/audio/" + u.substringAfterLast('/') + "?token=$token"; com.feder.compose.audio.VoiceChain.Track(m.id, full, m.from, m.time) }
                                 android.util.Log.d("CHAIN", "tracks=" + list.size + " for msg=" + msg.id + " from=" + msg.from)
                                 list
                             }
@@ -2391,8 +2391,8 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 if (isVideoNote) com.feder.compose.VideoUploader.uploadVideo(file.inputStream(), file.name, token, chatUsername)
                                 else com.feder.compose.AudioUploader.uploadAudio(file.inputStream(), file.name, token, chatUsername)
                             } catch (e: Exception) { null }
-                            if (url != null) {
-                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = if (isVideoNote) "video_note" else "audio", isRead = false))
+                            if (url != null && isVideoNote) {
+                                repository?.saveMessage(com.feder.compose.data.entity.MessageEntity(id = localId, fromUser = myUsername, toUser = actualChatUsername, text = "", timeVal = now, imageUrls = url, messageType = "video_note", isRead = false))
                             }
                             if (url != null && isVideoNote) {
                                 wsManager?.send(gson.toJson(mapOf("type" to "message", "text" to "", "to" to chatUsername, "image_urls" to listOf(url), "message_type" to "video_note")))
