@@ -337,6 +337,21 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         chats = chats.map { chat ->
             if (chat.username == username) chat.copy(isMuted = muted) else chat
         }
+        // Сохраняем на сервер
+        val token = com.feder.compose.data.TokenManager.getToken(applicationContext) ?: return
+        val json = org.json.JSONObject().apply {
+            put("to_user", username.removePrefix("channel:").removePrefix("group:"))
+            put("muted", muted)
+        }
+        val body = json.toString().toRequestBody("application/json".toMediaType())
+        val req = okhttp3.Request.Builder()
+            .url("http://2.26.71.102:8002/api/mute")
+            .addHeader("Authorization", "Bearer $token")
+            .post(body).build()
+        okhttp3.OkHttpClient().newCall(req).enqueue(object : okhttp3.Callback {
+            override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {}
+            override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) { response.close() }
+        })
     }
     var isLoading by mutableStateOf(true)
     var isRefreshing by mutableStateOf(false)
