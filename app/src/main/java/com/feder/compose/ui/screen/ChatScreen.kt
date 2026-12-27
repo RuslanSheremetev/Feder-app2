@@ -4044,6 +4044,7 @@ MessageBubble(
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter)
+                    .padding(bottom = 76.dp)
                     .padding(horizontal = 16.dp, vertical = 6.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color(0xE6222B34))
