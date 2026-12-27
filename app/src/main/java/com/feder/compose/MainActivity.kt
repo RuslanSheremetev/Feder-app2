@@ -2459,7 +2459,7 @@ if (chat.isGroup) {
                                                 lastMsg.isNotEmpty() -> lastMsg
                                                 isPhoto && chat.lastImageCount > 1 -> "${chat.lastImageCount} фото"
                                                 isPhoto -> "Фото"
-                                                isAudio -> "Голосовое сообщение"
+                                                isAudio -> "Voice message"
                                                 isVideo -> "Видео"
                                                 else -> ""
                                             }
