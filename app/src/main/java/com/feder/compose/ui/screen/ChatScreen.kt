@@ -2658,7 +2658,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         val dur = vp.durationMs.coerceAtLeast(1)
                         val frac = (vp.positionMs.toFloat() / dur).coerceIn(0f, 1f)
                         val waveBars = 46
-                        val currentIdValue: Long = vp.currentId
+                        val currentIdValue: Long = vp.currentId ?: 0L
                         val waveSeed = (currentIdValue % 997).toInt()
                         Box(Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 6.dp, vertical = 3.dp).pointerInput(currentIdValue) {
                             detectTapGestures { off -> vp.seekTo((off.x / size.width * dur).toInt()) }
