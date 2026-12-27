@@ -340,7 +340,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         // Сохраняем на сервер
         val token = this.token
         val json = org.json.JSONObject().apply {
-            put("to_user", username.removePrefix("channel:").removePrefix("group:"))
+            put("to_user", username)
             put("muted", muted)
         }
         val body = json.toString().toRequestBody("application/json".toMediaType())
@@ -651,7 +651,7 @@ logWs("ProfileMedia: URLS=${urls.size}")
                 } catch (e: Exception) { emptyList() }
                 withContext(Dispatchers.Main) {
                     wsListApplied = true
-                    chats = loadedChats  // isMuted уже из сервера
+                    chats = loadedChats.map { it.copy(isMuted = it.username in mutedUsers) }
                     if (feed.isNotEmpty()) storiesFeed = feed
                     isLoading = false
                     android.util.Log.d("LOADCHATS", "HTTP applied: ${chats.size} chats, stories: ${storiesFeed.size}")
