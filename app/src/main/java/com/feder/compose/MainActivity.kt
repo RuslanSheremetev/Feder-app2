@@ -333,6 +333,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     // FEATURE_CHAT_MUTES_D2: обновление значка из ChatScreen
     fun setMute(username: String, muted: Boolean) {
+        if (username == "saved_messages") return
         mutedUsers = if (muted) mutedUsers + username else mutedUsers - username
         chats = chats.map { chat ->
             if (chat.username == username) chat.copy(isMuted = muted) else chat

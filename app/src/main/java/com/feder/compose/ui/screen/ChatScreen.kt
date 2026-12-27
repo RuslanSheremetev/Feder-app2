@@ -2572,13 +2572,13 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     Column(modifier = Modifier.padding(vertical = 8.dp)) {
                                         Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false; searchMode = true }.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.Search, "Search", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Search", color = OnSurface, fontSize = 14.sp) }
                                         Row(modifier = Modifier.fillMaxWidth().clickable { showMoreMenu = false }.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { Icon(FederIcons.VideoCall, "Video Call", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp)); Text("Video Call", color = OnSurface, fontSize = 14.sp) }
-                                        Row(modifier = Modifier.fillMaxWidth().clickable {
+                                        if (chatUsername != "saved_messages") Row(modifier = Modifier.fillMaxWidth().clickable {
                                             showMoreMenu = false
                                             scope.launch(kotlinx.coroutines.Dispatchers.IO) {
                                                 try {
                                                     val json = org.json.JSONObject().apply {
                                                         put("user_from", myUsername)
-                                                        put("to_user", chatUsername.removePrefix("channel:").removePrefix("group:"))
+                                                        put("to_user", chatUsername)
                                                         put("muted", !isMuted)
                                                     }
                                                     val req = okhttp3.Request.Builder()
@@ -3934,7 +3934,7 @@ MessageBubble(
                         try {
                             val client = okhttp3.OkHttpClient()
                             android.util.Log.d("STICKER", "Sending: ${sticker.id}"); val json = org.json.JSONObject().apply {
-                                put("to_user", chatUsername.removePrefix("channel:").removePrefix("group:"))
+                                put("to_user", chatUsername)
                                 put("from_user", myUsername)
                                 put("sticker_id", sticker.id)
                                 put("sticker_text", sticker.text ?: "")
