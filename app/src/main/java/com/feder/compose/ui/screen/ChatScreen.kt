@@ -1213,14 +1213,16 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var recordMode by remember { mutableStateOf(0) } // 0=audio, 1=round
     val isRecordingState = rememberUpdatedState(isRecording)
     var pinToast by remember { mutableStateOf<String?>(null) } // PIN_TOAST_V2
-    val prevPinnedIdsRef = remember { mutableStateOf<Set<Long>>(emptySet()) }
+    val prevPinnedIdsRef = remember { mutableStateOf<Set<Long>?>(null) }
     LaunchedEffect(pinnedMessages) {
         val cur = pinnedMessages.map { it.id }.toSet()
         val prev = prevPinnedIdsRef.value
-        val added = cur - prev
-        val removed = prev - cur
-        if (added.isNotEmpty()) pinToast = "Message pinned."
-        else if (removed.isNotEmpty()) pinToast = "Message unpinned."
+        if (prev != null) {
+            val added = cur - prev
+            val removed = prev - cur
+            if (added.isNotEmpty()) pinToast = "Message pinned."
+            else if (removed.isNotEmpty()) pinToast = "Message unpinned."
+        }
         prevPinnedIdsRef.value = cur
     }
     var recordLocked by remember { mutableStateOf(false) }
@@ -4041,6 +4043,7 @@ MessageBubble(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
                     .padding(horizontal = 16.dp, vertical = 6.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color(0xE6222B34))
