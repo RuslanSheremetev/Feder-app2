@@ -2657,10 +2657,20 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         }
                         val dur = vp.durationMs.coerceAtLeast(1)
                         val frac = (vp.positionMs.toFloat() / dur).coerceIn(0f, 1f)
-                        Box(Modifier.fillMaxWidth().height(2.5.dp).background(Color.White.copy(alpha = 0.15f)).pointerInput(vp.currentId) {
+                        val waveBars = 46
+                        val waveSeed = (vp.currentId % 997).toInt()
+                        Box(Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 6.dp, vertical = 3.dp).pointerInput(vp.currentId) {
                             detectTapGestures { off -> vp.seekTo((off.x / size.width * dur).toInt()) }
                         }) {
-                            Box(Modifier.fillMaxWidth(frac).height(2.5.dp).background(Color(0xFF339DFF)))
+                            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                                for (wi in 0 until waveBars) {
+                                    val wt = kotlin.math.abs(kotlin.math.sin(wi * 12.9898f + waveSeed * 0.731f))
+                                    val hFrac = 0.22f + 0.78f * wt
+                                    val played = (wi + 0.5f) / waveBars <= frac
+                                    Box(Modifier.weight(1f).height(24.dp * hFrac).clip(RoundedCornerShape(2.dp)).background(if (played) Color(0xFF339DFF) else Color.White.copy(alpha = 0.22f)))
+                                    if (wi < waveBars - 1) Spacer(Modifier.width(1.5.dp))
+                                }
+                            }
                         }
                     }
                 }
