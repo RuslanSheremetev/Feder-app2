@@ -134,6 +134,7 @@ fun RoundVideoNote(
 
     Box(
         modifier = Modifier.fillMaxWidth()
+            .padding(bottom = 24.dp)
             .bringIntoViewRequester(roundBringIntoView)
             .pointerInput(Unit) {
             detectTapGestures(
@@ -212,8 +213,13 @@ fun RoundVideoNote(
                     }
                 }
             }
+            if (!player.isPlaying) {
+                Box(modifier = Modifier.align(Alignment.Center).size(52.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.PlayArrow, "play", tint = Color.White, modifier = Modifier.size(30.dp))
+                }
+            }
             Row(
-                modifier = Modifier.align(Alignment.BottomStart).offset(y = 6.dp).width(sizeDp),
+                modifier = Modifier.align(Alignment.BottomStart).offset(y = 26.dp).width(sizeDp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
