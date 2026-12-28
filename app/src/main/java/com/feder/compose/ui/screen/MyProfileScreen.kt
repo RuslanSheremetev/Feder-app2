@@ -54,6 +54,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 
 private val Bg            = Color(0xFF131313)
 private val CardBg        = Color(0xFF1F1F1F)
@@ -95,9 +97,10 @@ fun MyProfileScreen(
     var selectedTab by remember { mutableIntStateOf(0) }
     var photoExpanded by remember { mutableStateOf(false) }
     var pullAcc by remember { mutableStateOf(0f) }
-    val hDp by animateDpAsState(if (photoExpanded) 420.dp else 120.dp, label = "phH")
-    val wDp by animateDpAsState(if (photoExpanded) LocalConfiguration.current.screenWidthDp.dp else 120.dp, label = "phW")
-    val cornerDp by animateDpAsState(if (photoExpanded) 0.dp else 60.dp, label = "phC")
+    val phT by animateFloatAsState(targetValue = if (photoExpanded) (1f + pullAcc / 300f).coerceIn(0f, 1f) else (pullAcc / 300f).coerceIn(0f, 1f), animationSpec = tween(120), label = "phT")
+    val hDp = 120.dp + 300.dp * phT
+    val wDp = 120.dp + (LocalConfiguration.current.screenWidthDp.dp - 120.dp) * phT
+    val cornerDp = 60.dp * (1f - phT)
     val avatarContext = androidx.compose.ui.platform.LocalContext.current
     var showPhotoSheet by remember { mutableStateOf(false) }
     val sheetCtx = LocalContext.current
@@ -201,14 +204,14 @@ fun MyProfileScreen(
                     },
                     onVerticalDrag = { _, d -> pullAcc += d }
                 )
-            }) {
+            }, contentAlignment = Alignment.Center) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current).data(avatarFullUrl).crossfade(false).build(),
                     contentDescription = displayName,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.width(wDp).height(hDp).clip(RoundedCornerShape(cornerDp))
                 )
-                if (photoExpanded) {
+                if (phT > 0.6f) {
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99000000)))))
                     Column(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 16.dp, bottom = 76.dp)) {
                         Text(displayName, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
@@ -230,7 +233,7 @@ fun MyProfileScreen(
                     Icon(Icons.Filled.KeyboardArrowUp, "collapse", tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(top = 56.dp, end = 12.dp).clip(CircleShape).background(Color(0x66000000)).clickable { photoExpanded = false }.padding(6.dp))
                 }
             }
-            if (!photoExpanded) {
+            if (phT < 0.4f) {
                 Spacer(Modifier.height(6.dp))
                 Text(displayName, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
