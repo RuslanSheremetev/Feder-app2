@@ -2647,7 +2647,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             }
                             .padding(horizontal = 12.dp, vertical = 2.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF1C2733))
+                            .background(Color.Transparent)
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF), modifier = Modifier.size(22.dp).clickable { vp.toggle() }) // TG_SLIM
