@@ -306,7 +306,7 @@ fun ChannelPostBubble(
                 .padding(end = 4.dp)
                 .clickable { onClick?.invoke() },
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1C2733)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF339DFF)),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -388,7 +388,7 @@ fun ChannelPostBubble(
             onClick = { onForward?.invoke() },
             modifier = Modifier
                 .size(32.dp)
-                .background(Color(0xFF1C2733).copy(alpha = 0.8f), RoundedCornerShape(50))
+                .background(Color(0xFF339DFF).copy(alpha = 0.8f), RoundedCornerShape(50))
                 .padding(bottom = 8.dp)
         ) {
             Icon(
@@ -2647,7 +2647,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             }
                             .padding(horizontal = 12.dp, vertical = 2.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF1C2733))
+                            .background(Color(0xFF339DFF))
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF), modifier = Modifier.size(22.dp).clickable { vp.toggle() }) // TG_SLIM
@@ -2713,7 +2713,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     currentPinIndex = (currentPinIndex + 1) % pinnedMessages.size
                                 }
                             },
-                        color = Color(0xFF1C2733)
+                        color = Color(0xFF339DFF)
                     ) {
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Column(Modifier.height(28.dp).width(3.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) { repeat(pinnedMessages.size) { Box(Modifier.fillMaxWidth().weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(1.5.dp)).background(Primary)) } }
