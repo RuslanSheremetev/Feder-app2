@@ -50,6 +50,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.graphics.Brush
 
 private val Bg            = Color(0xFF131313)
 private val CardBg        = Color(0xFF1F1F1F)
@@ -89,6 +93,11 @@ fun MyProfileScreen(
     onSaveField: (String, String) -> Unit = { _, _ -> }
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
+    var photoExpanded by remember { mutableStateOf(false) }
+    var pullAcc by remember { mutableStateOf(0f) }
+    val hDp by animateDpAsState(if (photoExpanded) 420.dp else 120.dp, label = "phH")
+    val wDp by animateDpAsState(if (photoExpanded) LocalConfiguration.current.screenWidthDp.dp else 120.dp, label = "phW")
+    val cornerDp by animateDpAsState(if (photoExpanded) 0.dp else 60.dp, label = "phC")
     val avatarContext = androidx.compose.ui.platform.LocalContext.current
     var showPhotoSheet by remember { mutableStateOf(false) }
     val sheetCtx = LocalContext.current
@@ -183,37 +192,88 @@ fun MyProfileScreen(
             Spacer(Modifier.height(8.dp))
             // ─── Аватар + имя + статус ───
             Spacer(Modifier.height(6.dp))
-            Box(
-                Modifier.size(120.dp),
-                contentAlignment = Alignment.BottomEnd
-            ) {
+            Box(Modifier.fillMaxWidth().pointerInput(photoExpanded) {
+                detectVerticalDragGestures(
+                    onDragEnd = {
+                        if (!photoExpanded && pullAcc > 90f) photoExpanded = true
+                        else if (photoExpanded && pullAcc < -90f) photoExpanded = false
+                        pullAcc = 0f
+                    },
+                    onVerticalDrag = { _, d -> pullAcc += d }
+                )
+            }) {
                 AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(avatarFullUrl)
-                        .crossfade(false)
-                        .build(),
+                    model = ImageRequest.Builder(LocalContext.current).data(avatarFullUrl).crossfade(false).build(),
                     contentDescription = displayName,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(120.dp).clip(CircleShape)
+                    modifier = Modifier.width(wDp).height(hDp).clip(RoundedCornerShape(cornerDp))
                 )
-
+                if (photoExpanded) {
+                    Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99000000)))))
+                    Column(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 16.dp, bottom = 76.dp)) {
+                        Text(displayName, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(4.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(8.dp).clip(CircleShape).background(Online))
+                            Spacer(Modifier.width(6.dp))
+                            Text("online", color = Accent, fontSize = 14.sp)
+                        }
+                    }
+                    Row(
+                        Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ProfileActionButton(icon = Icons.Filled.PhotoCamera, label = "Set Photo", bg = Color(0x9900323A), modifier = Modifier.weight(1f), onClick = { if (androidx.core.content.ContextCompat.checkSelfPermission(avatarContext, android.Manifest.permission.READ_MEDIA_IMAGES) == android.content.pm.PackageManager.PERMISSION_GRANTED) showPhotoSheet = true else permissionLauncher.launch(android.Manifest.permission.READ_MEDIA_IMAGES) })
+                        ProfileActionButton(icon = Icons.Filled.Edit, label = "Edit Info", bg = Color(0x9900323A), modifier = Modifier.weight(1f), onClick = { showEditInfo = true })
+                        ProfileActionButton(iconPainter = painterResource(R.drawable.ic_settings_symbols), label = "Settings", bg = Color(0x9900323A), modifier = Modifier.weight(1f), onClick = { showSettings = true })
+                    }
+                    Icon(Icons.Filled.KeyboardArrowUp, "collapse", tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(top = 56.dp, end = 12.dp).clip(CircleShape).background(Color(0x66000000)).clickable { photoExpanded = false }.padding(6.dp))
+                }
             }
-            Spacer(Modifier.height(6.dp))
-            Text(displayName, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(Online))
-                Spacer(Modifier.width(6.dp))
-                Text("online", color = Accent, fontSize = 14.sp)
-            }
-
-            Spacer(Modifier.height(6.dp))
-
-            // ─── 3 кнопки: Set Photo / Edit Info / Settings ───
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            if (!photoExpanded) {
+                Spacer(Modifier.height(6.dp))
+                Text(displayName, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(Online))
+                    Spacer(Modifier.width(6.dp))
+                    Text("online", color = Accent, fontSize = 14.sp)
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ProfileActionButton(
+                        icon = Icons.Filled.PhotoCamera,
+                        label = "Set Photo",
+                        modifier = Modifier.weight(1f),
+                        onClick = { 
+                            if (androidx.core.content.ContextCompat.checkSelfPermission(
+                                    avatarContext,
+                                    android.Manifest.permission.READ_MEDIA_IMAGES
+                                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                            ) {
+                                showPhotoSheet = true
+                            } else {
+                                permissionLauncher.launch(android.Manifest.permission.READ_MEDIA_IMAGES)
+                            }
+                        }
+                    )
+                    ProfileActionButton(
+                        icon = Icons.Filled.Edit,
+                        label = "Edit Info",
+                        modifier = Modifier.weight(1f),
+                        onClick = { showEditInfo = true }
+                    )
+                    ProfileActionButton(
+                        iconPainter = painterResource(R.drawable.ic_settings_symbols),
+                        label = "Settings",
+                        modifier = Modifier.weight(1f),
+                        onClick = { showSettings = true }
+                    )
+                }
+            } {
                 ProfileActionButton(
                     icon = Icons.Filled.PhotoCamera,
                     label = "Set Photo",
@@ -404,12 +464,13 @@ private fun ProfileActionButton(
     iconPainter: androidx.compose.ui.graphics.painter.Painter? = null,
     label: String,
     modifier: Modifier = Modifier,
+    bg: Color = CardBg,
     onClick: () -> Unit
 ) {
     Surface(
         modifier = modifier.clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        color = CardBg
+        color = bg
     ) {
         Column(
             Modifier.padding(vertical = 8.dp, horizontal = 8.dp),

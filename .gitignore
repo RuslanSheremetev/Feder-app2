@@ -25,3 +25,5 @@ feder-release.keystore
 fix_*.py
 fix*.py
 fix*.sh
+*.bak
+*.bak-*
