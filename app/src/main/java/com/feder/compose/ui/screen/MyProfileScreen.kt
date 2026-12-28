@@ -241,8 +241,6 @@ fun MyProfileScreen(
                         Text(displayName, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(8.dp).clip(CircleShape).background(Online))
-                            Spacer(Modifier.width(6.dp))
                             Text("online", color = Accent, fontSize = 14.sp)
                         }
                     }
@@ -261,8 +259,6 @@ fun MyProfileScreen(
                 Text(displayName, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(Online))
-                    Spacer(Modifier.width(6.dp))
                     Text("online", color = Accent, fontSize = 14.sp)
                 }
                 Spacer(Modifier.height(6.dp))
