@@ -319,6 +319,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var wsManager: ProWebSocket? = null
     var chats by mutableStateOf<List<ChatItem>>(emptyList())
     var myPhone by mutableStateOf<String?>(null)
+    var myName by mutableStateOf<String?>(null)
     var myBio by mutableStateOf("")
     var myAvatarUrl by mutableStateOf<String?>(
         prefs.getString("my_avatar_url", null)
@@ -925,6 +926,7 @@ fun loadMyProfile() {
                 if (body != null) {
                     val json = org.json.JSONObject(body)
                     myPhone = json.optString("phone", null)
+                    myName = json.optString("name", null)
                     myAvatarUrl = json.optString("avatar_url", null)
                     myBio = json.optString("bio", "")
                     myAvatarUrl?.let { url ->
@@ -1972,7 +1974,7 @@ val conn = java.net.URL("http://2.26.71.102:8002/api/chat/pin_chat?user=" + u + 
                     } else if (targetTab == 2) {
                         MyProfileScreen(
                             username = viewModel.currentUsername,
-                            displayName = viewModel.chats.find { it.username == viewModel.currentUsername }?.name ?: "Demo",
+                            displayName = viewModel.myName ?: viewModel.chats.find { it.username == viewModel.currentUsername }?.name ?: viewModel.currentUsername,
                             phone = viewModel.myPhone ?: "",
                             bio = viewModel.myBio,
                             avatarUrl = viewModel.myAvatarUrl,
@@ -1985,7 +1987,7 @@ val conn = java.net.URL("http://2.26.71.102:8002/api/chat/pin_chat?user=" + u + 
                             onBack = { viewModel.selectedTab = 0 }
                         )
                     } else if (targetTab == 3) {
-                        ProfileSettingsScreen(onBack = { viewModel.selectedTab = 0 }, onAccount = { viewModel.selectedTab = 2 }, avatarUrl = viewModel.myAvatarUrl, displayName = viewModel.chats.find { it.username == viewModel.currentUsername }?.name ?: viewModel.currentUsername.ifEmpty { "Demo" }, phone = viewModel.myPhone ?: "", username = viewModel.currentUsername)
+                        ProfileSettingsScreen(onBack = { viewModel.selectedTab = 0 }, onAccount = { viewModel.selectedTab = 2 }, avatarUrl = viewModel.myAvatarUrl, displayName = viewModel.myName ?: viewModel.chats.find { it.username == viewModel.currentUsername }?.name ?: viewModel.currentUsername, phone = viewModel.myPhone ?: "", username = viewModel.currentUsername)
                     } else {
                     if (viewModel.isRefreshing) {
                         androidx.compose.material3.CircularProgressIndicator(
