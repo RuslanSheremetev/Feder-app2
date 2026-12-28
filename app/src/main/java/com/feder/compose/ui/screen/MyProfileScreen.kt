@@ -342,7 +342,7 @@ fun MyProfileScreen(
                 shape = RoundedCornerShape(16.dp),
                 color = CardBg
             ) {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 6.dp)) {
                     if (phone.isNotEmpty()) {
                         ProfileInfoRow(value = phone, label = "Mobile", editLabel = "Replace number", editIcon = Icons.Filled.SimCard, onEdit = { editField = "phone"; editText = phone; showFieldDialog = true })
                         val shownBio = bio.ifBlank { if (username.isEmpty()) "Feder dev" else "" }
@@ -350,7 +350,7 @@ fun MyProfileScreen(
                             Box {
                                 Column(Modifier.fillMaxWidth().clickable { menuBio = true }) {
                                     Text(shownBio, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 2.dp))
-                                    Text("Bio", color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp))
+                                    Text("Bio", color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 2.dp))
                                 }
                                 RowMenu(expanded = menuBio, onDismiss = { menuBio = false }) {
                                     DropdownMenuItem(text = { Text("Copy", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null, tint = Color.White) }, onClick = { clip.setText(AnnotatedString(shownBio)); menuBio = false })
@@ -550,7 +550,7 @@ private fun ProfileInfoRow(value: String, label: String, editLabel: String = "Ed
     Box {
         Column(Modifier.fillMaxWidth().clickable { expanded = true }) {
             Text(value, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 2.dp))
-            Text(label, color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp))
+            Text(label, color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 2.dp))
         }
         RowMenu(expanded = expanded, onDismiss = { expanded = false }) {
             DropdownMenuItem(text = { Text("Copy", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null, tint = Color.White) }, onClick = { clip.setText(AnnotatedString(value)); expanded = false })
