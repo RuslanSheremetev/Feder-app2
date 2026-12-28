@@ -133,6 +133,10 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.TimeUnit
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 
 
 
@@ -2660,18 +2664,38 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         val waveBars = 60
                         val currentIdValue: Long = vp.currentId ?: 0L
                         val waveSeed = (currentIdValue % 997).toInt()
-                        Box(Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 6.dp, vertical = 3.dp).pointerInput(currentIdValue) {
+                        Box(Modifier.fillMaxWidth().height(40.dp).padding(horizontal = 6.dp, vertical = 3.dp).pointerInput(currentIdValue) {
                             detectTapGestures { off -> vp.seekTo((off.x / size.width * dur).toInt()) }
                         }) {
-                            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                                for (wi in 0 until waveBars) {
-                                    val e1 = 0.5f + 0.5f * kotlin.math.sin(wi * 0.32f + waveSeed * 0.7f)
-                                    val e2 = 0.6f + 0.4f * kotlin.math.sin(wi * 0.11f + waveSeed * 1.3f)
-                                    val hFrac = 0.18f + 0.82f * e1 * e2
-                                    val played = (wi + 0.5f) / waveBars <= frac
-                                    Box(Modifier.weight(1f).height(24.dp * hFrac).clip(RoundedCornerShape(50)).background(if (played) Color(0xFF339DFF) else Color.White.copy(alpha = 0.35f)))
-                                    if (wi < waveBars - 1) Spacer(Modifier.width(1.5.dp))
+                            Canvas(Modifier.fillMaxSize()) {
+                                val w = size.width; val h = size.height; val cy = h / 2f
+                                val playedX = w * frac
+                                val phase = (vp.positionMs / 1000f) * 1.6f
+                                val cols = listOf(Color(0xFF339DFF), Color(0xFF7A5CFF), Color(0xFFFF4D9D), Color(0xFF4DD0FF))
+                                fun env(x: Float): Float {
+                                    val t = x / w
+                                    return 0.30f + 0.70f * kotlin.math.abs(kotlin.math.sin(t * 9.4f + waveSeed * 0.7f) * 0.6f + kotlin.math.sin(t * 23.7f + waveSeed * 1.9f) * 0.4f)
                                 }
+                                fun drawWaves(alphaMul: Float) {
+                                    for (l in 0 until 4) {
+                                        val p = androidx.compose.ui.graphics.Path()
+                                        val amp = (h / 2f - 2.dp.toPx()) * (0.55f + 0.45f * ((l * 37 + waveSeed) % 10) / 10f)
+                                        val freq = 2.2f + l * 0.9f
+                                        val ph = phase * (1f + l * 0.13f) + l * 1.7f
+                                        var x = 0f
+                                        while (x <= w) {
+                                            val t = x / w
+                                            val y = cy + env(x) * amp * kotlin.math.sin(t * freq * 6.283f + ph) * kotlin.math.sin(t * 3.1415f)
+                                            if (x == 0f) p.moveTo(x, y) else p.lineTo(x, y)
+                                            x += 2.dp.toPx()
+                                        }
+                                        val brush = Brush.horizontalGradient(listOf(cols[l], cols[(l + 1) % 4], cols[l]))
+                                        drawPath(p, brush, alpha = 0.16f * alphaMul, style = Stroke(width = 4.dp.toPx()))
+                                        drawPath(p, brush, alpha = 0.9f * alphaMul, style = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round))
+                                    }
+                                }
+                                clipRect(right = playedX) { drawWaves(1f) }
+                                clipRect(left = playedX) { drawWaves(0.30f) }
                             }
                         }
                     }
