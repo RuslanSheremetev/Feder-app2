@@ -1,4 +1,5 @@
 package com.feder.compose.audio
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.IntrinsicSize
 
 import androidx.compose.material.icons.filled.Done
@@ -85,11 +86,11 @@ fun AudioBubble(
         modifier = Modifier
             .combinedClickable(onClick = { togglePlay() }, onLongClick = onLongClick)
             .padding(horizontal = 6.dp)
-            .padding(top = 6.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(top = 8.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.Top
     ) {
         Box(
-            Modifier.size(40.dp).clip(CircleShape)
+            Modifier.size(40.dp).offset(y = (-7).dp).clip(CircleShape)
                 .background(Color.White),
             contentAlignment = Alignment.Center
         ) {
