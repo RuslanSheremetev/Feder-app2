@@ -273,36 +273,7 @@ fun MyProfileScreen(
                         onClick = { showSettings = true }
                     )
                 }
-            } {
-                ProfileActionButton(
-                    icon = Icons.Filled.PhotoCamera,
-                    label = "Set Photo",
-                    modifier = Modifier.weight(1f),
-                    onClick = { 
-                        if (androidx.core.content.ContextCompat.checkSelfPermission(
-                                avatarContext,
-                                android.Manifest.permission.READ_MEDIA_IMAGES
-                            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                        ) {
-                            showPhotoSheet = true
-                        } else {
-                            permissionLauncher.launch(android.Manifest.permission.READ_MEDIA_IMAGES)
-                        }
-                    }
-                )
-                ProfileActionButton(
-                    icon = Icons.Filled.Edit,
-                    label = "Edit Info",
-                    modifier = Modifier.weight(1f),
-                    onClick = { showEditInfo = true }
-                )
-                ProfileActionButton(
-                    iconPainter = painterResource(R.drawable.ic_settings_symbols),
-                    label = "Settings",
-                    modifier = Modifier.weight(1f),
-                    onClick = { showSettings = true }
-                )
-            }
+            } 
 
             Spacer(Modifier.height(6.dp))
 
