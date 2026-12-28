@@ -67,6 +67,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.ui.draw.alpha
 
 private val Bg            = Color(0xFF131313)
 private val CardBg        = Color(0xFF1F1F1F)
