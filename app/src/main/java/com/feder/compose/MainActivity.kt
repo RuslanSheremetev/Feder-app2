@@ -318,9 +318,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var currentUsername by mutableStateOf(prefs.getString("username", "") ?: "")
     var wsManager: ProWebSocket? = null
     var chats by mutableStateOf<List<ChatItem>>(emptyList())
-    var myPhone by mutableStateOf<String?>(null)
-    var myName by mutableStateOf<String?>(null)
-    var myBio by mutableStateOf("")
+    var myPhone by mutableStateOf<String?>(prefs.getString("my_phone", null))
+    var myName by mutableStateOf<String?>(prefs.getString("my_name", null))
+    var myBio by mutableStateOf(prefs.getString("my_bio", "") ?: "")
     var myAvatarUrl by mutableStateOf<String?>(
         prefs.getString("my_avatar_url", null)
     )
@@ -929,6 +929,7 @@ fun loadMyProfile() {
                     myName = json.optString("name", null)
                     myAvatarUrl = json.optString("avatar_url", null)
                     myBio = json.optString("bio", "")
+                    prefs.edit().putString("my_phone", myPhone ?: "").putString("my_bio", myBio).putString("my_name", myName ?: "").apply()
                     myAvatarUrl?.let { url ->
                         prefs.edit().putString("my_avatar_url", url).apply()
                     }

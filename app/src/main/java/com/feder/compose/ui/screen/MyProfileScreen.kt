@@ -116,7 +116,7 @@ fun MyProfileScreen(
     val density = LocalDensity.current
     val scrollDp = scrollState.value / density.density
     val btnT = ((scrollDp - 140f) / 60f).coerceIn(0f, 1f)
-    val hdrT = ((scrollDp - 40f) / 60f).coerceIn(0f, 1f)
+    val hdrT = ((scrollDp - 150f) / 60f).coerceIn(0f, 1f)
     val tabsPinned = scrollDp > 300f
     val avatarContext = androidx.compose.ui.platform.LocalContext.current
     var showPhotoSheet by remember { mutableStateOf(false) }
@@ -243,7 +243,7 @@ fun MyProfileScreen(
                     if (!photoExpanded && available.y > 0.5f && scrollState.value == 0) {
                         accDown += available.y
                         accUp = 0f
-                        if (accDown > 30f) { photoExpanded = true; accDown = 0f }
+                        if (accDown > 90f) { photoExpanded = true; accDown = 0f }
                         return available
                     }
                     return Offset.Zero
@@ -251,7 +251,7 @@ fun MyProfileScreen(
                 override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
                     if (available.y > 0.5f && scrollState.value == 0 && !photoExpanded) {
                         accDown += available.y
-                        if (accDown > 30f) { photoExpanded = true; accDown = 0f }
+                        if (accDown > 90f) { photoExpanded = true; accDown = 0f }
                     } else if (available.y < -0.5f) {
                         accDown = 0f
                         accUp += available.y
@@ -259,7 +259,7 @@ fun MyProfileScreen(
                     }
                     return Offset.Zero
                 }
-            }).verticalScroll(scrollState).navigationBarsPadding().padding(bottom = 200.dp),
+            }).verticalScroll(scrollState).navigationBarsPadding().padding(bottom = 96.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(8.dp))
