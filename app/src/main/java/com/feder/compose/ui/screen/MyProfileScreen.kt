@@ -101,36 +101,8 @@ fun MyProfileScreen(
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var photoExpanded by remember { mutableStateOf(false) }
-    var pullAcc by remember { mutableStateOf(0f) }
     val scrollState = rememberScrollState()
-    val pullConn = remember {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.Drag) return Offset.Zero
-                val dy = available.y
-                if (!photoExpanded && dy > 0f && scrollState.value == 0) { pullAcc += dy; return Offset(0f, dy) }
-                if (photoExpanded && dy < 0f) { pullAcc += dy; return Offset(0f, dy) }
-                return Offset.Zero
-            }
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source == NestedScrollSource.Drag && !photoExpanded && available.y > 0f) { pullAcc += available.y; return Offset(0f, available.y) }
-                return Offset.Zero
-            }
-            override fun onPreFling(available: Velocity): Velocity {
-                if (!photoExpanded && pullAcc > 90f) photoExpanded = true
-                else if (photoExpanded && pullAcc < -90f) photoExpanded = false
-                pullAcc = 0f
-                return Velocity.Zero
-            }
-            override fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                if (!photoExpanded && pullAcc > 90f) photoExpanded = true
-                else if (photoExpanded && pullAcc < -90f) photoExpanded = false
-                pullAcc = 0f
-                return Velocity.Zero
-            }
-        }
-    }
-    val phT by animateFloatAsState(targetValue = if (photoExpanded) (1f + pullAcc / 300f).coerceIn(0f, 1f) else (pullAcc / 300f).coerceIn(0f, 1f), animationSpec = tween(120), label = "phT")
+    val phT by animateFloatAsState(targetValue = if (photoExpanded) 1f else 0f, animationSpec = tween(280), label = "phT")
     val hDp = 120.dp + 300.dp * phT
     val wDp = 120.dp + (LocalConfiguration.current.screenWidthDp.dp - 120.dp) * phT
     val cornerDp = 60.dp * (1f - phT)
@@ -222,13 +194,41 @@ fun MyProfileScreen(
     ) {
         // ─── Скроллируемая часть ───
         Column(
-            Modifier.fillMaxSize().verticalScroll(scrollState).navigationBarsPadding().padding(bottom = 200.dp),
+            Modifier.fillMaxSize().nestedScroll(connection = object : NestedScrollConnection {
+                var accDown = 0f
+                var accUp = 0f
+                override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                    if (photoExpanded && available.y < -0.5f) {
+                        accUp += available.y
+                        if (accUp < -120f) { photoExpanded = false; accUp = 0f }
+                        return available
+                    }
+                    if (!photoExpanded && available.y > 0.5f && scrollState.value == 0) {
+                        accDown += available.y
+                        accUp = 0f
+                        if (accDown > 30f) { photoExpanded = true; accDown = 0f }
+                        return available
+                    }
+                    return Offset.Zero
+                }
+                override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                    if (available.y > 0.5f && scrollState.value == 0 && !photoExpanded) {
+                        accDown += available.y
+                        if (accDown > 30f) { photoExpanded = true; accDown = 0f }
+                    } else if (available.y < -0.5f) {
+                        accDown = 0f
+                        accUp += available.y
+                        if (photoExpanded && accUp < -120f) { photoExpanded = false; accUp = 0f }
+                    }
+                    return Offset.Zero
+                }
+            }).verticalScroll(scrollState).navigationBarsPadding().padding(bottom = 200.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(8.dp))
             // ─── Аватар + имя + статус ───
             Spacer(Modifier.height(6.dp))
-            Box(Modifier.fillMaxWidth().nestedScroll(pullConn), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current).data(avatarFullUrl).crossfade(false).build(),
                     contentDescription = displayName,
