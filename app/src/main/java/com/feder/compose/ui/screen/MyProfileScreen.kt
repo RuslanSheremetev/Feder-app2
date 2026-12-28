@@ -309,15 +309,15 @@ fun MyProfileScreen(
                 shape = RoundedCornerShape(16.dp),
                 color = CardBg
             ) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                     if (phone.isNotEmpty()) {
                         ProfileInfoRow(value = phone, label = "Mobile", editLabel = "Replace number", editIcon = Icons.Filled.SimCard, onEdit = { editField = "phone"; editText = phone; showFieldDialog = true })
                         val shownBio = bio.ifBlank { if (username.isEmpty()) "Feder dev" else "" }
                         if (shownBio.isNotBlank()) {
                             Box {
                                 Column(Modifier.fillMaxWidth().clickable { menuBio = true }) {
-                                    Text(shownBio, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
-                                    Text("Bio", color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+                                    Text(shownBio, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 2.dp))
+                                    Text("Bio", color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp))
                                 }
                                 RowMenu(expanded = menuBio, onDismiss = { menuBio = false }) {
                                     DropdownMenuItem(text = { Text("Copy", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null, tint = Color.White) }, onClick = { clip.setText(AnnotatedString(shownBio)); menuBio = false })
@@ -470,7 +470,7 @@ private fun ProfileActionButton(
         color = bg
     ) {
         Column(
-            Modifier.padding(vertical = 8.dp, horizontal = 8.dp),
+            Modifier.padding(vertical = 5.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (iconPainter != null) {
@@ -478,7 +478,7 @@ private fun ProfileActionButton(
             } else if (icon != null) {
                 Icon(icon, label, tint = TextMain, modifier = Modifier.size(22.dp))
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
             Text(label, color = TextMain, fontSize = 12.sp, fontWeight = FontWeight.Medium)
         }
     }
@@ -511,8 +511,8 @@ private fun ProfileInfoRow(value: String, label: String, editLabel: String = "Ed
     val clip = LocalClipboardManager.current
     Box {
         Column(Modifier.fillMaxWidth().clickable { expanded = true }) {
-            Text(value, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 4.dp))
-            Text(label, color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+            Text(value, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(vertical = 2.dp))
+            Text(label, color = Color(0xFF7D8B99), fontSize = 13.sp, modifier = Modifier.padding(bottom = 4.dp))
         }
         RowMenu(expanded = expanded, onDismiss = { expanded = false }) {
             DropdownMenuItem(text = { Text("Copy", color = Color.White) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null, tint = Color.White) }, onClick = { clip.setText(AnnotatedString(value)); expanded = false })
