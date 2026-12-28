@@ -61,6 +61,12 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
 
 private val Bg            = Color(0xFF131313)
 private val CardBg        = Color(0xFF1F1F1F)
@@ -106,6 +112,11 @@ fun MyProfileScreen(
     val hDp = 120.dp + 220.dp * phT
     val wDp = 120.dp + (LocalConfiguration.current.screenWidthDp.dp - 120.dp) * phT
     val cornerDp = 60.dp * (1f - phT)
+    val density = LocalDensity.current
+    val scrollDp = scrollState.value / density.density
+    val btnT = ((scrollDp - 140f) / 60f).coerceIn(0f, 1f)
+    val hdrT = ((scrollDp - 40f) / 60f).coerceIn(0f, 1f)
+    val tabsPinned = scrollDp > 300f
     val avatarContext = androidx.compose.ui.platform.LocalContext.current
     var showPhotoSheet by remember { mutableStateOf(false) }
     val sheetCtx = LocalContext.current
@@ -192,6 +203,31 @@ fun MyProfileScreen(
             }
         }
     ) {
+            Box(Modifier.align(Alignment.TopCenter).zIndex(9f).statusBarsPadding().padding(top = 56.dp)) {
+                AnimatedVisibility(visible = tabsPinned, enter = fadeIn(tween(180)) + slideInVertically(tween(180)) { -it / 2 }, exit = fadeOut(tween(150))) {
+            Row(
+                Modifier.fillMaxWidth().background(Bg).padding(horizontal = 16.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                tabs.forEachIndexed { idx, title ->
+                    val active = selectedTab == idx
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = if (active) Accent else CardBg,
+                        modifier = Modifier.clickable { selectedTab = idx }
+                    ) {
+                        Text(
+                            title,
+                            color = if (active) AccentDeep else Color(0xFFC0C7D4),
+                            fontSize = 14.sp,
+                            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp)
+                        )
+                    }
+                }
+            }
+                }
+            }
         // ─── Скроллируемая часть ───
         Column(
             Modifier.fillMaxSize().nestedScroll(connection = object : NestedScrollConnection {
@@ -263,7 +299,7 @@ fun MyProfileScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(64.dp * (1f - btnT)).alpha(1f - btnT).clipToBounds(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     ProfileActionButton(
@@ -404,6 +440,11 @@ fun MyProfileScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.Filled.QrCode, "QR", tint = TextMain, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.weight(1f))
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.alpha(hdrT)) {
+                Text(displayName, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text("online", color = Accent, fontSize = 12.sp)
             }
             Spacer(Modifier.weight(1f))
             var showMoreMenu by remember { mutableStateOf(false) }
