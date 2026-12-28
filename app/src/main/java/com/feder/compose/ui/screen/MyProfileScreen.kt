@@ -103,7 +103,7 @@ fun MyProfileScreen(
     var photoExpanded by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     val phT by animateFloatAsState(targetValue = if (photoExpanded) 1f else 0f, animationSpec = tween(280), label = "phT")
-    val hDp = 120.dp + 300.dp * phT
+    val hDp = 120.dp + 220.dp * phT
     val wDp = 120.dp + (LocalConfiguration.current.screenWidthDp.dp - 120.dp) * phT
     val cornerDp = 60.dp * (1f - phT)
     val avatarContext = androidx.compose.ui.platform.LocalContext.current
@@ -250,11 +250,10 @@ fun MyProfileScreen(
                         Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        ProfileActionButton(icon = Icons.Filled.PhotoCamera, label = "Set Photo", bg = Color(0x9900323A), modifier = Modifier.weight(1f), onClick = { if (androidx.core.content.ContextCompat.checkSelfPermission(avatarContext, android.Manifest.permission.READ_MEDIA_IMAGES) == android.content.pm.PackageManager.PERMISSION_GRANTED) showPhotoSheet = true else permissionLauncher.launch(android.Manifest.permission.READ_MEDIA_IMAGES) })
-                        ProfileActionButton(icon = Icons.Filled.Edit, label = "Edit Info", bg = Color(0x9900323A), modifier = Modifier.weight(1f), onClick = { showEditInfo = true })
-                        ProfileActionButton(iconPainter = painterResource(R.drawable.ic_settings_symbols), label = "Settings", bg = Color(0x9900323A), modifier = Modifier.weight(1f), onClick = { showSettings = true })
+                        ProfileActionButton(icon = Icons.Filled.PhotoCamera, label = "Set Photo", bg = Color(0x991F1F1F), modifier = Modifier.weight(1f), onClick = { if (androidx.core.content.ContextCompat.checkSelfPermission(avatarContext, android.Manifest.permission.READ_MEDIA_IMAGES) == android.content.pm.PackageManager.PERMISSION_GRANTED) showPhotoSheet = true else permissionLauncher.launch(android.Manifest.permission.READ_MEDIA_IMAGES) })
+                        ProfileActionButton(icon = Icons.Filled.Edit, label = "Edit Info", bg = Color(0x991F1F1F), modifier = Modifier.weight(1f), onClick = { showEditInfo = true })
+                        ProfileActionButton(iconPainter = painterResource(R.drawable.ic_settings_symbols), label = "Settings", bg = Color(0x991F1F1F), modifier = Modifier.weight(1f), onClick = { showSettings = true })
                     }
-                    Icon(Icons.Filled.KeyboardArrowUp, "collapse", tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(top = 56.dp, end = 12.dp).clip(CircleShape).background(Color(0x66000000)).clickable { photoExpanded = false }.padding(6.dp))
                 }
             }
             if (phT < 0.4f) {
