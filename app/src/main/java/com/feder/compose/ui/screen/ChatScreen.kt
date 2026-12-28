@@ -2647,7 +2647,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             }
                             .padding(horizontal = 12.dp, vertical = 2.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color.Transparent)
+                            .background(Color(0xFF1C2733))
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF), modifier = Modifier.size(22.dp).clickable { vp.toggle() }) // TG_SLIM
@@ -2661,42 +2661,10 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         }
                         val dur = vp.durationMs.coerceAtLeast(1)
                         val frac = (vp.positionMs.toFloat() / dur).coerceIn(0f, 1f)
-                        val waveBars = 60
-                        val currentIdValue: Long = vp.currentId ?: 0L
-                        val waveSeed = (currentIdValue % 997).toInt()
-                        Box(Modifier.fillMaxWidth().height(40.dp).padding(horizontal = 6.dp, vertical = 3.dp).pointerInput(currentIdValue) {
+                        Box(Modifier.fillMaxWidth().height(2.5.dp).background(Color.White.copy(alpha = 0.15f)).pointerInput(vp.currentId) {
                             detectTapGestures { off -> vp.seekTo((off.x / size.width * dur).toInt()) }
                         }) {
-                            Canvas(Modifier.fillMaxSize()) {
-                                val w = size.width; val h = size.height; val cy = h / 2f
-                                val playedX = w * frac
-                                val phase = (vp.positionMs / 1000f) * 1.6f
-                                val cols = listOf(Color(0xFF339DFF), Color(0xFF7A5CFF), Color(0xFFFF4D9D), Color(0xFF4DD0FF))
-                                fun env(x: Float): Float {
-                                    val t = x / w
-                                    return 0.30f + 0.70f * kotlin.math.abs(kotlin.math.sin(t * 9.4f + waveSeed * 0.7f) * 0.6f + kotlin.math.sin(t * 23.7f + waveSeed * 1.9f) * 0.4f)
-                                }
-                                fun drawWaves(alphaMul: Float) {
-                                    for (l in 0 until 4) {
-                                        val p = androidx.compose.ui.graphics.Path()
-                                        val amp = (h / 2f - 2.dp.toPx()) * (0.55f + 0.45f * ((l * 37 + waveSeed) % 10) / 10f)
-                                        val freq = 2.2f + l * 0.9f
-                                        val ph = phase * (1f + l * 0.13f) + l * 1.7f
-                                        var x = 0f
-                                        while (x <= w) {
-                                            val t = x / w
-                                            val y = cy + env(x) * amp * kotlin.math.sin(t * freq * 6.283f + ph) * kotlin.math.sin(t * 3.1415f)
-                                            if (x == 0f) p.moveTo(x, y) else p.lineTo(x, y)
-                                            x += 2.dp.toPx()
-                                        }
-                                        val brush = Brush.horizontalGradient(listOf(cols[l], cols[(l + 1) % 4], cols[l]))
-                                        drawPath(p, brush, alpha = 0.16f * alphaMul, style = Stroke(width = 4.dp.toPx()))
-                                        drawPath(p, brush, alpha = 0.9f * alphaMul, style = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round))
-                                    }
-                                }
-                                clipRect(right = playedX) { drawWaves(1f) }
-                                clipRect(left = playedX) { drawWaves(0.30f) }
-                            }
+                            Box(Modifier.fillMaxWidth(frac).height(2.5.dp).background(Color(0xFF339DFF)))
                         }
                     }
                 }
