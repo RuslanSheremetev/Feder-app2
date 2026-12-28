@@ -56,6 +56,11 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.Velocity
 
 private val Bg            = Color(0xFF131313)
 private val CardBg        = Color(0xFF1F1F1F)
@@ -97,6 +102,34 @@ fun MyProfileScreen(
     var selectedTab by remember { mutableIntStateOf(0) }
     var photoExpanded by remember { mutableStateOf(false) }
     var pullAcc by remember { mutableStateOf(0f) }
+    val scrollState = rememberScrollState()
+    val pullConn = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source != NestedScrollSource.Drag) return Offset.Zero
+                val dy = available.y
+                if (!photoExpanded && dy > 0f && scrollState.value == 0) { pullAcc += dy; return Offset(0f, dy) }
+                if (photoExpanded && dy < 0f) { pullAcc += dy; return Offset(0f, dy) }
+                return Offset.Zero
+            }
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.Drag && !photoExpanded && available.y > 0f) { pullAcc += available.y; return Offset(0f, available.y) }
+                return Offset.Zero
+            }
+            override fun onPreFling(available: Velocity): Velocity {
+                if (!photoExpanded && pullAcc > 90f) photoExpanded = true
+                else if (photoExpanded && pullAcc < -90f) photoExpanded = false
+                pullAcc = 0f
+                return Velocity.Zero
+            }
+            override fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                if (!photoExpanded && pullAcc > 90f) photoExpanded = true
+                else if (photoExpanded && pullAcc < -90f) photoExpanded = false
+                pullAcc = 0f
+                return Velocity.Zero
+            }
+        }
+    }
     val phT by animateFloatAsState(targetValue = if (photoExpanded) (1f + pullAcc / 300f).coerceIn(0f, 1f) else (pullAcc / 300f).coerceIn(0f, 1f), animationSpec = tween(120), label = "phT")
     val hDp = 120.dp + 300.dp * phT
     val wDp = 120.dp + (LocalConfiguration.current.screenWidthDp.dp - 120.dp) * phT
@@ -189,22 +222,13 @@ fun MyProfileScreen(
     ) {
         // ─── Скроллируемая часть ───
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 200.dp),
+            Modifier.fillMaxSize().verticalScroll(scrollState).navigationBarsPadding().padding(bottom = 200.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(8.dp))
             // ─── Аватар + имя + статус ───
             Spacer(Modifier.height(6.dp))
-            Box(Modifier.fillMaxWidth().pointerInput(photoExpanded) {
-                detectVerticalDragGestures(
-                    onDragEnd = {
-                        if (!photoExpanded && pullAcc > 90f) photoExpanded = true
-                        else if (photoExpanded && pullAcc < -90f) photoExpanded = false
-                        pullAcc = 0f
-                    },
-                    onVerticalDrag = { _, d -> pullAcc += d }
-                )
-            }, contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().nestedScroll(pullConn), contentAlignment = Alignment.Center) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current).data(avatarFullUrl).crossfade(false).build(),
                     contentDescription = displayName,
