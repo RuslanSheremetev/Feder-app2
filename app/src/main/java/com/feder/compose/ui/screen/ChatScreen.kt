@@ -2746,7 +2746,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             Spacer(Modifier.width(10.dp))
                             Text(curPin?.text?.takeIf { it.isNotEmpty() } ?: "Media", color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
-                            Icon(androidx.compose.material.icons.Icons.Filled.PushPin, "pinned messages", tint = OnSurfaceVariant, modifier = Modifier.size(16.dp).rotate(45f).clickable { showPinnedList = true })
+                            Icon(androidx.compose.material.icons.Icons.Filled.PushPin, "pinned messages", tint = OnSurfaceVariant, modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = 45f }.clickable { showPinnedList = true })
                         }
                     }
                 }
@@ -4737,7 +4737,7 @@ fun PinnedMessagesScreen(
                     Icon(androidx.compose.material.icons.Icons.Filled.ArrowBack, "back", tint = OnSurface, modifier = Modifier.size(24.dp))
                 }
                 Spacer(Modifier.width(16.dp))
-                androidx.compose.foundation.layout.Surface(
+                Surface(
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
                     color = SurfaceContainerHigh,
                     modifier = Modifier.padding(vertical = 4.dp)
@@ -4746,7 +4746,7 @@ fun PinnedMessagesScreen(
                         Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
-                        Icon(androidx.compose.material.icons.Icons.Filled.PushPin, "pinned", tint = OnSurface, modifier = Modifier.size(18.dp).rotate(45f))
+                        Icon(androidx.compose.material.icons.Icons.Filled.PushPin, "pinned", tint = OnSurface, modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = 45f })
                         Spacer(Modifier.width(8.dp))
                         Text("${pinnedMessages.size} Pinned Messages", color = OnSurface, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                     }
@@ -4765,14 +4765,6 @@ fun PinnedMessagesScreen(
                     ) {
                         androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
                             Text(
-                                msg.fromUser,
-                                color = Primary,
-                                fontSize = 15.sp,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                                maxLines = 1
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
                                 msg.text.takeIf { it.isNotEmpty() } ?: "Media",
                                 color = OnSurface,
                                 fontSize = 14.sp,
@@ -4782,12 +4774,12 @@ fun PinnedMessagesScreen(
                         }
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            formatMessageDate(msg.timeVal),
+                            formatHeaderDate(msg.timeVal),
                             color = OnSurfaceVariant,
                             fontSize = 12.sp
                         )
                     }
-                    androidx.compose.foundation.layout.HorizontalDivider(color = OnSurfaceVariant.copy(alpha = 0.1f))
+                    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(1.dp).background(OnSurfaceVariant.copy(alpha = 0.1f)))
                 }
             }
             
@@ -4796,7 +4788,7 @@ fun PinnedMessagesScreen(
                 Modifier.fillMaxWidth().background(Background).navigationBarsPadding().padding(16.dp),
                 contentAlignment = androidx.compose.ui.Alignment.Center
             ) {
-                androidx.compose.foundation.layout.Surface(
+                Surface(
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
                     color = Color(0xFFE53935),
                     modifier = Modifier.clickable { onUnpinAll() }
