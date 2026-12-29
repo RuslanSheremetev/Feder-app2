@@ -174,6 +174,7 @@ var uploadingPhotos: Boolean = false
 var openChatRequest by mutableStateOf<String?>(null)
     var pinnedMessages by mutableStateOf<List<MsgItem>>(emptyList())
     var currentPinIndex by mutableStateOf(0)
+    var showPinnedList by mutableStateOf(false)
     var showPinDialog by mutableStateOf(false)
     var pinForBoth by mutableStateOf(false)
     var pendingPinMsg by mutableStateOf<MsgItem?>(null)
@@ -2668,6 +2669,30 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         }
                     }
                 }
+                if (showPinnedList) {
+                    PinnedMessagesScreen(
+                        pinnedMessages = pinnedMessages,
+                        token = token,
+                        onBack = { showPinnedList = false },
+                        onUnpinAll = {
+                            scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                try {
+                                    pinnedMessages.forEach { msg ->
+                                        val json = org.json.JSONObject().apply { put("id", msg.id); put("pinned", false) }
+                                        val req = okhttp3.Request.Builder().url("http://2.26.71.102:8002/api/chat/pin")
+                                            .addHeader("Authorization", "Bearer $token")
+                                            .addHeader("Content-Type", "application/json")
+                                            .post(json.toString().toRequestBody("application/json".toMediaType())).build()
+                                        okhttp3.OkHttpClient().newCall(req).execute().close()
+                                    }
+                                } catch (e: Exception) { android.util.Log.e("PIN", "unpin all fail", e) }
+                            }
+                            messages = messages.map { it.copy(isPinned = false) }
+                            pinnedMessages = emptyList()
+                            showPinnedList = false
+                        }
+                    )
+                }
                 if (pinnedMessages.isNotEmpty()) {
                     val curPin = pinnedMessages.getOrNull(currentPinIndex)
                     val pinSwipe = remember { mutableStateOf(0f) }
@@ -2718,10 +2743,9 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Column(Modifier.height(28.dp).width(3.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) { repeat(pinnedMessages.size) { Box(Modifier.fillMaxWidth().weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(1.5.dp)).background(Primary)) } }
                             Spacer(Modifier.width(10.dp))
-                            Icon(androidx.compose.material.icons.Icons.Filled.PushPin, "pin", tint = Color.White, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(8.dp))
                             Text(curPin?.text?.takeIf { it.isNotEmpty() } ?: "Media", color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
+                            Icon(androidx.compose.material.icons.Icons.Filled.PushPin, "pinned messages", tint = OnSurfaceVariant, modifier = Modifier.size(16.dp).rotate(45f).clickable { showPinnedList = true })
                         }
                     }
                 }
@@ -4688,6 +4712,108 @@ private fun pluralMessages(n: Int): String {
 }
 
 // ─── Top-level helper для dateInHeader (вне Composable) ───
+
+@Composable
+fun PinnedMessagesScreen(
+    pinnedMessages: List<com.feder.compose.ui.screen.MsgItem>,
+    token: String,
+    onBack: () -> Unit,
+    onUnpinAll: () -> Unit
+) {
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxSize().background(Background).zIndex(100f)
+    ) {
+        androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
+            // Header
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxWidth().background(Background).statusBarsPadding().padding(horizontal = 8.dp, vertical = 12.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier.size(40.dp).clickable { onBack() },
+                    contentAlignment = androidx.compose.ui.Alignment.Center
+                ) {
+                    Icon(androidx.compose.material.icons.Icons.Filled.ArrowBack, "back", tint = OnSurface, modifier = Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(16.dp))
+                androidx.compose.foundation.layout.Surface(
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                    color = SurfaceContainerHigh,
+                    modifier = Modifier.padding(vertical = 4.dp)
+                ) {
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        Icon(androidx.compose.material.icons.Icons.Filled.PushPin, "pinned", tint = OnSurface, modifier = Modifier.size(18.dp).rotate(45f))
+                        Spacer(Modifier.width(8.dp))
+                        Text("${pinnedMessages.size} Pinned Messages", color = OnSurface, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    }
+                }
+            }
+            
+            // Messages list
+            androidx.compose.foundation.lazy.LazyColumn(
+                Modifier.fillMaxSize().weight(1f),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 80.dp)
+            ) {
+                items(pinnedMessages) { msg ->
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.fillMaxWidth().clickable { onBack() }.padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                            Text(
+                                msg.fromUser,
+                                color = Primary,
+                                fontSize = 15.sp,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                                maxLines = 1
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                msg.text.takeIf { it.isNotEmpty() } ?: "Media",
+                                color = OnSurface,
+                                fontSize = 14.sp,
+                                maxLines = 2,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            formatMessageDate(msg.timeVal),
+                            color = OnSurfaceVariant,
+                            fontSize = 12.sp
+                        )
+                    }
+                    androidx.compose.foundation.layout.HorizontalDivider(color = OnSurfaceVariant.copy(alpha = 0.1f))
+                }
+            }
+            
+            // Unpin all button
+            androidx.compose.foundation.layout.Box(
+                Modifier.fillMaxWidth().background(Background).navigationBarsPadding().padding(16.dp),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                androidx.compose.foundation.layout.Surface(
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                    color = Color(0xFFE53935),
+                    modifier = Modifier.clickable { onUnpinAll() }
+                ) {
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.padding(horizontal = 32.dp, vertical = 14.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        Icon(androidx.compose.material.icons.Icons.Filled.Delete, "unpin all", tint = Color.White, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text("Unpin all Messages", color = Color.White, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
+}
+
 private fun formatHeaderDate(timeVal: Long): String {
     if (timeVal == 0L) return ""
     val msgDate = java.util.Date(timeVal * 1000)
