@@ -74,7 +74,7 @@ object VoicePlayer {
                     play(nxt.id, nxt.fullUrl, nxt.sender, nxt.time)
                 } else {
                     logRemote("chain end")
-                    isPlaying = false; positionMs = durationMs
+                    stop()
                 }
             }
             p.setOnErrorListener { _, what, extra ->
