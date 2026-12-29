@@ -4747,7 +4747,10 @@ fun PinnedMessagesScreen(
     onUnpinAll: () -> Unit
 ) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onBack, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().background(Background)) {
+        Box(Modifier.fillMaxSize()) {
+        coil.compose.AsyncImage(model = "file:///android_asset/chat_background.jpg", contentDescription = "chat background", contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        Box(modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.4f)))
+        
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(40.dp).clickable { onBack() }, contentAlignment = Alignment.Center) {
@@ -4783,11 +4786,11 @@ fun PinnedMessagesScreen(
                     }
                 }
                 Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), contentAlignment = Alignment.Center) {
-                    Surface(shape = RoundedCornerShape(24.dp), color = Color(0xFFE53935), modifier = Modifier.clickable { onUnpinAll() }) {
+                    Surface(shape = RoundedCornerShape(24.dp), color = SurfaceContainerHigh, modifier = Modifier.clickable { onUnpinAll() }) {
                         Row(Modifier.padding(horizontal = 32.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Delete, "unpin all", tint = Color.White, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Filled.Delete, "unpin all", tint = OnSurface, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(12.dp))
-                            Text("Unpin all Messages", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Unpin all Messages", color = OnSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
