@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material.icons.filled.Pause
+import com.feder.compose.SelectionCheckBadge
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 
@@ -2847,10 +2848,8 @@ Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = a
             exit = slideOutHorizontally(animationSpec = tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { -it * 2 } + shrinkHorizontally(animationSpec = tween(200), shrinkTowards = Alignment.Start) + fadeOut(animationSpec = tween(200))
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    if (selectedMessages.contains(msg.id.toString())) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
-                                    contentDescription = "select",
-                                    tint = if (selectedMessages.contains(msg.id.toString())) Primary else OutlineVariant,
+                                SelectionCheckBadge(
+                                    selected = selectedMessages.contains(msg.id.toString()),
                                     modifier = Modifier.size(24.dp).clickable {
                                         if (selectedMessages.contains(msg.id.toString())) {
                                             selectedMessages = selectedMessages - msg.id.toString()

@@ -2709,7 +2709,7 @@ fun MenuRow(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
 }
 
 @Composable
-private fun SelectionCheckBadge(selected: Boolean, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
+fun SelectionCheckBadge(selected: Boolean, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
     val draw = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
     val circle = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(1f) }
     val erase = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
