@@ -90,7 +90,7 @@ fun AudioBubble(
         verticalAlignment = Alignment.Top
     ) {
         Box(
-            Modifier.size(40.dp).offset(y = (-7).dp).clip(CircleShape)
+            Modifier.size(40.dp).offset(x = (-4).dp, y = (-7).dp).clip(CircleShape)
                 .background(Color.White),
             contentAlignment = Alignment.Center
         ) {
