@@ -2674,6 +2674,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     PinnedMessagesScreen(
                         pinnedMessages = pinnedMessages,
                         token = token,
+                        myUsername = myUsername,
                         onBack = { showPinnedList = false },
                         onUnpinAll = {
                             scope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -4740,96 +4741,62 @@ private fun pluralMessages(n: Int): String {
 
 @Composable
 fun PinnedMessagesScreen(
-    pinnedMessages: List<com.feder.compose.ui.screen.MsgItem>,
+    pinnedMessages: List<MsgItem>,
     token: String,
+    myUsername: String,
     onBack: () -> Unit,
     onUnpinAll: () -> Unit
 ) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onBack, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        androidx.compose.foundation.layout.Box(
-            Modifier.fillMaxSize().background(Background)
-        ) {
-        androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
-            // Header
-            androidx.compose.foundation.layout.Row(
-                Modifier.fillMaxWidth().background(Background).statusBarsPadding().padding(horizontal = 8.dp, vertical = 12.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-            ) {
-                androidx.compose.foundation.layout.Box(
-                    Modifier.size(40.dp).clickable { onBack() },
-                    contentAlignment = androidx.compose.ui.Alignment.Center
-                ) {
-                    Icon(androidx.compose.material.icons.Icons.Filled.ArrowBack, "back", tint = OnSurface, modifier = Modifier.size(24.dp))
-                }
-                Spacer(Modifier.width(16.dp))
-                Surface(
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
-                    color = SurfaceContainerHigh,
-                    modifier = Modifier.padding(vertical = 4.dp)
-                ) {
-                    androidx.compose.foundation.layout.Row(
-                        Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                    ) {
-                        Icon(androidx.compose.material.icons.Icons.Filled.PushPin, "pinned", tint = OnSurface, modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = 45f })
-                        Spacer(Modifier.width(8.dp))
-                        Text("${pinnedMessages.size} Pinned Messages", color = OnSurface, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+        Box(Modifier.fillMaxSize().background(Background)) {
+            Column(Modifier.fillMaxSize()) {
+                Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(40.dp).clickable { onBack() }, contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.ArrowBack, "back", tint = OnSurface, modifier = Modifier.size(24.dp))
                     }
-                }
-            }
-            
-            // Messages list
-            androidx.compose.foundation.lazy.LazyColumn(
-                Modifier.fillMaxSize().weight(1f),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 80.dp)
-            ) {
-                items(pinnedMessages) { msg ->
-                    androidx.compose.foundation.layout.Row(
-                        Modifier.fillMaxWidth().clickable { onBack() }.padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                    ) {
-                        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-                            Text(
-                                msg.text.takeIf { it.isNotEmpty() } ?: "Media",
-                                color = OnSurface,
-                                fontSize = 14.sp,
-                                maxLines = 2,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                            )
+                    Spacer(Modifier.width(16.dp))
+                    Surface(shape = RoundedCornerShape(20.dp), color = SurfaceContainerHigh) {
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.PushPin, "pinned", tint = OnSurface, modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = 45f })
+                            Spacer(Modifier.width(8.dp))
+                            Text(pinnedMessages.size.toString() + " Pinned Messages", color = OnSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                         }
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            formatHeaderDate(msg.timeVal),
-                            color = OnSurfaceVariant,
-                            fontSize = 12.sp
-                        )
                     }
-                    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(1.dp).background(OnSurfaceVariant.copy(alpha = 0.1f)))
                 }
-            }
-            
-            // Unpin all button
-            androidx.compose.foundation.layout.Box(
-                Modifier.fillMaxWidth().background(Background).navigationBarsPadding().padding(16.dp),
-                contentAlignment = androidx.compose.ui.Alignment.Center
-            ) {
-                Surface(
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-                    color = Color(0xFFE53935),
-                    modifier = Modifier.clickable { onUnpinAll() }
-                ) {
-                    androidx.compose.foundation.layout.Row(
-                        Modifier.padding(horizontal = 32.dp, vertical = 14.dp),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                    ) {
-                        Icon(androidx.compose.material.icons.Icons.Filled.Delete, "unpin all", tint = Color.White, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(12.dp))
-                        Text("Unpin all Messages", color = Color.White, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                val grouped = pinnedMessages.groupBy { formatHeaderDate(it.timeVal) }
+                androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
+                    grouped.forEach { (date, msgs) ->
+                        item(key = "d_" + date) {
+                            Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), contentAlignment = Alignment.Center) {
+                                Surface(shape = RoundedCornerShape(12.dp), color = SurfaceContainerHigh, shadowElevation = 2.dp) {
+                                    Text(date, color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                                }
+                            }
+                        }
+                        items(msgs, key = { "m_" + it.id }) { msg ->
+                            val mine = msg.from == myUsername
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
+                                Surface(shape = RoundedCornerShape(16.dp), color = if (mine) Color(0xFF339DFF) else Color(0xFF1C2733), modifier = Modifier.fillMaxWidth(0.78f).clickable { onBack() }) {
+                                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                                        Text(if (msg.text.isNotEmpty()) msg.text else "Media", color = Color.White, fontSize = 15.sp)
+                                        Text(msg.time.takeLast(8).take(5), color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), contentAlignment = Alignment.Center) {
+                    Surface(shape = RoundedCornerShape(24.dp), color = Color(0xFFE53935), modifier = Modifier.clickable { onUnpinAll() }) {
+                        Row(Modifier.padding(horizontal = 32.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.Delete, "unpin all", tint = Color.White, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(12.dp))
+                            Text("Unpin all Messages", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
             }
         }
-    }
     }
 }
 
