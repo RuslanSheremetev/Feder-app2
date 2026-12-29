@@ -2647,7 +2647,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             }
                             .padding(horizontal = 12.dp, vertical = 2.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(SurfaceContainerHigh)
+                            .background(Color(0xFF1C2733))
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF), modifier = Modifier.size(22.dp).clickable { vp.toggle() }) // TG_SLIM
@@ -2672,6 +2672,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     val curPin = pinnedMessages.getOrNull(currentPinIndex)
                     val pinSwipe = remember { mutableStateOf(0f) }
                     Surface(
+                        color = Color(0xFF1C2733),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
                             .graphicsLayer { translationX = pinSwipe.value }
                             .pointerInput(curPin?.id) {
