@@ -2713,8 +2713,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     }
                                     currentPinIndex = (currentPinIndex + 1) % pinnedMessages.size
                                 }
-                            },
-                        color = Color(0xFF339DFF)
+                            }
                     ) {
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Column(Modifier.height(28.dp).width(3.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) { repeat(pinnedMessages.size) { Box(Modifier.fillMaxWidth().weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(1.5.dp)).background(Primary)) } }
