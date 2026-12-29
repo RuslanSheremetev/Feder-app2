@@ -4721,9 +4721,10 @@ fun PinnedMessagesScreen(
     onBack: () -> Unit,
     onUnpinAll: () -> Unit
 ) {
-    androidx.compose.foundation.layout.Box(
-        Modifier.fillMaxSize().background(Background).zIndex(100f)
-    ) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onBack, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        androidx.compose.foundation.layout.Box(
+            Modifier.fillMaxSize().background(Background)
+        ) {
         androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
             // Header
             androidx.compose.foundation.layout.Row(
@@ -4804,6 +4805,7 @@ fun PinnedMessagesScreen(
                 }
             }
         }
+    }
     }
 }
 
