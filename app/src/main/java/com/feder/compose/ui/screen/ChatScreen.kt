@@ -306,7 +306,7 @@ fun ChannelPostBubble(
                 .padding(end = 4.dp)
                 .clickable { onClick?.invoke() },
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF339DFF)),
+            colors = CardDefaults.cardColors(containerColor = SurfaceContainerHigh),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -2647,7 +2647,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                             }
                             .padding(horizontal = 12.dp, vertical = 2.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF339DFF))
+                            .background(SurfaceContainerHigh)
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF), modifier = Modifier.size(22.dp).clickable { vp.toggle() }) // TG_SLIM
