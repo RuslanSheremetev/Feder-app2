@@ -4775,12 +4775,9 @@ fun PinnedMessagesScreen(
                         }
                         items(msgs, key = { "m_" + it.id }) { msg ->
                             val mine = msg.from == myUsername
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
-                                Surface(shape = RoundedCornerShape(16.dp), color = if (mine) Color(0xFF339DFF) else Color(0xFF1C2733), modifier = Modifier.fillMaxWidth(0.78f).clickable { onBack() }) {
-                                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                                        Text(if (msg.text.isNotEmpty()) msg.text else "Media", color = Color.White, fontSize = 15.sp)
-                                        Text(msg.time.takeLast(8).take(5), color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
-                                    }
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp)) {
+                                Box(Modifier.weight(1f)) {
+                                    MessageBubble(msg, if (msg.text.isNotEmpty()) msg.text else "Media", msg.time.takeLast(8).take(5), mine, token = token, position = 3, isGroup = false, isChannel = false, myUsername = myUsername, messages = pinnedMessages)
                                 }
                             }
                         }
