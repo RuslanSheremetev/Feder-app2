@@ -116,7 +116,7 @@ fun AudioBubble(
                         val x = i * barW
                         val yTop = (size.height - barH) / 2
                         val paint = if ((i.toFloat() / bars) <= progress)
-                            Color(0xFF339DFF) else Color.White.copy(alpha = 0.55f)
+                            Color(0xFF339DFF) else Color.White
                         drawLine(
                             color = paint,
                             start = Offset(x, yTop),
