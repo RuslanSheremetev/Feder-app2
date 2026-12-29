@@ -2646,12 +2646,12 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                     swipeOffset.value = (swipeOffset.value + dragAmount).coerceAtMost(0f)
                                 }
                             }
-                            .padding(horizontal = 12.dp, vertical = 2.dp)
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .background(Background)
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF), modifier = Modifier.size(22.dp).clickable { vp.toggle() }) // TG_SLIM
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(if (vp.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF), modifier = Modifier.size(26.dp).clickable { vp.toggle() }) // TG_SLIM
                             Spacer(Modifier.width(8.dp))
                             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                                 Text(vp.senderLabel.ifEmpty { "Voice" }, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
