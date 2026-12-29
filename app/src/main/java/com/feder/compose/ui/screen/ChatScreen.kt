@@ -2630,7 +2630,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                 }
                 Column(modifier = Modifier.weight(1f)) {
                 // ─── Плеер-бар во всю ширину, как пин-плашка ───
-                if (com.feder.compose.audio.VoicePlayer.currentId != null) {
+                if (com.feder.compose.audio.VoicePlayer.currentId != null && pinnedMessages.isEmpty()) {
                     val vp = com.feder.compose.audio.VoicePlayer
                     val swipeOffset = remember(vp.currentId) { mutableStateOf(0f) }
                     Column(
@@ -2741,12 +2741,36 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                                 }
                             }
                     ) {
-                        Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Column(Modifier.fillMaxWidth()) {
+Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Column(Modifier.height(28.dp).width(3.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) { repeat(pinnedMessages.size) { Box(Modifier.fillMaxWidth().weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(1.5.dp)).background(Primary)) } }
                             Spacer(Modifier.width(10.dp))
                             Text(curPin?.text?.takeIf { it.isNotEmpty() } ?: "Media", color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
                             Icon(androidx.compose.material.icons.Icons.Filled.PushPin, "pinned messages", tint = OnSurfaceVariant, modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = 45f }.clickable { showPinnedList = true })
+                        }
+                            androidx.compose.animation.AnimatedVisibility(
+                                visible = com.feder.compose.audio.VoicePlayer.currentId != null,
+                                enter = androidx.compose.animation.expandVertically(tween(250)) + androidx.compose.animation.fadeIn(tween(250)),
+                                exit = androidx.compose.animation.shrinkVertically(tween(250)) + androidx.compose.animation.fadeOut(tween(250))) {
+                                val vp = com.feder.compose.audio.VoicePlayer
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.size(26.dp).graphicsLayer { rotationZ = 90f * (if (vp.isPlaying) 1f else 0f) }.clickable { vp.toggle() }) {
+                                        Icon(Icons.Filled.PlayArrow, "play", tint = Color(0xFF339DFF), modifier = Modifier.matchParentSize().alpha(if (vp.isPlaying) 0f else 1f))
+                                        Icon(Icons.Filled.Pause, "stop", tint = Color(0xFF339DFF), modifier = Modifier.matchParentSize().alpha(if (vp.isPlaying) 1f else 0f))
+                                    }
+                                    Spacer(Modifier.width(8.dp))
+                                    val dur = vp.durationMs.coerceAtLeast(1)
+                                    val frac = (vp.positionMs.toFloat() / dur).coerceIn(0f, 1f)
+                                    Box(Modifier.weight(1f).height(2.5.dp).background(Color.White.copy(alpha = 0.3f)).pointerInput(vp.currentId) {
+                                        detectTapGestures { off -> vp.seekTo((off.x / size.width * dur).toInt()) }
+                                    }) {
+                                        Box(Modifier.fillMaxWidth(frac).height(2.5.dp).background(Color(0xFF339DFF)))
+                                    }
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(vp.timeLabel, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+                                }
+                            }
                         }
                     }
                 }
