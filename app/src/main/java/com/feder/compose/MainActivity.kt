@@ -2374,7 +2374,7 @@ if (chat.isGroup) {
     GroupAvatar(size = 56.dp)
 } else {
                                             Box(Modifier.size(56.dp).clip(CircleShape).background(avColor.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
-                                                Text(chat.name.take(1).uppercase(), color = avColor, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                                Text(chat.name.removePrefix("channel:").removePrefix("group:").take(1).uppercase(), color = avColor, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                                             }
 }
 
@@ -2388,7 +2388,7 @@ if (chat.isGroup) {
                                 Column(Modifier.weight(1f)) {
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                            Text(chat.name, color = OnSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(chat.name.removePrefix("channel:").removePrefix("group:"), color = OnSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                             if (chat.isMuted) {
                                                 Spacer(Modifier.width(4.dp))
                                                 Icon(Icons.Filled.VolumeOff, "muted", tint = OnSurfaceVariant, modifier = Modifier.size(14.dp))
