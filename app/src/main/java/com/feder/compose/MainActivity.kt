@@ -486,17 +486,27 @@ logWs("ProfileMedia: URLS=${urls.size}")
                     System.currentTimeMillis() / 1000
                 }
                     val msgId = obj.get("id")?.asInt ?: 0
+                    val wsType = obj.get("message_type")?.takeIf { !it.isJsonNull }?.asString ?: ""
+                    val wsImgsRaw = obj.get("image_urls")?.takeIf { !it.isJsonNull }?.asString ?: ""
+                    val wsFirstImg = wsImgsRaw.trim().trim('[', ']', '"', ' ').substringBefore(",").trim().trim('"').substringAfterLast('/')
+                    val wsPreviewText = if (msgText.isNotEmpty()) msgText else if (wsType == "sticker") "Sticker" else ""
+                    val wsPreviewImg = if (msgText.isNotEmpty() || wsType == "sticker") "" else wsFirstImg
+                    val wsPreviewCount = if (wsPreviewImg.isNotEmpty()) 1 else 0
+                    val peer = if (sender == currentUsername) (obj.get("to_user")?.takeIf { !it.isJsonNull }?.asString ?: sender) else sender
                     val updatedChats = chats.map { chat ->
-                        if (chat.username == sender) {
+                        if (chat.username == peer) {
                             chat.copy(
-                                lastMessage = msgText,
+                                lastMessage = wsPreviewText,
+                                lastImageUrl = wsPreviewImg,
+                                lastImageCount = wsPreviewCount,
+                                lastFrom = sender,
                                 timestamp = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date((timeVal ?: System.currentTimeMillis() / 1000) * 1000)),
-                                unread = if (selectedChat != sender) chat.unread + 1 else chat.unread
+                                unread = if (selectedChat != peer) chat.unread + 1 else chat.unread
                             )
                         } else chat
                     }
                     chats = updatedChats.sortedByDescending { it.timestamp }
-                    lastMsgStatuses = lastMsgStatuses + (sender to "sent")
+                    lastMsgStatuses = lastMsgStatuses + (peer to "sent")
                     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
                         repository?.let { repo ->
                             repo.saveMessage(
@@ -861,8 +871,8 @@ logWs("ProfileMedia: URLS=${urls.size}")
                                     val httpMap = httpChats.associateBy { it.username }
                                     chats = chats.map { existing ->
                                         val fresh = httpMap[existing.username]
-                                        if (fresh != null && fresh.timeVal > 0) {
-                                            existing.copy(timeVal = fresh.timeVal, timestamp = fresh.timestamp, lastMessage = (fresh.lastMessage ?: "").ifEmpty { existing.lastMessage }, lastFrom = fresh.lastFrom ?: existing.lastFrom)
+                                        if (fresh != null && fresh.timeVal > 0 && fresh.timeVal >= existing.timeVal) {
+                                            existing.copy(timeVal = fresh.timeVal, timestamp = fresh.timestamp, lastMessage = fresh.lastMessage ?: "", lastImageUrl = fresh.lastImageUrl ?: "", lastImageCount = fresh.lastImageCount, lastFrom = fresh.lastFrom ?: existing.lastFrom)
                                         } else existing
                                     }
                                     // Добавляем новые чаты которых нет в WS
