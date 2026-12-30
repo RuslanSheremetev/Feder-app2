@@ -177,7 +177,7 @@ private fun MiniAppWebView(url: String, initData: String, token: String, myUsern
             }
             addJavascriptInterface(FederBridge(this, token, myUsername, onClose), "FederWebApp")
             webRef.value = this
-            loadUrl(url + "#federData=" + initData)
+            loadUrl(url + "#federData=" + android.net.Uri.encode(initData))
         }
     })
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { webRef.value?.destroy() } }
