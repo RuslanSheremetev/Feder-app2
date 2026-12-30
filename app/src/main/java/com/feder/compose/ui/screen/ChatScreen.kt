@@ -4580,6 +4580,7 @@ MessageBubble(
                                 } catch (e: Exception) {
                                     android.util.Log.e("ChatScreen", "delete fail: ${e.message}")
                                 }
+                                try { repository?.deleteMessage(m.id) } catch (_: Exception) {}
                             }
                             // Локальное удаление
                             messages = messages.filter { it.id != m.id }
