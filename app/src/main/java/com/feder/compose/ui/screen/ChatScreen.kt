@@ -1219,11 +1219,12 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
     var recordMode by remember { mutableStateOf(0) } // 0=audio, 1=round
     val isRecordingState = rememberUpdatedState(isRecording)
     var pinToast by remember { mutableStateOf<String?>(null) } // PIN_TOAST_V2
-    val prevPinnedIdsRef = remember { mutableStateOf<Set<Long>?>(null) }
+    val prevPinnedIdsRef = remember(chatUsername) { mutableStateOf<Set<Long>?>(null) }
+    var pinsSynced by remember(chatUsername) { mutableStateOf(false) }
     LaunchedEffect(pinnedMessages) {
         val cur = pinnedMessages.map { it.id }.toSet()
         val prev = prevPinnedIdsRef.value
-        if (prev != null) {
+        if (prev != null && pinsSynced) {
             val added = cur - prev
             val removed = prev - cur
             if (added.isNotEmpty()) pinToast = "Message pinned."
@@ -1767,6 +1768,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     messages = merged
                     // Пересчитываем плашку пина ПОСЛЕ merge (API даёт isPinned, room — нет)
                     pinnedMessages = merged.filter { it.isPinned }
+                    pinsSynced = true
                     currentPinIndex = 0
                     rlog("ChatScreen", "AFTER_ASSIGN messages.size=${messages.size} pinned=${pinnedMessages.size}")
 
