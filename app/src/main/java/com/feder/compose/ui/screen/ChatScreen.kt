@@ -1771,6 +1771,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
                     // Пересчитываем плашку пина ПОСЛЕ merge (API даёт isPinned, room — нет)
                     pinnedMessages = merged.filter { it.isPinned }
                     pinsSynced = true
+                    prevPinnedIdsRef.value = pinnedMessages.map { it.id }.toSet()
                     currentPinIndex = 0
                     rlog("ChatScreen", "AFTER_ASSIGN messages.size=${messages.size} pinned=${pinnedMessages.size}")
 
