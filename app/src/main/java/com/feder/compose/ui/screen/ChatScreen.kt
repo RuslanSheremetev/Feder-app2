@@ -2854,7 +2854,7 @@ Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = a
             Row(verticalAlignment = Alignment.CenterVertically) {
                                 SelectionCheckBadge(
                                     selected = selectedMessages.contains(msg.id.toString()),
-                                    modifier = Modifier.size(24.dp).clickable {
+                                    modifier = Modifier.size(20.dp).clickable {
                                         if (selectedMessages.contains(msg.id.toString())) {
                                             selectedMessages = selectedMessages - msg.id.toString()
                                         } else {
