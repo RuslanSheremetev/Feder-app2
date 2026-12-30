@@ -1417,6 +1417,7 @@ fun ChatScreen(chatName: String, chatUsername: String, myUsername: String, token
         } catch (_: Exception) {}
     }
     var showAttachSheet by remember { mutableStateOf(false) }
+    var showMiniApps by remember { mutableStateOf(false) }
     var showEmojiSheet by remember { mutableStateOf(false) }
     var emojiExpanded by remember { mutableStateOf(false) }
     var attachExpanded by remember { mutableStateOf(false) }
@@ -3410,6 +3411,9 @@ MessageBubble(
         }
                 }
         // Attach Sheet
+        if (showMiniApps) {
+            com.feder.compose.miniapps.MiniAppsOverlay(token = token, myUsername = myUsername, onClose = { showMiniApps = false })
+        }
         if (showAttachSheet) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).clickable { showAttachSheet = false; selectedPhotos = emptySet() })
             Column(
@@ -3513,6 +3517,15 @@ MessageBubble(
                             if (dragAmount > 50 && attachExpanded) attachExpanded = false
                         }
                     }, horizontalArrangement = Arrangement.spacedBy(0.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                    item {
+                        Box(modifier = Modifier.aspectRatio(1f).background(Color(0xFF2A2A2A)).clickable { showAttachSheet = false; showMiniApps = true }) {
+                            Column(modifier = Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(Icons.Filled.Extension, "miniapps", tint = Color.White, modifier = Modifier.size(28.dp))
+                                Spacer(Modifier.height(4.dp))
+                                Text("Mini Apps", color = Color.White, fontSize = 11.sp)
+                            }
+                        }
+                    }
                     item {
                         Box(modifier = Modifier.aspectRatio(1f).background(Color(0xFF2A2A2A)).clickable { com.feder.compose.ui.screen.showAttachCamera = true }) {
                             Icon(Icons.Filled.PhotoCamera, "camera", tint = Color.White, modifier = Modifier.size(32.dp).align(Alignment.Center))
