@@ -4318,6 +4318,29 @@ MessageBubble(
                             }
                         }
                     }
+                    if (selectionMode && selectedMessages.isNotEmpty()) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Surface(shape = RoundedCornerShape(50), color = Surface, modifier = Modifier.weight(1f).clickable {
+                                val first = messages.firstOrNull { it.id.toString() in selectedMessages }
+                                if (first != null) { replyMessage = first; selectionMode = false; selectedMessages = emptySet() }
+                            }) {
+                                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Reply", color = OnSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                                    Spacer(Modifier.width(8.dp))
+                                    Icon(Icons.Filled.Reply, "reply", tint = OnSurface, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                            Surface(shape = RoundedCornerShape(50), color = Surface, modifier = Modifier.weight(1f).clickable {
+                                showForward = true; forwardSelected = emptySet()
+                            }) {
+                                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Filled.Forward, "forward", tint = OnSurface, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Forward", color = OnSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                                }
+                            }
+                        }
+                    }
                     Row(Modifier.fillMaxWidth().then(if (expandInput) Modifier.fillMaxHeight() else Modifier).padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.Bottom) {
                     IconButton(onClick = { showAttachSheet = !showAttachSheet; showContactPicker = false; showFilePicker = false; selectedPhotos = emptySet() }, modifier = Modifier.size(40.dp)) {
                         Icon(painter = painterResource(R.drawable.ic_attach_clip), contentDescription = "attach", tint = OnSurfaceVariant, modifier = Modifier.size(24.dp))
