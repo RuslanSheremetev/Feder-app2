@@ -129,4 +129,17 @@ object VoicePlayer {
     }
 
     private fun stopTicker() { ticker?.cancel(); ticker = null }
+
+
+    /** Установить состояние для видео (кружок). Останавливает аудио если играло другое. */
+    fun setVideoState(id: Long, url: String, sender: String, time: String, isPlaying: Boolean, positionMs: Int, durationMs: Int) {
+        if (currentId != id && mp != null) { releaseInternal(); VoiceChain.clear() }
+        currentId = id; currentUrl = url; senderLabel = sender; timeLabel = time
+        this.isPlaying = isPlaying; this.positionMs = positionMs; this.durationMs = durationMs
+    }
+
+    /** Сбросить видео-состояние (только если это видео, не аудио). */
+    fun clearVideoState() {
+        if (mp == null) { currentId = null; currentUrl = null; senderLabel = ""; timeLabel = ""; isPlaying = false; positionMs = 0; durationMs = 0 }
+    }
 }

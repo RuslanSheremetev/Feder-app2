@@ -466,7 +466,8 @@ onPhotoRectReady: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null, onReact
                 time = time,
                 msgStatus = msg.status,
                 isVisible = true,
-                onLongPress = { onLongClick?.invoke() }
+                onLongPress = { onLongClick?.invoke() },
+                msgId = msg.id
             )
         }
         return
@@ -802,7 +803,8 @@ var showMoreMenu by remember { mutableStateOf(false) }
                             time = time,
                             msgStatus = msg.status,
                             isVisible = true,
-                            onLongPress = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onClick?.invoke() }
+                            onLongPress = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onClick?.invoke() },
+                            msgId = msg.id
                         )
                     } else if (isVideo) {
                         com.feder.compose.video.VideoBubble(

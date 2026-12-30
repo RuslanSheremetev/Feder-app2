@@ -66,7 +66,8 @@ fun RoundVideoNote(
     isVisible: Boolean = true,
     onLongPress: (() -> Unit)? = null,
     onTranscribe: (() -> Unit)? = null,
-    onExpandedChange: ((Boolean) -> Unit)? = null
+    onExpandedChange: ((Boolean) -> Unit)? = null,
+    msgId: Long = 0L
 ) {
     val player = rememberFederVideoPlayer()
     val roundBringIntoView = remember { BringIntoViewRequester() }
@@ -122,6 +123,13 @@ fun RoundVideoNote(
             delay(50)
         }
     }
+    LaunchedEffect(player.isPlaying, player.position, player.duration) {
+        if (msgId > 0L) {
+            val sender = if (isMine) "You" else "Video"
+            com.feder.compose.audio.VoicePlayer.setVideoState(msgId, videoUrl, sender, time, player.isPlaying, player.position, player.duration)
+        }
+    }
+    DisposableEffect(videoUrl) { onDispose { if (msgId > 0L) com.feder.compose.audio.VoicePlayer.clearVideoState() } }
     LaunchedEffect(expanded) { onExpandedChange?.invoke(expanded); RoundExpandState.expanded = expanded }
     LaunchedEffect(expanded) {
         if (expanded) {
